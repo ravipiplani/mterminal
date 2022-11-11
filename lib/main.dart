@@ -82,6 +82,7 @@ class _HomeState extends State<Home> {
       shell,
       columns: terminal.viewWidth,
       rows: terminal.viewHeight,
+      arguments: []
     );
 
     pty.output
@@ -97,6 +98,8 @@ class _HomeState extends State<Home> {
       pty.write(const Utf8Encoder().convert(data));
     };
 
+    pty.write(Utf8Encoder().convert('ssh -i /Users/ravipiplani/Downloads/progcap-prod-keypair.pem ubuntu@10.0.3.32\n'));
+
     terminal.onResize = (w, h, pw, ph) {
       pty.resize(h, w);
     };
@@ -104,19 +107,19 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(title: Text('Terminal R'),),
-      body: Row(
-        children: [
-          Expanded(child: NavigationRail(labelType: NavigationRailLabelType.all, destinations: [
-            NavigationRailDestination(icon: Icon(Icons.home), label: Text('Hosts')),
-            NavigationRailDestination(icon: Icon(Icons.home), label: Text('Tags')),
-            NavigationRailDestination(icon: Icon(Icons.home), label: Text('Keys'))
-          ], selectedIndex: 0)),
-          Expanded(
-            flex: 4,
-            child: TerminalView(
+    return Row(
+      children: [
+        Drawer(
+          child: Column(
+
+          ),
+        ),
+        Expanded(
+          flex: 4,
+          child: Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(title: Text('Terminal R'),),
+            body: TerminalView(
               terminal,
               controller: terminalController,
               autofocus: true,
@@ -137,8 +140,8 @@ class _HomeState extends State<Home> {
               },
             ),
           ),
-        ],
-      ),
+        )
+      ],
     );
   }
 }
