@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.example.terminal">
+    package="com.melon.terminal">
    <application
         android:label="terminal"
         android:name="${applicationName}"

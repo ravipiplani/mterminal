@@ -1,4 +1,4 @@
-package com.example.terminal
+package com.melon.terminal
 
 import io.flutter.embedding.android.FlutterActivity
 
