@@ -6,7 +6,7 @@ import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:xterm/xterm.dart';
 
-import 'src/virtual_keyboard.dart';
+import '../src/virtual_keyboard.dart';
 
 const host = 'localhost';
 const port = 22;

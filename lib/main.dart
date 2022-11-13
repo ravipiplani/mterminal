@@ -1,26 +1,22 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
-import 'package:flutter_pty/flutter_pty.dart';
-import 'package:xterm/xterm.dart';
+import 'package:terminal/config/constants.dart';
+import 'package:terminal/pages/home/home_page.dart';
 
-import 'src/platform_menu.dart';
+import 'config/theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (isDesktop) {
-    setupAcrylic();
+  if (_isDesktop) {
+    _setupAcrylic();
   }
 
-  runApp(MyApp());
+  runApp(const TerminalApp());
 }
 
-bool get isDesktop {
+bool get _isDesktop {
   if (kIsWeb) return false;
   return [
     TargetPlatform.windows,
@@ -29,131 +25,25 @@ bool get isDesktop {
   ].contains(defaultTargetPlatform);
 }
 
-Future<void> setupAcrylic() async {
+Future<void> _setupAcrylic() async {
   await Window.initialize();
   await Window.makeTitlebarTransparent();
-  await Window.setEffect(effect: WindowEffect.aero, color: Color(0xFFFFFFFF));
+  await Window.setEffect(effect: WindowEffect.aero, color: Colors.white);
   await Window.setBlurViewState(MacOSBlurViewState.active);
 }
 
-class MyApp extends StatelessWidget {
+class TerminalApp extends StatelessWidget {
+  const TerminalApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'xterm.dart demo',
-      theme: ThemeData(useMaterial3: true),
+      title: kAppTitle,
+      theme: kLightTheme,
+      darkTheme: kDarkTheme,
       debugShowCheckedModeBanner: false,
-      home: AppPlatformMenu(child: Home()),
+      home: const HomePage(),
       // shortcuts: ,
     );
   }
-}
-
-class Home extends StatefulWidget {
-  Home({Key? key}) : super(key: key);
-
-  @override
-  // ignore: library_private_types_in_public_api
-  _HomeState createState() => _HomeState();
-}
-
-class _HomeState extends State<Home> {
-  final terminal = Terminal(
-    maxLines: 10000,
-  );
-
-  final terminalController = TerminalController();
-
-  late final Pty pty;
-
-  @override
-  void initState() {
-    super.initState();
-
-    WidgetsBinding.instance.endOfFrame.then(
-          (_) {
-        if (mounted) _startPty();
-      },
-    );
-  }
-
-  void _startPty() {
-    pty = Pty.start(
-      shell,
-      columns: terminal.viewWidth,
-      rows: terminal.viewHeight,
-      arguments: []
-    );
-
-    pty.output
-        .cast<List<int>>()
-        .transform(Utf8Decoder())
-        .listen(terminal.write);
-
-    pty.exitCode.then((code) {
-      terminal.write('the process exited with exit code $code');
-    });
-
-    terminal.onOutput = (data) {
-      pty.write(const Utf8Encoder().convert(data));
-    };
-
-    pty.write(Utf8Encoder().convert('ssh -i /Users/ravipiplani/Downloads/progcap-prod-keypair.pem ubuntu@10.0.3.32\n'));
-
-    terminal.onResize = (w, h, pw, ph) {
-      pty.resize(h, w);
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Drawer(
-          child: Column(
-
-          ),
-        ),
-        Expanded(
-          flex: 4,
-          child: Scaffold(
-            backgroundColor: Colors.transparent,
-            appBar: AppBar(title: Text('Terminal R'),),
-            body: TerminalView(
-              terminal,
-              controller: terminalController,
-              autofocus: true,
-              padding: EdgeInsets.all(8.0),
-              onSecondaryTapDown: (details, offset) async {
-                final selection = terminalController.selection;
-                if (selection != null) {
-                  final text = terminal.buffer.getText(selection);
-                  terminalController.clearSelection();
-                  await Clipboard.setData(ClipboardData(text: text));
-                } else {
-                  final data = await Clipboard.getData('text/plain');
-                  final text = data?.text;
-                  if (text != null) {
-                    terminal.paste(text);
-                  }
-                }
-              },
-            ),
-          ),
-        )
-      ],
-    );
-  }
-}
-
-String get shell {
-  if (Platform.isMacOS || Platform.isLinux) {
-    return Platform.environment['SHELL'] ?? 'bash';
-  }
-
-  if (Platform.isWindows) {
-    return 'cmd.exe';
-  }
-
-  return 'sh';
 }

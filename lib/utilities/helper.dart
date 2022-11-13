@@ -1,0 +1,99 @@
+import 'dart:io';
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class Helper {
+  Helper._();
+
+  static Future<void> openUrl({required String url}) async {
+    if (await canLaunchUrl(Uri.parse(url))) {
+      launchUrl(Uri.parse(url));
+      // await launchUrl(Uri.parse(url), url: '');
+    } else {
+      throw 'Could not launch $url';
+    }
+  }
+
+  static String enumToString(dynamic string) {
+    return string.toString().split('.').last;
+  }
+
+  static dynamic stringToEnum(String enumeration, String string) {
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> deviceInfo() async {
+    final deviceInfo = DeviceInfoPlugin();
+    Map<String, dynamic>? device;
+    if (kIsWeb) {
+      final webDeviceData = await deviceInfo.webBrowserInfo;
+      device = {
+        'browserName': describeEnum(webDeviceData.browserName),
+        'appCodeName': webDeviceData.appCodeName,
+        'appName': webDeviceData.appName,
+        'appVersion': webDeviceData.appVersion,
+        'deviceMemory': webDeviceData.deviceMemory,
+        'language': webDeviceData.language,
+        'languages': webDeviceData.languages,
+        'platform': webDeviceData.platform,
+        'product': webDeviceData.product,
+        'productSub': webDeviceData.productSub,
+        'userAgent': webDeviceData.userAgent,
+        'vendor': webDeviceData.vendor,
+        'vendorSub': webDeviceData.vendorSub,
+        'hardwareConcurrency': webDeviceData.hardwareConcurrency,
+        'maxTouchPoints': webDeviceData.maxTouchPoints,
+      };
+    } else if (Platform.isAndroid) {
+      final androidDeviceInfo = await deviceInfo.androidInfo;
+      device = {
+        'isPhysicalDevice': androidDeviceInfo.isPhysicalDevice,
+        'device': androidDeviceInfo.device,
+        'androidId': androidDeviceInfo.id,
+        'board': androidDeviceInfo.board,
+        'bootloader': androidDeviceInfo.bootloader,
+        'brand': androidDeviceInfo.brand,
+        'display': androidDeviceInfo.display,
+        'fingerprint': androidDeviceInfo.fingerprint,
+        'hardware': androidDeviceInfo.hardware,
+        'host': androidDeviceInfo.host,
+        'id': androidDeviceInfo.id,
+        'manufacturer': androidDeviceInfo.manufacturer,
+        'model': androidDeviceInfo.model,
+        'product': androidDeviceInfo.product,
+        'type': androidDeviceInfo.type,
+        'release': androidDeviceInfo.version.release,
+        'baseOS': androidDeviceInfo.version.baseOS,
+        'codename': androidDeviceInfo.version.codename,
+        'incremental': androidDeviceInfo.version.incremental
+      };
+    } else if (Platform.isIOS) {
+      final iosDeviceInfo = await deviceInfo.iosInfo;
+      device = {
+        'model': iosDeviceInfo.model,
+        'isPhysicalDevice': iosDeviceInfo.isPhysicalDevice,
+        'systemVersion': iosDeviceInfo.systemVersion,
+        'systemName': iosDeviceInfo.systemName,
+        'identifierForVendor': iosDeviceInfo.identifierForVendor,
+        'name': iosDeviceInfo.name,
+        'localizedModel': iosDeviceInfo.localizedModel,
+        'version': iosDeviceInfo.utsname.version,
+        'release': iosDeviceInfo.utsname.release,
+        'nodename': iosDeviceInfo.utsname.nodename,
+        'machine': iosDeviceInfo.utsname.machine,
+        'sysname': iosDeviceInfo.utsname.sysname,
+      };
+    }
+    return device;
+  }
+
+  static String getInitials(String? userName) =>
+      userName!.isNotEmpty ? userName.trim().replaceAll(RegExp(r'\s+'), ' ').split(' ').map((l) => l[0]).take(2).join().toUpperCase() : '';
+}
+
+extension Iterables<E> on Iterable<E> {
+  Map<K, List<E>> groupBy<K>(K Function(E) keyFunction) =>
+      fold(<K, List<E>>{}, (map, element) => map..putIfAbsent(keyFunction(element), () => <E>[]).add(element));
+}

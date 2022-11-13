@@ -1,0 +1,5 @@
+class Keys {
+  Keys._();
+
+  static const dateTimeFormat = 'dd/MM/yyyy';
+}
