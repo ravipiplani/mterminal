@@ -5,7 +5,9 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:terminal/config/constants.dart';
+import 'package:terminal/models/tag.dart';
 import 'package:terminal/pages/home/home_page.dart';
+import 'package:terminal/services/tag_service.dart';
 
 import 'config/theme.dart';
 
@@ -45,10 +47,10 @@ Future<void> _setupDatabase() async {
         onCreate: (db, version) {
           // Run the CREATE TABLE statement on the database.
           db.execute(
-            'CREATE TABLE identities(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, password TEXT, private_key TEXT)',
+            'CREATE TABLE identities(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL UNIQUE, type TEXT NOT NULL, password TEXT, pem_key TEXT)',
           );
           db.execute(
-            'CREATE TABLE tags(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL)',
+            'CREATE TABLE tags(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL UNIQUE)',
           );
           db.execute(
             'CREATE TABLE hosts(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, endpoint TEXT NOT NULL, port INTEGER NOT NULL, username TEXT NOT NULL, identity_id INTEGER NOT NULL REFERENCES identities(id))',
@@ -59,6 +61,8 @@ Future<void> _setupDatabase() async {
         },
         version: 1,
       ));
+  final tag = Tag(id: 0, name: 'prod');
+  TagService().insertTag(tag);
 }
 
 class TerminalApp extends StatelessWidget {
