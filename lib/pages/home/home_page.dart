@@ -32,51 +32,48 @@ class _HomePageState extends State<HomePage> {
     _destinations.addAll([_hosts, Container()]);
     return Row(
       children: [
-        Expanded(
-          flex: 1,
-          child: NavigationRail(
-            leading: FloatingActionButton(
-              onPressed: () {},
-              child: const Icon(Icons.add),
-            ),
-            groupAlignment: -0.8,
-            labelType: NavigationRailLabelType.all,
-            backgroundColor: Colors.grey.shade100,
-            useIndicator: true,
-            destinations: _navigationRailDestinations,
-            selectedIndex: _selectedNavigationRailIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                _selectedTerminal = null;
-                _selectedNavigationRailIndex = index;
-              });
-            },
-            trailing: Column(
-              children: _activeTerminals.entries
-                  .map((e) => ListTile(
-                        selected: _selectedTerminal == e.key,
-                        title: Text(e.key),
-                        onTap: () {
-                          setState(() {
-                            _selectedNavigationRailIndex = null;
-                            _selectedTerminal = e.key;
-                          });
-                        },
-                        trailing: IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              setState(() {
-                                _activeTerminals.remove(e.key);
-                                _selectedNavigationRailIndex = 0;
-                              });
-                            }),
-                      ))
-                  .toList(),
-            ),
+        NavigationRail(
+          leading: FloatingActionButton(
+            onPressed: () {},
+            child: const Icon(Icons.add),
+          ),
+          groupAlignment: -0.8,
+          // labelType: NavigationRailLabelType.all,
+          extended: true,
+          backgroundColor: Colors.grey.shade100,
+          useIndicator: true,
+          destinations: _navigationRailDestinations,
+          selectedIndex: _selectedNavigationRailIndex,
+          onDestinationSelected: (index) {
+            setState(() {
+              _selectedTerminal = null;
+              _selectedNavigationRailIndex = index;
+            });
+          },
+          trailing: Column(
+            children: _activeTerminals.entries
+                .map((e) => ListTile(
+                      selected: _selectedTerminal == e.key,
+                      title: Text(e.key),
+                      onTap: () {
+                        setState(() {
+                          _selectedNavigationRailIndex = null;
+                          _selectedTerminal = e.key;
+                        });
+                      },
+                      trailing: IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () {
+                            setState(() {
+                              _activeTerminals.remove(e.key);
+                              _selectedNavigationRailIndex = 0;
+                            });
+                          }),
+                    ))
+                .toList(),
           ),
         ),
         Expanded(
-          flex: 4,
           child: Stack(
             children: [
               if (_selectedNavigationRailIndex != null) _destinations[_selectedNavigationRailIndex!],
