@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
+import 'package:provider/provider.dart';
 import 'package:terminal/config/constants.dart';
 import 'package:terminal/pages/home/home_page.dart';
 import 'package:terminal/utilities/db.dart';
 
 import 'config/theme.dart';
+import 'reactive/providers/app_provider.dart';
 import 'utilities/preferences.dart';
 
 void main() {
@@ -42,13 +44,18 @@ class TerminalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: kAppTitle,
-      theme: kLightTheme,
-      darkTheme: kDarkTheme,
-      debugShowCheckedModeBanner: false,
-      home: const HomePage(),
-      // shortcuts: ,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => AppProvider()),
+      ],
+      child: MaterialApp(
+        title: kAppTitle,
+        theme: kLightTheme,
+        darkTheme: kDarkTheme,
+        debugShowCheckedModeBanner: false,
+        home: const HomePage(),
+        // shortcuts: ,
+      ),
     );
   }
 }

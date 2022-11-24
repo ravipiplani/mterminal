@@ -1,0 +1,41 @@
+import 'package:flutter/material.dart';
+
+import '../layout/device.dart';
+
+class ActionTile extends StatelessWidget {
+  const ActionTile({super.key, required this.title, required this.subTitle, required this.leading, required this.trailingIcon, required this.onDoubleTap});
+
+  final String title;
+  final String subTitle;
+  final Widget leading;
+  final IconData trailingIcon;
+  final VoidCallback onDoubleTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onDoubleTap: onDoubleTap,
+      child: Card(
+        clipBehavior: Clip.hardEdge,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                  child: ListTile(
+                title: Text(title),
+                subtitle: Text(subTitle),
+                leading: leading,
+              )),
+              Container(
+                color: Theme.of(context).primaryColor,
+                padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                child: Icon(trailingIcon, color: Colors.white),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
