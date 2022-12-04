@@ -7,22 +7,15 @@ import 'package:flutter/material.dart';
 import 'package:xterm/xterm.dart';
 
 import '../layout/device.dart';
+import '../models/host.dart';
 
-enum SSHConnectionState {
-  connecting,
-  connected,
-  disconnected,
-  failed
-}
+enum SSHConnectionState { connecting, connected, disconnected, failed }
 
 class SSHTerminal extends StatefulWidget {
-  const SSHTerminal({super.key, required this.host, required this.username, required this.keyPath, required this.onExit, required this.id});
+  const SSHTerminal({super.key, required this.host, required this.onExit});
 
-  final String id;
-  final String host;
-  final String username;
-  final String keyPath;
-  final Function(String) onExit;
+  final Host host;
+  final Function(int) onExit;
 
   @override
   State<SSHTerminal> createState() => _SSHTerminalState();
@@ -42,10 +35,10 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   }
 
   Future<void> _initTerminal() async {
-    final pemIdentity = SSHKeyPair.fromPem(await File(widget.keyPath).readAsString());
+    final pemIdentity = SSHKeyPair.fromPem(widget.host.credential.privateKey!);
 
     try {
-      final client = SSHClient(await SSHSocket.connect(widget.host, 22), username: widget.username, identities: pemIdentity);
+      final client = SSHClient(await SSHSocket.connect(widget.host.address, widget.host.port), username: widget.host.username, identities: pemIdentity);
       final session = await client.shell(
         pty: SSHPtyConfig(
           width: terminal.viewWidth,
@@ -54,7 +47,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
       );
 
       session.done.whenComplete(() {
-        widget.onExit(widget.id);
+        widget.onExit(widget.host.id);
       });
 
       terminal.buffer.clear();
@@ -75,8 +68,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
       setState(() {
         _connectionState = SSHConnectionState.connected;
       });
-    }
-    on SocketException catch(e) {
+    } on SocketException catch (e) {
       _socketException = e;
       setState(() {
         _connectionState = SSHConnectionState.failed;
@@ -98,22 +90,24 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   Widget get _body {
     if (_connectionState == SSHConnectionState.connecting) {
       return _inProgressIndicator;
-    }
-    else if (_connectionState == SSHConnectionState.failed) {
+    } else if (_connectionState == SSHConnectionState.failed) {
       final errorCode = _socketException.osError?.errorCode;
       var message = "Failed to connect.";
       if (errorCode == 51) {
         message = 'Please check your internet connection.';
       }
-      return Center(child: Column(
+      return Center(
+          child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.close, color: Colors.red,),
+          const Icon(
+            Icons.close,
+            color: Colors.red,
+          ),
           Text(message),
         ],
       ));
-    }
-    else {
+    } else {
       return _terminalView;
     }
   }
@@ -121,9 +115,9 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   Widget get _inProgressIndicator => const Center(child: CircularProgressIndicator());
 
   Widget get _terminalView => TerminalView(
-    terminal,
-    controller: _terminalController,
-    autofocus: true,
-    padding: EdgeInsets.all(Device.margin(context) / 2),
-  );
+        terminal,
+        controller: _terminalController,
+        autofocus: true,
+        padding: EdgeInsets.all(Device.margin(context) / 2),
+      );
 }

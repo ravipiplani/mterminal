@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:terminal/config/constants.dart';
 import 'package:terminal/pages/home/home_page.dart';
@@ -48,7 +49,7 @@ class TerminalApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (context) => AppProvider()),
       ],
-      child: MaterialApp(
+      child: GetMaterialApp(
         title: kAppTitle,
         theme: kLightTheme,
         darkTheme: kDarkTheme,

@@ -3,18 +3,20 @@ import 'package:flutter/material.dart';
 import '../layout/device.dart';
 
 class ActionTile extends StatelessWidget {
-  const ActionTile({super.key, required this.title, required this.subTitle, required this.leading, required this.trailingIcon, required this.onDoubleTap});
+  const ActionTile({super.key, required this.title, required this.subTitle, required this.leading, required this.trailingIcon, this.onDoubleTap, this.onTap});
 
   final String title;
   final String subTitle;
   final Widget leading;
   final IconData trailingIcon;
-  final VoidCallback onDoubleTap;
+  final VoidCallback? onDoubleTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onDoubleTap: onDoubleTap,
+      onTap: onTap,
       child: Card(
         clipBehavior: Clip.hardEdge,
         child: IntrinsicHeight(

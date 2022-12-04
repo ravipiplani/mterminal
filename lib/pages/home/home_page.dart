@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:terminal/pages/credential/credential_page.dart';
 import 'package:terminal/pages/host/host_page.dart';
-import 'package:terminal/pages/identity/identity_page.dart';
 
 import '../../reactive/providers/app_provider.dart';
 
@@ -18,10 +18,10 @@ class _HomePageState extends State<HomePage> {
   final _navigationRailDestinations = <NavigationRailDestination>[
     const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
     const NavigationRailDestination(icon: Icon(Icons.tag), label: Text('Tags')),
-    const NavigationRailDestination(icon: Icon(Icons.key), label: Text('identities')),
+    const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings'))
   ];
-  final _destinations = <Widget>[const HostPage(), Container(), const IdentityPage(), Container()];
+  final _destinations = <Widget>[const HostPage(), Container(), const CredentialPage(), Container()];
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class _HomePageState extends State<HomePage> {
               children: _readAppProvider.activeTerminals.entries
                   .map((e) => ListTile(
                         selected: _watchAppProvider.selectedTerminal == e.key,
-                        title: Text(e.key),
+                        title: Text(e.value.host.name),
                         onTap: () {
                           _readAppProvider.selectedNavigationRailIndex = null;
                           _readAppProvider.selectedTerminal = e.key;

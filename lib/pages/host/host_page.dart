@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:terminal/models/host.dart';
 import 'package:terminal/pages/host/add_host.dart';
 
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../services/host_service.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/ssh_terminal.dart';
 
@@ -17,6 +19,13 @@ class HostPage extends StatefulWidget {
 
 class _HostPageState extends State<HostPage> {
   late AppProvider _readAppProvider;
+  late Future<List<Host>> _futureHosts;
+
+  @override
+  void initState() {
+    _futureHosts = _getHosts();
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,37 +33,43 @@ class _HostPageState extends State<HostPage> {
     return Scaffold(
       body: Container(
         padding: EdgeInsets.all(Device.margin(context)),
-        child: Column(
-          children: [
-            ActionTile(
-                title: 'prod-los',
-                subTitle: '#dev',
-                leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: const Text('P')),
-                trailingIcon: Icons.arrow_forward,
-                onDoubleTap: () {
-                  if (_readAppProvider.activeTerminals.containsKey('prod-los')) {
-                    return;
-                  }
-                  _readAppProvider.activeTerminals.putIfAbsent(
-                      'prod-los',
-                      () => SSHTerminal(
-                            id: 'prod-los',
-                            key: const ValueKey<String>('prod-los'),
-                            host: '10.0.3.91',
-                            username: 'ubuntu',
-                            keyPath: '/Users/ravipiplani/Downloads/progcap-prod-keypair.pem',
-                            onExit: _onTerminalExit,
-                          ));
-                  _readAppProvider.selectedTerminal = 'prod-los';
-                  _readAppProvider.selectedNavigationRailIndex = null;
-                })
-          ],
-        ),
+        child: FutureBuilder<List<Host>>(
+            future: _futureHosts,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+                return const Center(child: Text('No hosts found.'));
+              }
+              return Column(
+                children: snapshot.data!
+                    .map((host) => ActionTile(
+                        title: host.name,
+                        subTitle: '#dev',
+                        leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: Text(host.name[0].toUpperCase())),
+                        trailingIcon: Icons.arrow_forward,
+                        onDoubleTap: () {
+                          if (_readAppProvider.activeTerminals.containsKey(host.id)) {
+                            return;
+                          }
+                          _readAppProvider.activeTerminals.putIfAbsent(
+                              host.id,
+                              () => SSHTerminal(
+                                    host: host,
+                                    onExit: _onTerminalExit,
+                                  ));
+                          _readAppProvider.selectedTerminal = host.id;
+                          _readAppProvider.selectedNavigationRailIndex = null;
+                        }))
+                    .toList(),
+              );
+            }),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          showModalSideSheet(context: context, withCloseControll: false, body: const AddHost());
+          showModalSideSheet(context: context, withCloseControll: false, body: AddHost(callback: _refresh));
         },
         label: const Text('Add Host'),
         icon: const Icon(Icons.add),
@@ -62,9 +77,21 @@ class _HostPageState extends State<HostPage> {
     );
   }
 
-  void _onTerminalExit(String id) {
+  void _onTerminalExit(int id) {
     _readAppProvider.selectedTerminal = null;
     _readAppProvider.selectedNavigationRailIndex = 0;
     _readAppProvider.activeTerminals.remove(id);
+  }
+
+  Future<List<Host>> _getHosts() async {
+    final hostService = HostService();
+    final hosts = await hostService.get();
+    return hosts;
+  }
+
+  void _refresh() {
+    setState(() {
+      _futureHosts = _getHosts();
+    });
   }
 }

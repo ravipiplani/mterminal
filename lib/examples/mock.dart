@@ -11,7 +11,7 @@ void main() {
   if (isDesktop) {}
   setupAcrylic();
 
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 bool get isDesktop {
@@ -35,7 +35,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       title: 'xterm.dart demo',
       debugShowCheckedModeBanner: false,
       home: MyHomePage(),
@@ -44,7 +44,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key? key}) : super(key: key);
+  const MyHomePage({Key? key}) : super(key: key);
 
   @override
   // ignore: library_private_types_in_public_api

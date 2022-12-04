@@ -14,13 +14,15 @@ const username = '<your username>';
 const password = '<your password>';
 
 void main() {
-  runApp(MyApp());
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return CupertinoApp(
+    return const CupertinoApp(
       title: 'xterm.dart demo',
       home: MyHomePage(),
     );
@@ -28,7 +30,7 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key? key}) : super(key: key);
+  const MyHomePage({Key? key}) : super(key: key);
 
   @override
   // ignore: library_private_types_in_public_api
@@ -81,9 +83,9 @@ class _MyHomePageState extends State<MyHomePage> {
       session.write(utf8.encode(data) as Uint8List);
     };
 
-    session.stdout.cast<List<int>>().transform(Utf8Decoder()).listen(terminal.write);
+    session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
 
-    session.stderr.cast<List<int>>().transform(Utf8Decoder()).listen(terminal.write);
+    session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
   }
 
   @override

@@ -10,12 +10,14 @@ Host _$HostFromJson(Map<String, dynamic> json) => Host(
       address: json['address'] as String,
       port: json['port'] as int,
       username: json['username'] as String,
-      identity: Identity.fromJson(json['identity'] as Map<String, dynamic>),
+      credential:
+          Credential.fromJson(json['credential'] as Map<String, dynamic>),
       id: json['id'] as int,
       name: json['name'] as String,
-      tags: (json['tags'] as List<dynamic>)
-          .map((e) => Tag.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      tag: Tag.fromJson(json['tag'] as Map<String, dynamic>),
+      deletedOn: json['deleted_on'] == null
+          ? null
+          : DateTime.parse(json['deleted_on'] as String),
     );
 
 Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
@@ -24,6 +26,7 @@ Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
       'address': instance.address,
       'port': instance.port,
       'username': instance.username,
-      'identity': instance.identity,
-      'tags': instance.tags,
+      'credential': instance.credential,
+      'tag': instance.tag,
+      'deleted_on': instance.deletedOn?.toIso8601String(),
     };
