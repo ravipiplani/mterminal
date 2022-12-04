@@ -30,6 +30,10 @@ class CredentialService {
     return Credential.fromJson(credentials.first);
   }
 
+  Future<void> update({required int id, required Map<String, dynamic> details}) async {
+    await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+  }
+
   Future<void> delete({required int id}) async {
     const uuid = Uuid();
     await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedOn: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},

@@ -46,10 +46,15 @@ class _HostPageState extends State<HostPage> {
                 children: snapshot.data!
                     .map((host) => ActionTile(
                         title: host.name,
-                        subTitle: '#dev',
+                        subTitle: '#${host.tag.name}',
                         leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: Text(host.name[0].toUpperCase())),
+                        actions: [
+                          IconButton(onPressed: () {
+                            showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
+                          }, icon: Icon(Icons.edit, color: Theme.of(context).disabledColor,))
+                        ],
                         trailingIcon: Icons.arrow_forward,
-                        onDoubleTap: () {
+                        onIconPressed: () {
                           if (_readAppProvider.activeTerminals.containsKey(host.id)) {
                             return;
                           }

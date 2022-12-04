@@ -17,7 +17,6 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _watchAppProvider;
   final _navigationRailDestinations = <NavigationRailDestination>[
     const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-    const NavigationRailDestination(icon: Icon(Icons.tag), label: Text('Tags')),
     const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings'))
   ];

@@ -1,6 +1,9 @@
+import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:terminal/services/tag_service.dart';
+import 'package:uuid/uuid.dart';
 
+import '../config/keys.dart';
 import '../models/host.dart';
 import '../utilities/db.dart';
 import 'credential_service.dart';
@@ -24,6 +27,16 @@ class HostService {
     );
     final hosts = await _database.query(_table, where: 'id = ?', whereArgs: [hostId]);
     return Host.fromJson((await _enrichHosts(hosts)).first);
+  }
+
+  Future<void> update({required int id, required Map<String, dynamic> details}) async {
+    await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> delete({required int id}) async {
+    const uuid = Uuid();
+    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedOn: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
+        where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, dynamic>>> _enrichHosts(List<Map<String, dynamic>> hosts) async {

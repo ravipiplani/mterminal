@@ -32,11 +32,19 @@ class _AddHostState extends State<AddHost> {
 
   late Future<List<Credential>> _futureCredentials;
   late Future<List<Tag>> _futureTags;
+  late Map<String, dynamic> _initialValue;
 
   @override
   void initState() {
     _futureCredentials = _getCredentials();
     _futureTags = _getTags();
+    _initialValue = widget.host != null ? widget.host!.toJson() : {};
+    if (widget.host != null) {
+      _initialValue.addAll({
+        Keys.credentialId: widget.host!.credential.id,
+        Keys.tagId: widget.host!.tag.id,
+      });
+    }
     super.initState();
   }
 
@@ -50,15 +58,27 @@ class _AddHostState extends State<AddHost> {
       ),
       body: _body,
       persistentFooterButtons: [
+        if (widget.host != null)
+          TextButton(
+              onPressed: () {
+                _deleteHost();
+              },
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
+              child: const Text('Delete Key')),
         ElevatedButton(
             onPressed: () async {
               if (_addHostForm.currentState!.saveAndValidate()) {
                 final data = <String, dynamic>{};
                 data.addAll(_addHostForm.currentState!.value);
                 try {
-                  await _hostService.insert(details: data);
+                  if (widget.host != null) {
+                    await _hostService.update(id: widget.host!.id, details: data);
+                  }
+                  else {
+                    await _hostService.insert(details: data);
+                  }
                   _goBack();
-                  Get.snackbar('Host added successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
+                  Get.snackbar('Host ${widget.host != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
@@ -69,13 +89,14 @@ class _AddHostState extends State<AddHost> {
                 }
               }
             },
-            child: const Text('Add'))
+            child: Text(widget.host != null ? 'Update' : 'Add'))
       ],
     );
   }
 
   Widget get _body => FormBuilder(
         key: _addHostForm,
+        initialValue: _initialValue,
         child: Container(
           padding: EdgeInsets.all(Device.margin(context)),
           child: Column(
@@ -161,6 +182,12 @@ class _AddHostState extends State<AddHost> {
     final tagService = TagService();
     final tags = await tagService.get();
     return tags;
+  }
+
+  void _deleteHost() async {
+    await _hostService.delete(id: widget.host!.id);
+    _goBack();
+    Get.snackbar('Key deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
   }
 
   void _refresh() {

@@ -11,11 +11,11 @@ import 'config/theme.dart';
 import 'reactive/providers/app_provider.dart';
 import 'utilities/preferences.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   Preferences.instance;
-  DB.initialize;
+  await DB.initialize;
 
   if (_isDesktop) {
     _setupAcrylic();

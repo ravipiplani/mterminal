@@ -84,7 +84,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                   _addKey();
                 } else {}
               },
-              child: const Text('Add'))
+              child: Text(widget.credential != null ? 'Update' : 'Add'))
         ],
       ),
     );
@@ -136,9 +136,14 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
       final data = <String, dynamic>{Keys.type: 2};
       data.addAll(_addKeyForm.currentState!.value);
       try {
-        await _credentialService.insert(details: data);
+        if (widget.credential != null) {
+          await _credentialService.update(id: widget.credential!.id, details: data);
+        }
+        else {
+          await _credentialService.insert(details: data);
+        }
         _goBack();
-        Get.snackbar('Key added successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
+        Get.snackbar('Key ${widget.credential != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
       } on DatabaseException catch (e) {
         if (e.getResultCode() == 2067) {
           _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
