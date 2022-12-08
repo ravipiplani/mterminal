@@ -1,7 +1,6 @@
+import 'package:connect/utilities/helper.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:connect/config/constants.dart';
-import 'package:connect/utilities/helper.dart';
 
 mixin DB {
   // https://github.com/tekartik/sqflite/blob/master/sqflite_common_ffi/doc/encryption_support.md
