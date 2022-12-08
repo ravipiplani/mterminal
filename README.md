@@ -1,4 +1,4 @@
-# terminal
+# connect
 
 A new Flutter project.
 
