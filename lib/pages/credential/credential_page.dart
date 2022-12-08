@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
-import 'package:terminal/pages/credential/add_credential.dart';
-import 'package:terminal/services/credential_service.dart';
+import 'package:connect/pages/credential/add_credential.dart';
+import 'package:connect/services/credential_service.dart';
 
 import '../../layout/device.dart';
 import '../../models/credential.dart';

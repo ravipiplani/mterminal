@@ -1,15 +1,18 @@
-import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:connect/config/constants.dart';
+import 'package:connect/utilities/helper.dart';
 
 mixin DB {
+  // https://github.com/tekartik/sqflite/blob/master/sqflite_common_ffi/doc/encryption_support.md
   static Database? _database;
 
   static Database get instance => _database!;
 
   static Future<void> get initialize async {
     var databaseFactory = databaseFactoryFfi;
-    final database = await databaseFactory.openDatabase(join(await getDatabasesPath(), 'melon_connect.db'),
+    final databasePath = await Helper.getDatabasePath();
+    final database = await databaseFactory.openDatabase(databasePath,
         options: OpenDatabaseOptions(
           onCreate: (db, version) {
             // Run the CREATE TABLE statement on the database.

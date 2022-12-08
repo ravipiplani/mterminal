@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
-import 'package:terminal/models/host.dart';
-import 'package:terminal/pages/host/add_host.dart';
+import 'package:connect/models/host.dart';
+import 'package:connect/pages/host/add_host.dart';
 
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pty/flutter_pty.dart';
-import 'package:terminal/layout/device.dart';
+import 'package:connect/layout/device.dart';
 import 'package:xterm/xterm.dart';
 
 class BasicExample extends StatefulWidget {

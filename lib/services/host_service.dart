@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:terminal/services/tag_service.dart';
+import 'package:connect/services/tag_service.dart';
 import 'package:uuid/uuid.dart';
 
 import '../config/keys.dart';

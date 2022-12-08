@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:terminal/config/constants.dart';
-import 'package:terminal/pages/home/home_page.dart';
-import 'package:terminal/utilities/db.dart';
+import 'package:connect/config/constants.dart';
+import 'package:connect/pages/home/home_page.dart';
+import 'package:connect/utilities/db.dart';
 
 import 'config/theme.dart';
 import 'reactive/providers/app_provider.dart';
@@ -50,7 +50,7 @@ class TerminalApp extends StatelessWidget {
         ChangeNotifierProvider(create: (context) => AppProvider()),
       ],
       child: GetMaterialApp(
-        title: kAppTitle,
+        title: '$kOrgName $kAppName',
         theme: kLightTheme,
         darkTheme: kDarkTheme,
         debugShowCheckedModeBanner: false,

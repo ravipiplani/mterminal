@@ -1,4 +1,4 @@
-package com.melon.terminal
+package com.melon.connect
 
 import io.flutter.embedding.android.FlutterActivity
 

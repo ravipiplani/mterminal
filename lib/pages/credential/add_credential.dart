@@ -7,9 +7,9 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:terminal/config/keys.dart';
-import 'package:terminal/layout/device.dart';
-import 'package:terminal/services/credential_service.dart';
+import 'package:connect/config/keys.dart';
+import 'package:connect/layout/device.dart';
+import 'package:connect/services/credential_service.dart';
 
 import '../../models/credential.dart';
 
@@ -74,10 +74,10 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
           if (widget.credential != null)
             TextButton(
                 onPressed: () {
-                  _deleteKey();
+                  _deleteCredential();
                 },
                 style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
-                child: const Text('Delete Key')),
+                child: const Text('Delete Credential')),
           ElevatedButton(
               onPressed: () {
                 if (_tabController.index == 0 || (widget.credential!.type == CredentialType.pemKey)) {
@@ -175,10 +175,27 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
         ),
       );
 
-  void _deleteKey() async {
-    await _credentialService.delete(id: widget.credential!.id);
-    _goBack();
-    Get.snackbar('Key deleted successfully.', widget.credential!.name, snackPosition: SnackPosition.BOTTOM);
+  void _deleteCredential() async {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            icon: const Icon(Icons.delete),
+            title: Text(widget.credential!.name),
+            content: const Text('Are you sure you want to delete this credential?'),
+            actions: [
+              TextButton(onPressed: () {
+                Get.back();
+              }, style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor), child: const Text('Cancel')),
+              ElevatedButton(onPressed: () async {
+                await _credentialService.delete(id: widget.credential!.id);
+                Get.back();
+                _goBack();
+                Get.snackbar('Credential deleted successfully.', widget.credential!.name, snackPosition: SnackPosition.BOTTOM);
+              }, child: const Text('Delete'))
+            ],
+          );
+        });
   }
 
   void _goBack() {

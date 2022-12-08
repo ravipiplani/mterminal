@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:terminal/pages/credential/credential_page.dart';
-import 'package:terminal/pages/host/host_page.dart';
+import 'package:connect/pages/credential/credential_page.dart';
+import 'package:connect/pages/host/host_page.dart';
+import 'package:connect/pages/setting/setting_page.dart';
 
 import '../../reactive/providers/app_provider.dart';
 
@@ -20,7 +21,7 @@ class _HomePageState extends State<HomePage> {
     const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings'))
   ];
-  final _destinations = <Widget>[const HostPage(), Container(), const CredentialPage(), Container()];
+  final _destinations = <Widget>[const HostPage(), const CredentialPage(), const SettingPage()];
 
   @override
   Widget build(BuildContext context) {

@@ -2,10 +2,21 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../config/constants.dart';
 
 class Helper {
   Helper._();
+
+  static String get databaseFileName => '$kAppName.db';
+
+  static Future<String> getDatabasePath() async {
+    final databaseDirectory = await getApplicationSupportDirectory();
+    return join(databaseDirectory.path, databaseFileName);
+  }
 
   static Future<void> openUrl({required String url}) async {
     if (await canLaunchUrl(Uri.parse(url))) {

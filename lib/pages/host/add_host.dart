@@ -4,11 +4,11 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:terminal/layout/device.dart';
-import 'package:terminal/models/tag.dart';
-import 'package:terminal/pages/credential/add_credential.dart';
-import 'package:terminal/services/host_service.dart';
-import 'package:terminal/services/tag_service.dart';
+import 'package:connect/layout/device.dart';
+import 'package:connect/models/tag.dart';
+import 'package:connect/pages/credential/add_credential.dart';
+import 'package:connect/services/host_service.dart';
+import 'package:connect/services/tag_service.dart';
 
 import '../../config/keys.dart';
 import '../../models/credential.dart';
@@ -64,7 +64,7 @@ class _AddHostState extends State<AddHost> {
                 _deleteHost();
               },
               style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
-              child: const Text('Delete Key')),
+              child: const Text('Delete Host')),
         ElevatedButton(
             onPressed: () async {
               if (_addHostForm.currentState!.saveAndValidate()) {
@@ -73,8 +73,7 @@ class _AddHostState extends State<AddHost> {
                 try {
                   if (widget.host != null) {
                     await _hostService.update(id: widget.host!.id, details: data);
-                  }
-                  else {
+                  } else {
                     await _hostService.insert(details: data);
                   }
                   _goBack();
@@ -185,9 +184,26 @@ class _AddHostState extends State<AddHost> {
   }
 
   void _deleteHost() async {
-    await _hostService.delete(id: widget.host!.id);
-    _goBack();
-    Get.snackbar('Key deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
+    showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            icon: const Icon(Icons.delete),
+            title: Text(widget.host!.name),
+            content: const Text('Are you sure you want to delete the host?'),
+            actions: [
+              TextButton(onPressed: () {
+                Get.back();
+              }, style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor), child: const Text('Cancel')),
+              ElevatedButton(onPressed: () async {
+                await _hostService.delete(id: widget.host!.id);
+                Get.back();
+                _goBack();
+                Get.snackbar('Host deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
+              }, child: const Text('Delete'))
+            ],
+          );
+        });
   }
 
   void _refresh() {

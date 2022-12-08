@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:terminal/config/keys.dart';
+import 'package:connect/config/keys.dart';
 
 part 'credential.g.dart';
 

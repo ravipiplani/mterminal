@@ -8,7 +8,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:terminal/models/host.dart';
+import 'package:connect/models/host.dart';
 
 void main() {
   test('list json parsing', () {

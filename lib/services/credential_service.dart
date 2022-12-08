@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:terminal/config/keys.dart';
-import 'package:terminal/utilities/db.dart';
+import 'package:connect/config/keys.dart';
+import 'package:connect/utilities/db.dart';
 import 'package:uuid/uuid.dart';
 
 import '../models/credential.dart';

@@ -1,5 +1,5 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:terminal/utilities/db.dart';
+import 'package:connect/utilities/db.dart';
 
 import '../models/tag.dart';
 
