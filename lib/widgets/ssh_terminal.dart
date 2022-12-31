@@ -118,6 +118,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         terminal,
         controller: _terminalController,
         autofocus: true,
+        theme: TerminalThemes.whiteOnBlack,
         padding: EdgeInsets.all(Device.margin(context) / 2),
       );
 }

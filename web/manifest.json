@@ -1,6 +1,6 @@
 {
-    "name": "terminal",
-    "short_name": "terminal",
+    "name": "Melon Connect",
+    "short_name": "Melon Connect",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

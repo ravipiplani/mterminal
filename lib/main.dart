@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
@@ -6,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:connect/config/constants.dart';
 import 'package:connect/pages/home/home_page.dart';
 import 'package:connect/utilities/db.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'config/theme.dart';
 import 'reactive/providers/app_provider.dart';
@@ -13,15 +16,31 @@ import 'utilities/preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await windowManager.ensureInitialized();
 
   Preferences.instance;
   await DB.initialize;
 
   if (_isDesktop) {
-    _setupAcrylic();
+    // _setupAcrylic();
+    Size size = WidgetsBinding.instance.window.physicalSize;
+    double ratio = WidgetsBinding.instance.window.devicePixelRatio;
+    double width = size.width / ratio;
+
+    WindowOptions windowOptions = WindowOptions(
+      size: Size(width, size.height),
+      backgroundColor: Colors.transparent,
+      skipTaskbar: false,
+      titleBarStyle: TitleBarStyle.hidden,
+
+    );
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.show();
+      await windowManager.focus();
+    });
   }
 
-  runApp(const TerminalApp());
+  runApp(const ConnectApp());
 }
 
 bool get _isDesktop {
@@ -35,13 +54,30 @@ bool get _isDesktop {
 
 Future<void> _setupAcrylic() async {
   await Window.initialize();
-  await Window.makeTitlebarTransparent();
-  await Window.setEffect(effect: WindowEffect.aero, color: Colors.white);
-  await Window.setBlurViewState(MacOSBlurViewState.active);
+  Window.enterFullscreen();
+  Window.showTitle();
 }
 
-class TerminalApp extends StatelessWidget {
-  const TerminalApp({super.key});
+class ConnectApp extends StatefulWidget {
+  const ConnectApp({super.key});
+
+  @override
+  State<ConnectApp> createState() => _ConnectAppState();
+}
+
+class _ConnectAppState extends State<ConnectApp> with WindowListener {
+
+  @override
+  void initState() {
+    windowManager.addListener(this);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,5 +94,10 @@ class TerminalApp extends StatelessWidget {
         // shortcuts: ,
       ),
     );
+  }
+
+  @override
+  void onWindowFocus() {
+    setState(() {});
   }
 }

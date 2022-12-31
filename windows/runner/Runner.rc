@@ -89,10 +89,10 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "terminal" "\0"
+            VALUE "CompanyName", "com.melon" "\0"
+            VALUE "FileDescription", "connect" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "terminal" "\0"
+            VALUE "InternalName", "connect" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2022 com.example. All rights reserved." "\0"
             VALUE "OriginalFilename", "terminal.exe" "\0"
             VALUE "ProductName", "terminal" "\0"

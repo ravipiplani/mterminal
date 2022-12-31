@@ -33,7 +33,7 @@ class _HomePageState extends State<HomePage> {
           child: NavigationRail(
             groupAlignment: -0.8,
             extended: true,
-            backgroundColor: Colors.grey.shade100,
+            backgroundColor: Colors.white.withOpacity(0.8),
             useIndicator: true,
             destinations: _navigationRailDestinations,
             selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
@@ -45,6 +45,8 @@ class _HomePageState extends State<HomePage> {
               shrinkWrap: true,
               children: _readAppProvider.activeTerminals.entries
                   .map((e) => ListTile(
+                        selectedTileColor: Colors.black,
+                        dense: true,
                         selected: _watchAppProvider.selectedTerminal == e.key,
                         title: Text(e.value.host.name),
                         onTap: () {
@@ -52,7 +54,7 @@ class _HomePageState extends State<HomePage> {
                           _readAppProvider.selectedTerminal = e.key;
                         },
                         trailing: IconButton(
-                            icon: const Icon(Icons.close),
+                            icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
                             onPressed: () {
                               _readAppProvider.activeTerminals.remove(e.key);
                               _readAppProvider.selectedNavigationRailIndex = 0;
