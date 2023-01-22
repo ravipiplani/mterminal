@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:connect/layout/device.dart';
 import 'package:connect/pages/credential/credential_page.dart';
 import 'package:connect/pages/host/host_page.dart';
 import 'package:connect/pages/setting/setting_page.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:xterm/ui.dart';
 
 import '../../reactive/providers/app_provider.dart';
 
@@ -43,24 +45,27 @@ class _HomePageState extends State<HomePage> {
             },
             trailing: ListView(
               shrinkWrap: true,
-              children: _readAppProvider.activeTerminals.entries
-                  .map((e) => ListTile(
-                        selectedTileColor: Colors.black,
-                        dense: true,
-                        selected: _watchAppProvider.selectedTerminal == e.key,
-                        title: Text(e.value.host.name),
-                        onTap: () {
-                          _readAppProvider.selectedNavigationRailIndex = null;
-                          _readAppProvider.selectedTerminal = e.key;
-                        },
-                        trailing: IconButton(
-                            icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-                            onPressed: () {
-                              _readAppProvider.activeTerminals.remove(e.key);
-                              _readAppProvider.selectedNavigationRailIndex = 0;
-                            }),
-                      ))
-                  .toList(),
+              padding: EdgeInsets.only(top: Device.margin(context)),
+              children: _readAppProvider.activeTerminals.map((sshTerminal) {
+                final index = (sshTerminal.key as ValueKey<int>).value;
+                return ListTile(
+                  selectedTileColor: Colors.black,
+                  dense: true,
+                  selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+                  selected: _watchAppProvider.selectedTerminal == index,
+                  title: Text(sshTerminal.host.name),
+                  onTap: () {
+                    _readAppProvider.selectedNavigationRailIndex = null;
+                    _readAppProvider.selectedTerminal = index;
+                  },
+                  trailing: IconButton(
+                      icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+                      onPressed: () {
+                        _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                        _readAppProvider.selectedNavigationRailIndex = 0;
+                      }),
+                );
+              }).toList(),
             ),
           ),
         ),
@@ -71,9 +76,10 @@ class _HomePageState extends State<HomePage> {
               if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
               IndexedStack(
                   index: _readAppProvider.selectedTerminal != null
-                      ? _readAppProvider.activeTerminals.keys.toList().indexOf(_readAppProvider.selectedTerminal!)
+                      ? _readAppProvider.activeTerminals
+                          .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
                       : null,
-                  children: _watchAppProvider.activeTerminals.entries.map((e) => e.value).toList())
+                  children: _watchAppProvider.activeTerminals)
             ],
           ),
         )

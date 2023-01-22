@@ -4,12 +4,12 @@ import '../../widgets/ssh_terminal.dart';
 
 class AppProvider extends ChangeNotifier {
   int? _selectedNavigationRailIndex = 0;
-  Map<int, SSHTerminal> _activeTerminals = {};
+  List<SSHTerminal> _activeTerminals = [];
   int? _selectedTerminal;
 
   int? get selectedNavigationRailIndex => _selectedNavigationRailIndex;
 
-  Map<int, SSHTerminal> get activeTerminals => _activeTerminals;
+  List<SSHTerminal> get activeTerminals => _activeTerminals;
 
   int? get selectedTerminal => _selectedTerminal;
 
@@ -18,7 +18,7 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  set activeTerminals(Map<int, SSHTerminal> value) {
+  set activeTerminals(List<SSHTerminal> value) {
     _activeTerminals = value;
     notifyListeners();
   }

@@ -49,22 +49,27 @@ class _HostPageState extends State<HostPage> {
                         subTitle: '#${host.tag.name}',
                         leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: Text(host.name[0].toUpperCase())),
                         actions: [
-                          IconButton(onPressed: () {
-                            showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
-                          }, icon: Icon(Icons.edit, color: Theme.of(context).disabledColor,))
+                          IconButton(
+                              onPressed: () {
+                                showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
+                              },
+                              icon: Icon(
+                                Icons.edit,
+                                color: Theme.of(context).disabledColor,
+                              ))
                         ],
                         trailingIcon: Icons.arrow_forward,
                         onIconPressed: () {
-                          if (_readAppProvider.activeTerminals.containsKey(host.id)) {
-                            return;
-                          }
-                          _readAppProvider.activeTerminals.putIfAbsent(
-                              host.id,
-                              () => SSHTerminal(
-                                    host: host,
-                                    onExit: _onTerminalExit,
-                                  ));
-                          _readAppProvider.selectedTerminal = host.id;
+                          final key = _readAppProvider.activeTerminals.length;
+                          final noOfActiveTerminalsOfSelectedHost =
+                              _readAppProvider.activeTerminals.where((sshTerminal) => sshTerminal.host.id == host.id).length;
+                          host = noOfActiveTerminalsOfSelectedHost == 0 ? host : host.copyWith(name: '${host.name} ($noOfActiveTerminalsOfSelectedHost)');
+                          _readAppProvider.activeTerminals.add(SSHTerminal(
+                            key: ValueKey<int>(key),
+                            host: host,
+                            onExit: _onTerminalExit,
+                          ));
+                          _readAppProvider.selectedTerminal = key;
                           _readAppProvider.selectedNavigationRailIndex = null;
                         }))
                     .toList(),
@@ -82,10 +87,10 @@ class _HostPageState extends State<HostPage> {
     );
   }
 
-  void _onTerminalExit(int id) {
+  void _onTerminalExit(int index) {
     _readAppProvider.selectedTerminal = null;
     _readAppProvider.selectedNavigationRailIndex = 0;
-    _readAppProvider.activeTerminals.remove(id);
+    _readAppProvider.activeTerminals.removeAt(index);
   }
 
   Future<List<Host>> _getHosts() async {

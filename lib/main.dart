@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -23,16 +24,15 @@ void main() async {
 
   if (_isDesktop) {
     // _setupAcrylic();
-    Size size = WidgetsBinding.instance.window.physicalSize;
+    final size = WidgetsBinding.instance.window.physicalSize;
     double ratio = WidgetsBinding.instance.window.devicePixelRatio;
     double width = size.width / ratio;
-
     WindowOptions windowOptions = WindowOptions(
-      size: Size(width, size.height),
+      size: Size(max(width, 1200), size.height),
       backgroundColor: Colors.transparent,
       skipTaskbar: false,
       titleBarStyle: TitleBarStyle.hidden,
-
+      center: true
     );
     windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();

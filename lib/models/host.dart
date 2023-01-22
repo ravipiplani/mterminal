@@ -1,5 +1,5 @@
-import 'package:json_annotation/json_annotation.dart';
 import 'package:connect/models/tag.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 import '../config/keys.dart';
 import 'credential.dart';
@@ -31,6 +31,10 @@ class Host {
   final DateTime? deletedOn;
 
   Map<String, dynamic> toJson() => _$HostToJson(this);
+
+  Host copyWith({String? name}) {
+    return Host(id: id, name: name ?? this.name, address: address, port: port, username: username, credential: credential, tag: tag, deletedOn: deletedOn);
+  }
 
   @override
   String toString() {

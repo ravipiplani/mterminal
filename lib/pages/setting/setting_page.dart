@@ -82,7 +82,7 @@ class _SettingPageState extends State<SettingPage> {
               children: [
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  style: Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),

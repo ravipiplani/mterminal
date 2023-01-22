@@ -47,7 +47,8 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
       );
 
       session.done.whenComplete(() {
-        widget.onExit(widget.host.id);
+        final key = widget.key as ValueKey<int>;
+        widget.onExit(key.value);
       });
 
       terminal.buffer.clear();
