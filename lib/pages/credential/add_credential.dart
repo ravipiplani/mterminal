@@ -112,8 +112,8 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                     if (result != null) {
                       final file = File(result.files.single.path!);
                       try {
-                        final key = await file.readAsString();
-                        SSHKeyPair.fromPem(key.replaceAll('\r\n', '\n'));
+                        final key = (await file.readAsString()).replaceAll('\r\n', '\n');
+                        SSHKeyPair.fromPem(key);
                         _privateKeyTextController.value = TextEditingValue(text: key);
                         _keyNameTextController.value = TextEditingValue(text: file.path.split('/').last.split('.').first);
                       } on FormatException {

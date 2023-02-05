@@ -1,3 +1,4 @@
+import 'package:connect/config/colors.dart';
 import 'package:connect/layout/device.dart';
 import 'package:connect/pages/credential/credential_page.dart';
 import 'package:connect/pages/host/host_page.dart';
@@ -35,9 +36,16 @@ class _HomePageState extends State<HomePage> {
       children: [
         Expanded(
           child: NavigationRail(
-            groupAlignment: -0.8,
             extended: true,
             useIndicator: true,
+            leading: Padding(
+              padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
+              child: RichText(
+                  text: TextSpan(
+                      text: 'm',
+                      style: Theme.of(context).textTheme.titleLarge,
+                      children: [TextSpan(text: 'Terminal', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
+            ),
             destinations: _navigationRailDestinations,
             selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
             onDestinationSelected: (index) {

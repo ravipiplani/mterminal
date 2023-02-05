@@ -80,8 +80,8 @@ class _AddHostState extends State<AddHost> {
                   Get.snackbar('Host ${widget.host != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
-                    _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
-                      content: const Text('Failed. The key with the given name already exists'),
+                    _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(
+                      content: Text('Failed. The host with the given name already exists'),
                     ));
                   }
                 }
