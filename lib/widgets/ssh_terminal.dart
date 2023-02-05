@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:xterm/xterm.dart';
 
 import '../layout/device.dart';
@@ -121,5 +121,19 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         autofocus: true,
         theme: TerminalThemes.whiteOnBlack,
         padding: EdgeInsets.all(Device.margin(context) / 2),
+        onSecondaryTapDown: (details, offset) async {
+          final selection = _terminalController.selection;
+          if (selection != null) {
+            final text = terminal.buffer.getText(selection);
+            _terminalController.clearSelection();
+            await Clipboard.setData(ClipboardData(text: text));
+          } else {
+            final data = await Clipboard.getData('text/plain');
+            final text = data?.text;
+            if (text != null) {
+              terminal.paste(text);
+            }
+          }
+        },
       );
 }
