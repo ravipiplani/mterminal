@@ -3,7 +3,16 @@ import 'package:flutter/material.dart';
 import '../layout/device.dart';
 
 class ActionTile extends StatelessWidget {
-  const ActionTile({super.key, required this.title, required this.subTitle, required this.leading, required this.trailingIcon, this.actions = const [], this.onIconPressed, this.onDoubleTap, this.onTap});
+  const ActionTile(
+      {super.key,
+      required this.title,
+      required this.subTitle,
+      required this.leading,
+      required this.trailingIcon,
+      this.actions = const [],
+      this.onIconPressed,
+      this.onDoubleTap,
+      this.onTap});
 
   final String title;
   final String subTitle;
@@ -31,8 +40,7 @@ class ActionTile extends StatelessWidget {
                 subtitle: Text(subTitle),
                 leading: leading,
               )),
-              if (actions.isNotEmpty)
-                ...[...actions, SizedBox(width: Device.margin(context))],
+              if (actions.isNotEmpty) ...[...actions, SizedBox(width: Device.margin(context))],
               Container(
                 color: Theme.of(context).primaryColor,
                 padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),

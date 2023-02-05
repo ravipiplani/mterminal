@@ -1,6 +1,9 @@
-import 'package:sqflite/sqflite.dart';
 import 'package:connect/utilities/db.dart';
+import 'package:intl/intl.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
+import '../config/keys.dart';
 import '../models/tag.dart';
 
 class TagService {
@@ -17,13 +20,23 @@ class TagService {
     return Tag.fromJson(tags.first);
   }
 
-  Future<void> insertTag(Tag tag) async {
-    final tagMap = tag.toJson();
-    tagMap.remove('id');
-    await _database.insert(
-      'tags',
-      tagMap,
+  Future<Tag> insert({required Map<String, dynamic> details}) async {
+    final tagId = await _database.insert(
+      _table,
+      details,
       conflictAlgorithm: ConflictAlgorithm.fail,
     );
+    final tags = await _database.query(_table, where: 'id = ?', whereArgs: [tagId]);
+    return Tag.fromJson(tags.first);
+  }
+
+  Future<void> update({required int id, required Map<String, dynamic> details}) async {
+    await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> delete({required int id}) async {
+    const uuid = Uuid();
+    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedOn: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
+        where: 'id = ?', whereArgs: [id]);
   }
 }

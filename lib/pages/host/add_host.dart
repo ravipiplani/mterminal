@@ -1,14 +1,15 @@
+import 'package:connect/layout/device.dart';
+import 'package:connect/models/tag.dart';
+import 'package:connect/pages/credential/add_credential.dart';
+import 'package:connect/pages/tag/add_tag.dart';
+import 'package:connect/services/host_service.dart';
+import 'package:connect/services/tag_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:connect/layout/device.dart';
-import 'package:connect/models/tag.dart';
-import 'package:connect/pages/credential/add_credential.dart';
-import 'package:connect/services/host_service.dart';
-import 'package:connect/services/tag_service.dart';
 
 import '../../config/keys.dart';
 import '../../models/credential.dart';
@@ -63,7 +64,6 @@ class _AddHostState extends State<AddHost> {
               onPressed: () {
                 _deleteHost();
               },
-              style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
               child: const Text('Delete Host')),
         ElevatedButton(
             onPressed: () async {
@@ -82,7 +82,6 @@ class _AddHostState extends State<AddHost> {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
                       content: const Text('Failed. The key with the given name already exists'),
-                      backgroundColor: Theme.of(context).errorColor,
                     ));
                   }
                 }
@@ -156,7 +155,7 @@ class _AddHostState extends State<AddHost> {
                   }),
               TextButton(
                   onPressed: () {
-                    showModalSideSheet(context: context, withCloseControll: false, body: const AddCredential());
+                    showModalSideSheet(context: context, withCloseControll: false, body: AddTag(callback: _refresh));
                   },
                   child: const Text('Add Tag')),
             ],
@@ -192,15 +191,19 @@ class _AddHostState extends State<AddHost> {
             title: Text(widget.host!.name),
             content: const Text('Are you sure you want to delete the host?'),
             actions: [
-              TextButton(onPressed: () {
-                Get.back();
-              }, style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor), child: const Text('Cancel')),
-              ElevatedButton(onPressed: () async {
-                await _hostService.delete(id: widget.host!.id);
-                Get.back();
-                _goBack();
-                Get.snackbar('Host deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
-              }, child: const Text('Delete'))
+              TextButton(
+                  onPressed: () {
+                    Get.back();
+                  },
+                  child: const Text('Cancel')),
+              ElevatedButton(
+                  onPressed: () async {
+                    await _hostService.delete(id: widget.host!.id);
+                    Get.back();
+                    _goBack();
+                    Get.snackbar('Host deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
+                  },
+                  child: const Text('Delete'))
             ],
           );
         });

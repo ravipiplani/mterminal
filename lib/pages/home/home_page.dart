@@ -35,7 +35,6 @@ class _HomePageState extends State<HomePage> {
           child: NavigationRail(
             groupAlignment: -0.8,
             extended: true,
-            backgroundColor: Colors.white.withOpacity(0.8),
             useIndicator: true,
             destinations: _navigationRailDestinations,
             selectedIndex: _watchAppProvider.selectedNavigationRailIndex,

@@ -42,7 +42,7 @@ class _CredentialPageState extends State<CredentialPage> {
                     .map((credential) => ActionTile(
                         title: credential.name,
                         subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
-                        leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: Text(credential.name[0].toUpperCase())),
+                        leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
                         trailingIcon: Icons.edit,
                         onTap: () {
                           showModalSideSheet(

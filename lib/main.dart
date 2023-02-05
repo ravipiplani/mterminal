@@ -1,14 +1,13 @@
 import 'dart:math';
-import 'dart:ui';
 
+import 'package:connect/config/constants.dart';
+import 'package:connect/pages/home/home_page.dart';
+import 'package:connect/utilities/db.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
-import 'package:connect/config/constants.dart';
-import 'package:connect/pages/home/home_page.dart';
-import 'package:connect/utilities/db.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'config/theme.dart';
@@ -28,12 +27,7 @@ void main() async {
     double ratio = WidgetsBinding.instance.window.devicePixelRatio;
     double width = size.width / ratio;
     WindowOptions windowOptions = WindowOptions(
-      size: Size(max(width, 1200), size.height),
-      backgroundColor: Colors.transparent,
-      skipTaskbar: false,
-      titleBarStyle: TitleBarStyle.hidden,
-      center: true
-    );
+        size: Size(max(width, 1200), size.height), backgroundColor: Colors.transparent, skipTaskbar: false, titleBarStyle: TitleBarStyle.hidden, center: true);
     windowManager.waitUntilReadyToShow(windowOptions, () async {
       await windowManager.show();
       await windowManager.focus();
@@ -66,7 +60,6 @@ class ConnectApp extends StatefulWidget {
 }
 
 class _ConnectAppState extends State<ConnectApp> with WindowListener {
-
   @override
   void initState() {
     windowManager.addListener(this);

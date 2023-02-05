@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:connect/config/keys.dart';
+import 'package:connect/layout/device.dart';
+import 'package:connect/services/credential_service.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -7,9 +10,6 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:connect/config/keys.dart';
-import 'package:connect/layout/device.dart';
-import 'package:connect/services/credential_service.dart';
 
 import '../../models/credential.dart';
 
@@ -76,7 +76,6 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                 onPressed: () {
                   _deleteCredential();
                 },
-                style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor),
                 child: const Text('Delete Credential')),
           ElevatedButton(
               onPressed: () {
@@ -114,14 +113,11 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                       final file = File(result.files.single.path!);
                       try {
                         final key = await file.readAsString();
-                        SSHKeyPair.fromPem(key);
+                        SSHKeyPair.fromPem(key.replaceAll('\r\n', '\n'));
                         _privateKeyTextController.value = TextEditingValue(text: key);
                         _keyNameTextController.value = TextEditingValue(text: file.path.split('/').last.split('.').first);
                       } on FormatException {
-                        _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
-                          content: const Text('Invalid private key.'),
-                          backgroundColor: Get.theme.errorColor,
-                        ));
+                        _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Invalid private key.')));
                       }
                     }
                   },
@@ -138,18 +134,14 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
       try {
         if (widget.credential != null) {
           await _credentialService.update(id: widget.credential!.id, details: data);
-        }
-        else {
+        } else {
           await _credentialService.insert(details: data);
         }
         _goBack();
         Get.snackbar('Key ${widget.credential != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
       } on DatabaseException catch (e) {
         if (e.getResultCode() == 2067) {
-          _scaffoldMessengerKey.currentState!.showSnackBar(SnackBar(
-            content: const Text('Failed. The key with the given name already exists'),
-            backgroundColor: Theme.of(context).errorColor,
-          ));
+          _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Failed. The key with the given name already exists')));
         }
       }
     }
@@ -184,15 +176,19 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
             title: Text(widget.credential!.name),
             content: const Text('Are you sure you want to delete this credential?'),
             actions: [
-              TextButton(onPressed: () {
-                Get.back();
-              }, style: TextButton.styleFrom(foregroundColor: Theme.of(context).disabledColor), child: const Text('Cancel')),
-              ElevatedButton(onPressed: () async {
-                await _credentialService.delete(id: widget.credential!.id);
-                Get.back();
-                _goBack();
-                Get.snackbar('Credential deleted successfully.', widget.credential!.name, snackPosition: SnackPosition.BOTTOM);
-              }, child: const Text('Delete'))
+              TextButton(
+                  onPressed: () {
+                    Get.back();
+                  },
+                  child: const Text('Cancel')),
+              ElevatedButton(
+                  onPressed: () async {
+                    await _credentialService.delete(id: widget.credential!.id);
+                    Get.back();
+                    _goBack();
+                    Get.snackbar('Credential deleted successfully.', widget.credential!.name, snackPosition: SnackPosition.BOTTOM);
+                  },
+                  child: const Text('Delete'))
             ],
           );
         });

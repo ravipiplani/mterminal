@@ -47,7 +47,7 @@ class _HostPageState extends State<HostPage> {
                     .map((host) => ActionTile(
                         title: host.name,
                         subTitle: '#${host.tag.name}',
-                        leading: CircleAvatar(backgroundColor: Theme.of(context).primaryColor, child: Text(host.name[0].toUpperCase())),
+                        leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
                         actions: [
                           IconButton(
                               onPressed: () {
