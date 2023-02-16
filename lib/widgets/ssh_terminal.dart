@@ -4,17 +4,67 @@ import 'dart:io';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_pty/flutter_pty.dart';
+import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
 import '../layout/device.dart';
 import '../models/host.dart';
+import '../reactive/providers/app_provider.dart';
 
 enum SSHConnectionState { connecting, connected, disconnected, failed }
 
-class SSHTerminal extends StatefulWidget {
-  const SSHTerminal({super.key, required this.host, required this.onExit});
+class LoggingShortcutManager extends ShortcutManager {
+  @override
+  KeyEventResult handleKeypress(BuildContext context, RawKeyEvent event) {
+    final KeyEventResult result = super.handleKeypress(context, event);
+    if (result == KeyEventResult.handled) {
+      print('Handled shortcut $event in $context');
+    }
+    return result;
+  }
+}
 
-  final Host host;
+/// An ActionDispatcher that logs all the actions that it invokes.
+class LoggingActionDispatcher extends ActionDispatcher {
+  @override
+  Object? invokeAction(
+    covariant Action<Intent> action,
+    covariant Intent intent, [
+    BuildContext? context,
+  ]) {
+    print('Action invoked: $action($intent) from $context');
+    super.invokeAction(action, intent, context);
+
+    return null;
+  }
+}
+
+class CloseTerminalIntent extends Intent {
+  const CloseTerminalIntent();
+}
+
+class CloseTerminalAction extends Action<CloseTerminalIntent> {
+  CloseTerminalAction(this.appProvider, this.terminalIndex);
+
+  final AppProvider appProvider;
+  final int terminalIndex;
+
+  @override
+  Object? invoke(covariant CloseTerminalIntent intent) {
+    appProvider.selectedTerminal = null;
+    appProvider.selectedNavigationRailIndex = 0;
+    appProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == terminalIndex);
+
+    return null;
+  }
+}
+
+class SSHTerminal extends StatefulWidget {
+  const SSHTerminal({super.key, this.host, this.name, required this.onExit});
+
+  final Host? host;
+  final String? name;
   final Function(int) onExit;
 
   @override
@@ -26,45 +76,60 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   final _terminalController = TerminalController();
   late SSHConnectionState _connectionState;
   late SocketException _socketException;
+  late AppProvider _readAppProvider;
+  late int _terminalIndex;
 
   @override
   void initState() {
     super.initState();
+    final key = widget.key as ValueKey<int>;
+    _terminalIndex = key.value;
+    _readAppProvider = context.read<AppProvider>();
     _connectionState = SSHConnectionState.connecting;
-    _initTerminal();
+    if (mounted) {
+      _initTerminal();
+    }
   }
 
   Future<void> _initTerminal() async {
-    final pemIdentity = SSHKeyPair.fromPem(widget.host.credential.privateKey!);
-
     try {
-      final client = SSHClient(await SSHSocket.connect(widget.host.address, widget.host.port), username: widget.host.username, identities: pemIdentity);
-      final session = await client.shell(
-        pty: SSHPtyConfig(
-          width: terminal.viewWidth,
-          height: terminal.viewHeight,
-        ),
-      );
-
-      session.done.whenComplete(() {
-        final key = widget.key as ValueKey<int>;
-        widget.onExit(key.value);
-      });
+      if (widget.host != null) {
+        final host = widget.host!;
+        final pemIdentity = SSHKeyPair.fromPem(host.credential.privateKey!);
+        final client = SSHClient(await SSHSocket.connect(host.address, host.port), username: host.username, identities: pemIdentity);
+        final session = await client.shell(
+          pty: SSHPtyConfig(
+            width: terminal.viewWidth,
+            height: terminal.viewHeight,
+          ),
+        );
+        session.done.whenComplete(() {
+          widget.onExit(_terminalIndex);
+        });
+        terminal.onResize = (width, height, pixelWidth, pixelHeight) {
+          session.resizeTerminal(width, height, pixelWidth, pixelHeight);
+        };
+        terminal.onOutput = (data) {
+          session.write(utf8.encode(data) as Uint8List);
+        };
+        session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+        session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+      } else {
+        final pty = Pty.start(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, arguments: []);
+        pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+        pty.exitCode.then((code) {
+          widget.onExit(_terminalIndex);
+        });
+        terminal.onResize = (width, height, pixelWidth, pixelHeight) {
+          pty.resize(height, width);
+        };
+        terminal.onOutput = (data) {
+          pty.write(const Utf8Encoder().convert(data));
+        };
+      }
 
       terminal.buffer.clear();
       terminal.buffer.setCursor(0, 0);
-
-      terminal.onResize = (width, height, pixelWidth, pixelHeight) {
-        session.resizeTerminal(width, height, pixelWidth, pixelHeight);
-      };
-
-      terminal.onOutput = (data) {
-        session.write(utf8.encode(data) as Uint8List);
-      };
-
-      session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
-
-      session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
 
       setState(() {
         _connectionState = SSHConnectionState.connected;
@@ -80,9 +145,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return Scaffold(
-      body: _body,
-    );
+    return _body;
   }
 
   @override
@@ -109,7 +172,12 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         ],
       ));
     } else {
-      return _terminalView;
+      return Actions(
+          dispatcher: LoggingActionDispatcher(),
+          actions: <Type, Action<Intent>>{
+            CloseTerminalIntent: CloseTerminalAction(_readAppProvider, _terminalIndex),
+          },
+          child: _terminalView);
     }
   }
 
@@ -121,6 +189,9 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         autofocus: true,
         theme: TerminalThemes.whiteOnBlack,
         padding: EdgeInsets.all(Device.margin(context) / 2),
+        shortcuts: <LogicalKeySet, Intent>{
+          LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyW): const CloseTerminalIntent(),
+        },
         onSecondaryTapDown: (details, offset) async {
           final selection = _terminalController.selection;
           if (selection != null) {
@@ -136,4 +207,14 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
           }
         },
       );
+
+  String get shell {
+    if (Platform.isMacOS || Platform.isLinux) {
+      return Platform.environment['SHELL'] ?? 'bash';
+    }
+    if (Platform.isWindows) {
+      return 'cmd.exe';
+    }
+    return 'sh';
+  }
 }

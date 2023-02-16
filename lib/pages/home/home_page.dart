@@ -2,13 +2,13 @@ import 'package:connect/config/colors.dart';
 import 'package:connect/layout/device.dart';
 import 'package:connect/pages/credential/credential_page.dart';
 import 'package:connect/pages/host/host_page.dart';
-import 'package:connect/pages/local/local_page.dart';
 import 'package:connect/pages/setting/setting_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/helper.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,9 +24,8 @@ class _HomePageState extends State<HomePage> {
     const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
     const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings')),
-    const NavigationRailDestination(icon: Icon(Icons.terminal), label: Text('Local'))
   ];
-  final _destinations = <Widget>[const HostPage(), const CredentialPage(), const SettingPage(), const LocalPage()];
+  final _destinations = <Widget>[const HostPage(), const CredentialPage(), const SettingPage()];
 
   @override
   Widget build(BuildContext context) {
@@ -34,17 +33,35 @@ class _HomePageState extends State<HomePage> {
     _watchAppProvider = context.watch<AppProvider>();
     return Row(
       children: [
-        Expanded(
+        SizedBox(
+          width: 280,
           child: NavigationRail(
             extended: true,
             useIndicator: true,
-            leading: Padding(
-              padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
-              child: RichText(
-                  text: TextSpan(
-                      text: 'm',
-                      style: Theme.of(context).textTheme.titleLarge,
-                      children: [TextSpan(text: 'Connect', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
+            leading: Column(
+              children: [
+                SizedBox(height: Device.margin(context)),
+                ListTile(
+                  // contentPadding: EdgeInsets.symmetric(vertical: Device.margin(context)),
+                  title: RichText(
+                      text: TextSpan(
+                          text: 'm',
+                          style: Theme.of(context).textTheme.titleLarge,
+                          children: [TextSpan(text: 'Connect', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
+                  trailing: IconButton(
+                      tooltip: 'Open Local Terminal',
+                      onPressed: () {
+                        Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
+                      },
+                      icon: const Icon(Icons.terminal)),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
+                  child: Divider(
+                    color: Theme.of(context).colorScheme.secondaryContainer,
+                  ),
+                )
+              ],
             ),
             destinations: _navigationRailDestinations,
             selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
@@ -62,7 +79,7 @@ class _HomePageState extends State<HomePage> {
                   dense: true,
                   selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
                   selected: _watchAppProvider.selectedTerminal == index,
-                  title: Text(sshTerminal.host.name),
+                  title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
                   onTap: () {
                     _readAppProvider.selectedNavigationRailIndex = null;
                     _readAppProvider.selectedTerminal = index;
@@ -70,8 +87,9 @@ class _HomePageState extends State<HomePage> {
                   trailing: IconButton(
                       icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
                       onPressed: () {
-                        _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                        _readAppProvider.selectedTerminal = null;
                         _readAppProvider.selectedNavigationRailIndex = 0;
+                        _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
                       }),
                 );
               }).toList(),
@@ -79,17 +97,33 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         Expanded(
-          flex: 5,
-          child: Stack(
-            children: [
-              if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
-              IndexedStack(
-                  index: _readAppProvider.selectedTerminal != null
-                      ? _readAppProvider.activeTerminals
-                          .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
-                      : null,
-                  children: _watchAppProvider.activeTerminals)
-            ],
+          flex: 4,
+          child: Scaffold(
+            appBar: _watchAppProvider.selectedTerminal == null
+                ? AppBar(
+                    title: false
+                        ? TextButton.icon(
+                            icon: const Icon(Icons.verified_user),
+                            label: const Text('My Account'),
+                            onPressed: () {},
+                          )
+                        : TextButton.icon(
+                            icon: const Icon(Icons.verified_user),
+                            label: const Text('Hola, Ravi Piplani'),
+                            onPressed: () {},
+                          ))
+                : null,
+            body: Stack(
+              children: [
+                if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
+                IndexedStack(
+                    index: _readAppProvider.selectedTerminal != null
+                        ? _readAppProvider.activeTerminals
+                            .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
+                        : null,
+                    children: _watchAppProvider.activeTerminals)
+              ],
+            ),
           ),
         )
       ],

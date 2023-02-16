@@ -7,6 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/constants.dart';
+import '../models/host.dart';
+import '../reactive/providers/app_provider.dart';
+import '../widgets/ssh_terminal.dart';
 
 class Helper {
   Helper._();
@@ -102,6 +105,38 @@ class Helper {
 
   static String getInitials(String? userName) =>
       userName!.isNotEmpty ? userName.trim().replaceAll(RegExp(r'\s+'), ' ').split(' ').map((l) => l[0]).take(2).join().toUpperCase() : '';
+
+  static void onTerminalExit(AppProvider appProvider, int index) {
+    appProvider.selectedTerminal = null;
+    appProvider.selectedNavigationRailIndex = 0;
+    appProvider.activeTerminals.removeAt(index);
+  }
+
+  static void activateTerminal({required AppProvider appProvider, Host? host, String? terminalName}) {
+    final key = appProvider.activeTerminals.length;
+    int noOfActiveTerminalsOfSelectedHost = 0;
+    String? name;
+    if (host != null) {
+      noOfActiveTerminalsOfSelectedHost =
+          appProvider.activeTerminals.where((sshTerminal) => sshTerminal.host != null && sshTerminal.host!.id == host!.id).length;
+      host = noOfActiveTerminalsOfSelectedHost == 0 ? host : host.copyWith(name: '${host.name} ($noOfActiveTerminalsOfSelectedHost)');
+    } else {
+      noOfActiveTerminalsOfSelectedHost = appProvider.activeTerminals
+          .where((sshTerminal) => sshTerminal.host == null && (sshTerminal.name?.toLowerCase().startsWith(terminalName?.toLowerCase() ?? 'local') ?? false))
+          .length;
+      name = noOfActiveTerminalsOfSelectedHost == 0 ? 'Local' : 'Local ($noOfActiveTerminalsOfSelectedHost)';
+    }
+    appProvider.activeTerminals.add(SSHTerminal(
+      key: ValueKey<int>(key),
+      host: host,
+      name: name,
+      onExit: (index) {
+        Helper.onTerminalExit(appProvider, index);
+      },
+    ));
+    appProvider.selectedTerminal = key;
+    appProvider.selectedNavigationRailIndex = null;
+  }
 }
 
 extension Iterables<E> on Iterable<E> {

@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:connect/pages/credential/add_credential.dart';
 import 'package:connect/services/credential_service.dart';
+import 'package:flutter/material.dart';
+import 'package:modal_side_sheet/modal_side_sheet.dart';
 
 import '../../layout/device.dart';
 import '../../models/credential.dart';
@@ -37,22 +37,26 @@ class _CredentialPageState extends State<CredentialPage> {
               if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
                 return const Center(child: Text('No credentials found.'));
               }
-              return Column(
+              return Wrap(
                 children: snapshot.data!
-                    .map((credential) => ActionTile(
-                        title: credential.name,
-                        subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
-                        leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
-                        trailingIcon: Icons.edit,
-                        onTap: () {
-                          showModalSideSheet(
-                              context: context,
-                              withCloseControll: false,
-                              body: AddCredential(
-                                credential: credential,
-                                callback: _refresh,
-                              ));
-                        }))
+                    .map((credential) => Container(
+                          width: 360,
+                          margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                          child: ActionTile(
+                              title: credential.name,
+                              subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
+                              leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
+                              trailingIcon: Icons.edit,
+                              onTap: () {
+                                showModalSideSheet(
+                                    context: context,
+                                    withCloseControll: false,
+                                    body: AddCredential(
+                                      credential: credential,
+                                      callback: _refresh,
+                                    ));
+                              }),
+                        ))
                     .toList(),
               );
             }),
