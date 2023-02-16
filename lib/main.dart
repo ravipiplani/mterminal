@@ -88,9 +88,4 @@ class _ConnectAppState extends State<ConnectApp> with WindowListener {
       ),
     );
   }
-
-  @override
-  void onWindowFocus() {
-    setState(() {});
-  }
 }

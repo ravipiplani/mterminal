@@ -44,7 +44,7 @@ class _HomePageState extends State<HomePage> {
                   text: TextSpan(
                       text: 'm',
                       style: Theme.of(context).textTheme.titleLarge,
-                      children: [TextSpan(text: 'Terminal', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
+                      children: [TextSpan(text: 'Connect', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
             ),
             destinations: _navigationRailDestinations,
             selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
