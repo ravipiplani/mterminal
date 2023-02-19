@@ -114,7 +114,7 @@ class _HomePageState extends State<HomePage> {
                               ActionChip(
                                 label: const Text('Free - 6 Days Left'),
                                 onPressed: () {
-                                  
+
                                 },
                               )
                             ],
