@@ -9,6 +9,7 @@ import 'package:xterm/ui.dart';
 
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/helper.dart';
+import '../../widgets/login.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -101,11 +102,22 @@ class _HomePageState extends State<HomePage> {
           child: Scaffold(
             appBar: _watchAppProvider.selectedTerminal == null
                 ? AppBar(
-                    title: false
-                        ? TextButton.icon(
-                            icon: const Icon(Icons.verified_user),
-                            label: const Text('My Account'),
-                            onPressed: () {},
+                    title: true
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              TextButton.icon(
+                                icon: const Icon(Icons.verified_user),
+                                label: const Text('My Account'),
+                                onPressed: _loginDialog,
+                              ),
+                              ActionChip(
+                                label: const Text('Free - 6 Days Left'),
+                                onPressed: () {
+                                  
+                                },
+                              )
+                            ],
                           )
                         : TextButton.icon(
                             icon: const Icon(Icons.verified_user),
@@ -129,5 +141,13 @@ class _HomePageState extends State<HomePage> {
       ],
     );
     // child: _selectedNavigationRailIndex != null
+  }
+
+  void _loginDialog() {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return const Login();
+        });
   }
 }

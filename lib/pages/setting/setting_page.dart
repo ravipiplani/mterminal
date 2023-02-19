@@ -8,6 +8,7 @@ import 'package:path/path.dart' show join;
 import '../../config/constants.dart';
 import '../../layout/device.dart';
 import '../../utilities/helper.dart';
+import '../../widgets/login.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -25,11 +26,17 @@ class _SettingPageState extends State<SettingPage> {
         child: Column(
           children: [
             _card(
+                title: 'My Account',
+                child: Login(
+                  alignment: Alignment.topLeft,
+                )),
+            SizedBox(height: Device.margin(context)),
+            _card(
                 title: 'Export',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Export all the hosts and identities to share with your team.'),
+                    const Text('Export all the hosts and credentials to share with your team.'),
                     SizedBox(height: Device.margin(context)),
                     ElevatedButton(
                         onPressed: () async {
@@ -51,17 +58,19 @@ class _SettingPageState extends State<SettingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Import all the hosts and identities.'),
+                    const Text('Import all the hosts and credentials.'),
                     SizedBox(height: Device.margin(context)),
-                    ElevatedButton(onPressed: () async {
-                      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['melon']);
-                      if (result != null) {
-                        final file = File(result.files.single.path!);
-                        final databasePath = await Helper.getDatabasePath();
-                        await file.copy(databasePath);
-                        Get.snackbar('Imported successfully.', file.path, snackPosition: SnackPosition.BOTTOM);
-                      }
-                    }, child: const Text('Import')),
+                    ElevatedButton(
+                        onPressed: () async {
+                          final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['melon']);
+                          if (result != null) {
+                            final file = File(result.files.single.path!);
+                            final databasePath = await Helper.getDatabasePath();
+                            await file.copy(databasePath);
+                            Get.snackbar('Imported successfully.', file.path, snackPosition: SnackPosition.BOTTOM);
+                          }
+                        },
+                        child: const Text('Import')),
                   ],
                 ))
           ],
