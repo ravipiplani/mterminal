@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'app_router.dart';
 import 'config/theme.dart';
 import 'reactive/providers/app_provider.dart';
 import 'utilities/preferences.dart';
@@ -84,6 +85,8 @@ class _ConnectAppState extends State<ConnectApp> with WindowListener {
         darkTheme: kDarkTheme,
         debugShowCheckedModeBanner: false,
         home: const HomePage(),
+        onGenerateRoute: generateRoute,
+        onUnknownRoute: generateRoute,
         // shortcuts: ,
       ),
     );

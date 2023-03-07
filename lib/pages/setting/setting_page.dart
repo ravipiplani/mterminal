@@ -1,12 +1,17 @@
 import 'dart:io';
 
+import 'package:connect/app_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' show join;
+import 'package:provider/provider.dart';
 
 import '../../config/constants.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
+import '../../reactive/providers/app_provider.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/login.dart';
 
@@ -18,61 +23,28 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
+  late AppProvider _watchAppProvider;
+
   @override
   Widget build(BuildContext context) {
+    _watchAppProvider = context.watch<AppProvider>();
     return Scaffold(
       body: Container(
         padding: EdgeInsets.all(Device.margin(context)),
         child: Column(
           children: [
-            _card(
-                title: 'My Account',
-                child: Login(
-                  alignment: Alignment.topLeft,
-                )),
+            if (_watchAppProvider.isLoggedIn)
+              _card(title: 'Ravi Piplani', child: _watchAppProvider.isLicenseActive ? _licenseAvailableView : _getALicenseView)
+            else
+              _card(
+                  title: 'My Account',
+                  child: const Login(
+                    alignment: Alignment.topLeft,
+                  )),
             SizedBox(height: Device.margin(context)),
-            _card(
-                title: 'Export',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Export all the hosts and credentials to share with your team.'),
-                    SizedBox(height: Device.margin(context)),
-                    ElevatedButton(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.getDirectoryPath();
-                          if (result != null) {
-                            final databasePath = await Helper.getDatabasePath();
-                            final file = File(databasePath);
-                            final exportFileName = join(result, '${kAppName.toLowerCase()}.${kOrgName.toLowerCase()}');
-                            await file.copy(exportFileName);
-                            Get.snackbar('Exported successfully.', exportFileName, snackPosition: SnackPosition.BOTTOM);
-                          }
-                        },
-                        child: const Text('Export')),
-                  ],
-                )),
+            _exportCard,
             SizedBox(height: Device.margin(context)),
-            _card(
-                title: 'Import',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Import all the hosts and credentials.'),
-                    SizedBox(height: Device.margin(context)),
-                    ElevatedButton(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['melon']);
-                          if (result != null) {
-                            final file = File(result.files.single.path!);
-                            final databasePath = await Helper.getDatabasePath();
-                            await file.copy(databasePath);
-                            Get.snackbar('Imported successfully.', file.path, snackPosition: SnackPosition.BOTTOM);
-                          }
-                        },
-                        child: const Text('Import')),
-                  ],
-                ))
+            _importCard
           ],
         ),
       ),
@@ -102,4 +74,111 @@ class _SettingPageState extends State<SettingPage> {
       ),
     );
   }
+
+  Widget get _exportCard => _card(
+      title: 'Export',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Export all the hosts and credentials to share with your team.'),
+          SizedBox(height: Device.margin(context)),
+          FilledButton.tonal(
+              onPressed: () async {
+                final result = await FilePicker.platform.getDirectoryPath();
+                if (result != null) {
+                  final databasePath = await Helper.getDatabasePath();
+                  final file = File(databasePath);
+                  final exportFileName = join(result, '${kAppName.toLowerCase()}.${kOrgName.toLowerCase()}');
+                  await file.copy(exportFileName);
+                  Get.snackbar('Exported successfully.', exportFileName, snackPosition: SnackPosition.BOTTOM);
+                }
+              },
+              child: const Text('Export')),
+        ],
+      ));
+
+  Widget get _importCard => _card(
+      title: 'Import',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Import all the hosts and credentials.'),
+          SizedBox(height: Device.margin(context)),
+          FilledButton.tonal(
+              onPressed: () async {
+                final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['melon']);
+                if (result != null) {
+                  final file = File(result.files.single.path!);
+                  final databasePath = await Helper.getDatabasePath();
+                  await file.copy(databasePath);
+                  Get.snackbar('Imported successfully.', file.path, snackPosition: SnackPosition.BOTTOM);
+                }
+              },
+              child: const Text('Import')),
+        ],
+      ));
+
+  Widget get _getALicenseView => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Chip(
+            label: Text('Light'),
+          ),
+          SizedBox(height: Device.margin(context)),
+          FilledButton(
+              onPressed: () {
+                Get.toNamed(AppRouter.pricingPageRoute);
+              },
+              child: const Text('Get a License')),
+        ],
+      );
+
+  Widget get _licenseAvailableView => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Chip(
+            label: Text('Professional license active till ${DateFormat(Keys.dMMMy).format(_watchAppProvider.planEndDate)}'),
+          ),
+          SizedBox(
+            height: Device.margin(context),
+          ),
+          ListView(
+            shrinkWrap: true,
+            children: const [
+              ExpansionTile(
+                leading: Icon(Icons.device_hub),
+                title: Text('Registered Devices'),
+                subtitle: Text('1 of 2 registered'),
+                expandedAlignment: Alignment.topLeft,
+                children: [
+                  ListTile(
+                    title: Text('Macbook Pro'),
+                    subtitle: Text('Last used on April 4, 2022'),
+                  ),
+                  ListTile(
+                    title: Text('OnePlus Nord'),
+                    subtitle: Text('Last used on April 1, 2022'),
+                  )
+                ],
+              ),
+              ExpansionTile(
+                leading: Icon(Icons.receipt),
+                title: Text('Invoices'),
+                subtitle: Text('View your invoices here'),
+                expandedAlignment: Alignment.topLeft,
+                children: [
+                  ListTile(
+                    title: Text('Macbook Pro'),
+                    subtitle: Text('Last used on April 4, 2022'),
+                  ),
+                  ListTile(
+                    title: Text('OnePlus Nord'),
+                    subtitle: Text('Last used on April 1, 2022'),
+                  )
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
 }

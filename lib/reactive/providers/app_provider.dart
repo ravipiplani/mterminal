@@ -13,6 +13,13 @@ class AppProvider extends ChangeNotifier {
 
   int? get selectedTerminal => _selectedTerminal;
 
+  // bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
+  bool get isLoggedIn => false;
+
+  bool get isLicenseActive => isLoggedIn && false;
+
+  DateTime get planEndDate => DateTime.now().add(const Duration(days: 14));
+
   set selectedNavigationRailIndex(int? value) {
     _selectedNavigationRailIndex = value;
     notifyListeners();

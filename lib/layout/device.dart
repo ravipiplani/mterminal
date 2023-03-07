@@ -4,87 +4,81 @@ import '../config/constants.dart';
 import 'responsive_builder.dart';
 
 class Device extends StatelessWidget {
-  const Device({Key? key, this.mobile, this.screen, this.desktop, this.desktopMobileView, this.modalView = false}) : super(key: key);
+  const Device(
+      {Key? key,
+      this.mobile,
+      this.screen,
+      this.child,
+      this.desktopMobileView,
+      this.modalView = false,
+      this.backgroundColor = Colors.transparent,
+      this.addContainer = true,
+      this.isBottomNavigationVisible = false})
+      : super(key: key);
 
   final Widget? mobile;
-  final Widget? desktop;
+  final Widget? child;
   final Widget? screen;
-  final bool? desktopMobileView;
   final bool? modalView;
+  final bool? desktopMobileView;
+  final Color backgroundColor;
+  final bool addContainer;
+  final bool isBottomNavigationVisible;
 
-  static const mobileWidth = 720;
-  static const desktopWidth = 900;
+  static const mobileWidth = 1008.0;
+  static const desktopWidth = 1200;
+  static const kDesktopConstrainedWidth = 540.0;
+  static const kMaxDesktopWidth = 1440.0;
+
+  static double ratioMargin(context) => isDesktop(context) ? 0.1 : 0.2;
 
   static bool narrow(BuildContext context) => width(context) < mobileWidth;
 
-  static double width(BuildContext context) => MediaQuery.of(context).size.shortestSide;
-
   static double height(BuildContext context) => MediaQuery.of(context).size.height;
 
-  static double actualWidth(BuildContext context) => MediaQuery.of(context).size.width;
+  static double width(BuildContext context) => MediaQuery.of(context).size.width;
 
   static int layout(BuildContext context) => narrow(context) ? kMobileColumns : kDesktopColumns;
 
-  static double margin(BuildContext context) => grid(context) * kRatioMargin;
+  static double margin(BuildContext context) => grid(context) * ratioMargin(context);
 
   static double column(BuildContext context) => grid(context) * kRatioContent;
 
   static double grid(BuildContext context) => width(context) / layout(context);
 
   static bool isMobile(BuildContext context) {
-    return MediaQuery.of(context).size.width < 650;
-  }
-
-  static bool isTablet(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 650 && MediaQuery.of(context).size.width < 1100;
+    return MediaQuery.of(context).size.width < mobileWidth;
   }
 
   static bool isDesktop(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 1100;
-  }
-
-  static bool isDesktop1200(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 1200;
-  }
-
-  static bool isDesktop1440(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 1440;
-  }
-
-  static bool isTabletDesktop(BuildContext context) {
-    return MediaQuery.of(context).size.width >= 650;
+    return MediaQuery.of(context).size.width >= desktopWidth;
   }
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveBuilder(
-      builder: (context, size, widget) {
-        Widget? widget;
-        final width = MediaQuery.of(context).size.width;
-        if (width > desktopWidth) {
-          widget = screen ?? (desktopMobileView == true ? _constrainWidth(context, width: kDesktopConstrainedWidth) : Center(child: desktop));
-        } else if (width > mobileWidth) {
-          widget = desktopMobileView == true ? _constrainWidth(context, width: kDesktopConstrainedWidth) : mobile;
-        } else {
-          widget = mobile ?? desktop;
-        }
-        return widget ?? Container();
-      },
-    );
+    return ResponsiveBuilder(builder: (context, size, widget) {
+      if (isDesktop(context)) {
+        return addContainer
+            ? Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                    clipBehavior: Clip.hardEdge,
+                    margin: EdgeInsets.symmetric(vertical: Device.margin(context)),
+                    height: _getHeight(context),
+                    constraints: BoxConstraints(maxWidth: desktopMobileView == true ? kDesktopConstrainedWidth : width(context) * 0.8),
+                    decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.rectangle, borderRadius: BorderRadius.circular(kCardRadius)),
+                    child: child))
+            : child ?? Container();
+      } else {
+        return mobile ?? child ?? Container();
+      }
+    });
   }
 
-  Widget _constrainWidth(BuildContext context, {required double width}) {
-    if (modalView == true) {
-      return desktop ?? const SizedBox();
-    } else {
-      return Align(
-        alignment: Alignment.topCenter,
-        child: Container(
-          constraints: BoxConstraints(maxWidth: width, minHeight: height(context) - kToolbarHeight),
-          decoration: BoxDecoration(boxShadow: [BoxShadow(color: Colors.grey.shade50, blurRadius: 10, spreadRadius: 2)], color: Colors.white),
-          child: desktop,
-        ),
-      );
+  double? _getHeight(BuildContext context) {
+    if (isBottomNavigationVisible) {
+      return Device.height(context) - (kToolbarHeight * 2);
     }
+    return null;
   }
 }

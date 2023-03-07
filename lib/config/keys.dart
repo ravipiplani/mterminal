@@ -2,6 +2,7 @@ class Keys {
   Keys._();
 
   static const ddMMyyyy = 'dd/MM/yyyy';
+  static const dMMMy = 'd MMMM, y';
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';
@@ -11,4 +12,5 @@ class Keys {
   static const username = 'username';
   static const tagId = 'tag_id';
   static const credentialId = 'credential_id';
+  static const token = 'token';
 }

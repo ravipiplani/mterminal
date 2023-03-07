@@ -1,4 +1,3 @@
-import 'package:connect/config/colors.dart';
 import 'package:connect/layout/device.dart';
 import 'package:connect/pages/credential/credential_page.dart';
 import 'package:connect/pages/host/host_page.dart';
@@ -10,6 +9,7 @@ import 'package:xterm/ui.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/login.dart';
+import '../../widgets/logo.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -43,12 +43,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 SizedBox(height: Device.margin(context)),
                 ListTile(
-                  // contentPadding: EdgeInsets.symmetric(vertical: Device.margin(context)),
-                  title: RichText(
-                      text: TextSpan(
-                          text: 'm',
-                          style: Theme.of(context).textTheme.titleLarge,
-                          children: [TextSpan(text: 'Connect', style: Theme.of(context).textTheme.titleLarge!.copyWith(color: kPrimaryLight))])),
+                  title: const Logo(),
                   trailing: IconButton(
                       tooltip: 'Open Local Terminal',
                       onPressed: () {
@@ -102,27 +97,37 @@ class _HomePageState extends State<HomePage> {
           child: Scaffold(
             appBar: _watchAppProvider.selectedTerminal == null
                 ? AppBar(
-                    title: true
+                    title: _watchAppProvider.isLoggedIn
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               TextButton.icon(
                                 icon: const Icon(Icons.verified_user),
-                                label: const Text('My Account'),
-                                onPressed: _loginDialog,
-                              ),
-                              ActionChip(
-                                label: const Text('Free - 6 Days Left'),
+                                label: const Text('Hola Ravi'),
                                 onPressed: () {
-
+                                  _readAppProvider.selectedNavigationRailIndex = 2;
                                 },
-                              )
+                              ),
+                              if (_watchAppProvider.isLicenseActive)
+                                FilterChip(
+                                  label: const Text('Professional'),
+                                  selected: true,
+                                  showCheckmark: false,
+                                  onSelected: (v) {},
+                                )
+                              else
+                                FilterChip(
+                                  label: const Text('Light'),
+                                  selected: true,
+                                  showCheckmark: false,
+                                  onSelected: (v) {},
+                                )
                             ],
                           )
                         : TextButton.icon(
                             icon: const Icon(Icons.verified_user),
-                            label: const Text('Hola, Ravi Piplani'),
-                            onPressed: () {},
+                            label: const Text('My Account'),
+                            onPressed: _loginDialog,
                           ))
                 : null,
             body: Stack(
