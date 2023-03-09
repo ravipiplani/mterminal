@@ -1,3 +1,4 @@
+import 'package:connect/config/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/pricing_card.dart';
 
 class PricingPage extends StatefulWidget {
   const PricingPage({super.key});
@@ -60,16 +62,16 @@ class _PricingPageState extends State<PricingPage> {
                 Wrap(
                   direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
                   children: [
-                    _pricingCard(
+                    const PricingCard(
                         planName: 'Light',
                         planCostDisplay: 'Free',
                         helpText1: 'forever',
                         helpText2: 'for engineers',
                         buttonText: 'Active',
                         description: 'For engineers who need a reliable tool that covers all the needs and does not get in the way',
-                        features: ['SSH', 'Single Device', '2 Active Connections:No of hosts you can connect to at the same time.', 'Port Forwarding']),
+                        features: kLightPlanFeatures),
                     SizedBox(width: Device.column(context)),
-                    _pricingCard(
+                    const PricingCard(
                         color: Colors.green,
                         planName: 'Professional',
                         planCostDisplay: 'USD 4.9',
@@ -77,73 +79,12 @@ class _PricingPageState extends State<PricingPage> {
                         helpText2: 'when paid annually',
                         buttonText: 'Confirm & Activate',
                         description: 'For professionals responsible for keeping the infrastructure up and running 24/7',
-                        features: [
-                          'All Light Features',
-                          'Unlimited Devices',
-                          'Unlimited Active Connections:No of hosts you can connect to at the same time.',
-                          'Encrypted Vault',
-                          'Early adopter professional support'
-                        ])
+                        features: kProfessionalPlanFeatures)
                   ],
                 )
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _pricingCard(
-      {required String planName,
-      required String planCostDisplay,
-      required String helpText1,
-      required String helpText2,
-      required String buttonText,
-      required String description,
-      required List<String> features,
-      Color color = Colors.black}) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(Device.margin(context) * 2),
-        child: Column(
-          children: [
-            Text(
-              planName,
-              style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: color),
-            ),
-            SizedBox(height: Device.margin(context) * 2),
-            Text(
-              planCostDisplay,
-              style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black),
-            ),
-            SizedBox(height: Device.margin(context) * 2),
-            Text(
-              helpText1,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            Text(
-              helpText2,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            SizedBox(height: Device.margin(context)),
-            FilledButton(onPressed: () {}, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
-            SizedBox(height: Device.margin(context) * 2),
-            SizedBox(width: Device.column(context) * 2, child: Text(description)),
-            SizedBox(height: Device.margin(context) * 2),
-            ...features.map((e) {
-              final values = e.split(':');
-              return Container(
-                margin: EdgeInsets.only(bottom: Device.margin(context)),
-                child: FilterChip(
-                  tooltip: values.length > 1 ? values[1] : null,
-                  label: Text(values[0]),
-                  selected: true,
-                  onSelected: (v) {},
-                ),
-              );
-            }).toList()
-          ],
         ),
       ),
     );

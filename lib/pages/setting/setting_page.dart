@@ -14,6 +14,7 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/login.dart';
+import '../../widgets/pricing_card.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -121,8 +122,29 @@ class _SettingPageState extends State<SettingPage> {
   Widget get _getALicenseView => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Chip(
-            label: Text('Light'),
+          ActionChip(
+            onPressed: () {
+              showDialog(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      content: const PricingCard(
+                          planName: 'Light',
+                          planCostDisplay: 'Free',
+                          helpText1: 'forever',
+                          helpText2: 'for engineers',
+                          buttonText: 'Active',
+                          description: 'For engineers who need a reliable tool that covers all the needs and does not get in the way',
+                          features: kLightPlanFeatures),
+                      actions: [
+                        TextButton(
+                            onPressed: Get.back,
+                            child: const Text('OK'))
+                      ],
+                    );
+                  });
+            },
+            label: const Text('Light'),
           ),
           SizedBox(height: Device.margin(context)),
           FilledButton(

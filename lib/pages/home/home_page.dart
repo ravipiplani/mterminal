@@ -108,6 +108,7 @@ class _HomePageState extends State<HomePage> {
                                   _readAppProvider.selectedNavigationRailIndex = 2;
                                 },
                               ),
+                              SizedBox(width: Device.margin(context)),
                               if (_watchAppProvider.isLicenseActive)
                                 FilterChip(
                                   label: const Text('Professional'),

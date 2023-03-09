@@ -14,7 +14,7 @@ class AppProvider extends ChangeNotifier {
   int? get selectedTerminal => _selectedTerminal;
 
   // bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
-  bool get isLoggedIn => false;
+  bool get isLoggedIn => true;
 
   bool get isLicenseActive => isLoggedIn && false;
 
