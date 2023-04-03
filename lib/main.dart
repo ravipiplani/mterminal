@@ -2,10 +2,12 @@ import 'dart:math';
 
 import 'package:connect/config/constants.dart';
 import 'package:connect/pages/home/home_page.dart';
+import 'package:connect/reactive/blocs/authentication/authentication_bloc.dart';
 import 'package:connect/utilities/db.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
@@ -75,19 +77,24 @@ class _ConnectAppState extends State<ConnectApp> with WindowListener {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
+    return MultiBlocProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => AppProvider()),
+        BlocProvider<AuthenticationBloc>(create: (context) => AuthenticationBloc()),
       ],
-      child: GetMaterialApp(
-        title: '$kOrgName $kAppName',
-        theme: kLightTheme,
-        darkTheme: kDarkTheme,
-        debugShowCheckedModeBanner: false,
-        home: const HomePage(),
-        onGenerateRoute: generateRoute,
-        onUnknownRoute: generateRoute,
-        // shortcuts: ,
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (context) => AppProvider()),
+        ],
+        child: GetMaterialApp(
+          title: '$kOrgName $kAppName',
+          theme: kLightTheme,
+          darkTheme: kDarkTheme,
+          debugShowCheckedModeBanner: false,
+          home: const HomePage(),
+          onGenerateRoute: generateRoute,
+          onUnknownRoute: generateRoute,
+          // shortcuts: ,
+        ),
       ),
     );
   }

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
+import '../config/constants.dart';
+import '../config/keys.dart';
 import '../layout/device.dart';
+import '../reactive/blocs/authentication/authentication_bloc.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key, this.alignment = Alignment.center});
@@ -15,71 +20,207 @@ class Login extends StatefulWidget {
 
 class _LoginState extends State<Login> {
   bool _showSignupForm = false;
+  bool _isPasswordObscure = true;
+  bool _isConfirmPasswordObscure = true;
+
+  final _fbKeySignUp = GlobalKey<FormBuilderState>();
+  final _fbKeyLogIn = GlobalKey<FormBuilderState>();
 
   @override
   Widget build(BuildContext context) {
     return _showSignupForm ? _signupForm : _loginForm;
   }
 
-  Widget get _loginForm => AlertDialog(
-        icon: const Icon(Icons.login),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('Log In'),
-            FilledButton.tonal(
-                onPressed: () {
-                  setState(() {
-                    _showSignupForm = true;
-                  });
-                },
-                child: const Text('SIGN UP')),
-          ],
-        ),
-        alignment: widget.alignment,
-        content: SizedBox(
-          width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  Widget get _loginForm => BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+        if (state is LoggingInErrorState) {
+          Get.showSnackbar(
+              GetSnackBar(message: state.message, icon: const Icon(Icons.close), shouldIconPulse: false, backgroundColor: Theme.of(context).colorScheme.error, duration: Duration(seconds: 5)));
+        }
+      }, builder: (context, state) {
+        return AlertDialog(
+          icon: const Icon(Icons.login),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              FormBuilderTextField(name: 'email', decoration: const InputDecoration(label: Text('EMAIL'))),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(name: 'password', decoration: const InputDecoration(label: Text('PASSWORD'))),
+              const Text('Log In'),
+              FilledButton.tonal(
+                  onPressed: () {
+                    setState(() {
+                      _showSignupForm = true;
+                    });
+                  },
+                  child: const Text('SIGN UP')),
             ],
           ),
-        ),
-        actions: [TextButton(onPressed: Get.back, child: const Text('CANCEL')), ElevatedButton(onPressed: () {}, child: const Text('CONTINUE'))],
-      );
+          alignment: widget.alignment,
+          content: FormBuilder(
+            key: _fbKeyLogIn,
+            child: SizedBox(
+              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FormBuilderTextField(
+                    name: 'email',
+                    decoration: const InputDecoration(label: Text('EMAIL')),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                      FormBuilderValidators.email(),
+                    ]),
+                  ),
+                  SizedBox(height: Device.margin(context)),
+                  FormBuilderTextField(
+                    name: 'password',
+                    obscureText: _isPasswordObscure,
+                    obscuringCharacter: '*',
+                    decoration: InputDecoration(
+                        label: const Text('PASSWORD'),
+                        suffix: IconButton(
+                            visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
+                            isSelected: !_isPasswordObscure,
+                            iconSize: kSmallIconSize,
+                            onPressed: () {
+                              setState(() {
+                                _isPasswordObscure = !_isPasswordObscure;
+                              });
+                            },
+                            icon: const Icon(Icons.remove_red_eye))),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: state is LoggingInState ? null : Get.back, child: const Text('CANCEL')),
+            ElevatedButton(
+                onPressed: state is LoggingInState
+                    ? null
+                    : () {
+                        if (_fbKeyLogIn.currentState!.saveAndValidate()) {
+                          final values = _fbKeyLogIn.currentState!.value;
+                          BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
+                        }
+                      },
+                child: const Text('CONTINUE')),
+          ],
+        );
+      });
 
-  Widget get _signupForm => AlertDialog(
-        icon: const Icon(Icons.person_add),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('Sign Up'),
-            FilledButton.tonal(
-                onPressed: () {
-                  setState(() {
-                    _showSignupForm = false;
-                  });
-                },
-                child: const Text('LOG IN')),
-          ],
-        ),
-        alignment: widget.alignment,
-        content: SizedBox(
-          width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+  Widget get _signupForm => BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+        if (state is SigningUpState) {
+          setState(() {
+            _showSignupForm = false;
+            _fbKeySignUp.currentState!.reset();
+            Get.showSnackbar(const GetSnackBar(
+              message: 'Account created successfully.',
+              icon: Icon(Icons.done),
+            ));
+          });
+        }
+      }, builder: (context, state) {
+        return AlertDialog(
+          icon: const Icon(Icons.person_add),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              FormBuilderTextField(name: 'email', decoration: const InputDecoration(label: Text('EMAIL'))),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(name: 'password', decoration: const InputDecoration(label: Text('PASSWORD'))),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(name: 'confirm_password', decoration: const InputDecoration(label: Text('CONFIRM PASSWORD'))),
+              const Text('Sign Up'),
+              FilledButton.tonal(
+                  onPressed: () {
+                    setState(() {
+                      _showSignupForm = false;
+                    });
+                  },
+                  child: const Text('LOG IN')),
             ],
           ),
-        ),
-        actions: [TextButton(onPressed: Get.back, child: const Text('CANCEL')), ElevatedButton(onPressed: () {}, child: const Text('CONTINUE'))],
-      );
+          alignment: widget.alignment,
+          content: FormBuilder(
+            key: _fbKeySignUp,
+            child: SizedBox(
+              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  FormBuilderTextField(
+                    name: 'email',
+                    decoration: const InputDecoration(label: Text('EMAIL')),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                      FormBuilderValidators.email(),
+                    ]),
+                  ),
+                  SizedBox(height: Device.margin(context)),
+                  FormBuilderTextField(
+                    name: 'password',
+                    obscureText: _isPasswordObscure,
+                    obscuringCharacter: '*',
+                    decoration: InputDecoration(
+                        label: const Text('PASSWORD'),
+                        suffix: IconButton(
+                            visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
+                            isSelected: !_isPasswordObscure,
+                            iconSize: kSmallIconSize,
+                            onPressed: () {
+                              setState(() {
+                                _isPasswordObscure = !_isPasswordObscure;
+                              });
+                            },
+                            icon: const Icon(Icons.remove_red_eye))),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
+                  ),
+                  SizedBox(height: Device.margin(context)),
+                  FormBuilderTextField(
+                    name: 'confirm_password',
+                    obscureText: _isConfirmPasswordObscure,
+                    obscuringCharacter: '*',
+                    decoration: InputDecoration(
+                        label: const Text('CONFIRM PASSWORD'),
+                        suffix: IconButton(
+                            visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
+                            isSelected: !_isConfirmPasswordObscure,
+                            iconSize: kSmallIconSize,
+                            onPressed: () {
+                              setState(() {
+                                _isConfirmPasswordObscure = !_isConfirmPasswordObscure;
+                              });
+                            },
+                            icon: const Icon(Icons.remove_red_eye))),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                      (confirmPassword) {
+                        if (confirmPassword == null) return null;
+                        _fbKeySignUp.currentState!.save();
+                        final values = _fbKeySignUp.currentState!.value;
+                        if (values.containsKey(Keys.password)) {
+                          final password = values[Keys.password];
+                          if (password != confirmPassword) return 'Passwords do not match.';
+                        }
+                        return null;
+                      }
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: state is SigningUpState ? null : Get.back, child: const Text('CANCEL')),
+            ElevatedButton(
+                onPressed: state is SigningUpState
+                    ? null
+                    : () {
+                        if (_fbKeySignUp.currentState!.saveAndValidate()) {
+                          final values = _fbKeySignUp.currentState!.value;
+                          BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
+                        }
+                      },
+                child: const Text('CONTINUE')),
+          ],
+        );
+      });
 }

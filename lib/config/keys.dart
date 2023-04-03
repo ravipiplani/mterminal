@@ -13,4 +13,7 @@ class Keys {
   static const tagId = 'tag_id';
   static const credentialId = 'credential_id';
   static const token = 'token';
+  static const email = 'email';
+  static const password = 'password';
+  static const access = 'access';
 }

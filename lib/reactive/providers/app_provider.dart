@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../config/keys.dart';
+import '../../utilities/preferences.dart';
 import '../../widgets/ssh_terminal.dart';
 
 class AppProvider extends ChangeNotifier {
@@ -13,8 +15,9 @@ class AppProvider extends ChangeNotifier {
 
   int? get selectedTerminal => _selectedTerminal;
 
-  // bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
-  bool get isLoggedIn => true;
+  bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
+
+  // bool get isLoggedIn => true;
 
   bool get isLicenseActive => isLoggedIn && false;
 
