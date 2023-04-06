@@ -1,3 +1,4 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -28,15 +29,10 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
-    return _showSignupForm ? _signupForm : _loginForm;
+    return Container(child: _showSignupForm ? _signupForm : _loginForm);
   }
 
-  Widget get _loginForm => BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
-        if (state is LoggingInErrorState) {
-          Get.showSnackbar(
-              GetSnackBar(message: state.message, icon: const Icon(Icons.close), shouldIconPulse: false, backgroundColor: Theme.of(context).colorScheme.error, duration: Duration(seconds: 5)));
-        }
-      }, builder: (context, state) {
+  Widget get _loginForm => BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
         return AlertDialog(
           icon: const Icon(Icons.login),
           title: Row(
@@ -59,6 +55,7 @@ class _LoginState extends State<Login> {
               width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   FormBuilderTextField(
                     name: 'email',
@@ -89,6 +86,11 @@ class _LoginState extends State<Login> {
                       FormBuilderValidators.required(),
                     ]),
                   ),
+                  if (state is LoggingInErrorState)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
+                      child: Text(state.message),
+                    )
                 ],
               ),
             ),

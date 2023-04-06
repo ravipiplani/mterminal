@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
+import '../models/api_exception.dart';
 import 'api_client.dart';
 
 class AuthenticationService {
@@ -15,7 +16,7 @@ class AuthenticationService {
       await _client.post(Endpoint.authSignUp, data: {Keys.email: email, Keys.password: password});
       return true;
     } on DioError catch (e) {
-      throw Exception(e.message);
+      throw ApiException(e.message);
     }
   }
 
@@ -27,9 +28,9 @@ class AuthenticationService {
       return true;
     } on DioError catch (e) {
       if (e.response != null && e.response!.statusCode == 401) {
-        throw Exception('Invalid email or password.');
+        throw ApiException('Invalid email or password.');
       }
-      throw Exception(e.message);
+      throw ApiException(e.message);
     }
   }
 }

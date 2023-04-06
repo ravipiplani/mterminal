@@ -16,7 +16,7 @@ const lightColorScheme = ColorScheme(
     onTertiary: Color(0xFFFFFFFF),
     tertiaryContainer: Color(0xFFFFDDB7),
     onTertiaryContainer: Color(0xFF2A1700),
-    error: Color(0xFFBC8007),
+    error: Color(0xFF000000),
     errorContainer: Color(0xFFFFDAD6),
     onError: Color(0xFFFFFFFF),
     onErrorContainer: Color(0xFF410002),
