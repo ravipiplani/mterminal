@@ -12,7 +12,8 @@ class PricingCard extends StatelessWidget {
       required this.buttonText,
       required this.description,
       required this.features,
-      this.color = Colors.black});
+      this.color,
+      this.onPressed});
 
   final String planName;
   final String planCostDisplay;
@@ -21,7 +22,8 @@ class PricingCard extends StatelessWidget {
   final String buttonText;
   final String description;
   final List<String> features;
-  final Color color;
+  final Color? color;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,7 @@ class PricingCard extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             SizedBox(height: Device.margin(context)),
-            FilledButton(onPressed: () {}, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
+            FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
             SizedBox(height: Device.margin(context) * 2),
             SizedBox(width: Device.column(context) * 2, child: Text(description)),
             SizedBox(height: Device.margin(context) * 2),

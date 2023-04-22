@@ -1,0 +1,37 @@
+import 'package:json_annotation/json_annotation.dart';
+
+import '../config/keys.dart';
+import 'team.dart';
+
+part 'user.g.dart';
+
+@JsonSerializable()
+class User {
+  User({
+    required this.id,
+    required this.lastLogin,
+    required this.firstName,
+    required this.lastName,
+    required this.email,
+    required this.teams,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+
+  final int id;
+  @JsonKey(name: Keys.lastLogin)
+  final DateTime lastLogin;
+  @JsonKey(name: Keys.firstName)
+  final String firstName;
+  @JsonKey(name: Keys.lastName)
+  final String lastName;
+  final String email;
+  final List<Team> teams;
+
+  Map<String, dynamic> toJson() => _$UserToJson(this);
+
+  @override
+  String toString() {
+    return 'User{id: $id, lastLogin: $lastLogin, firstName: $firstName, lastName: $lastName, email: $email, teams: $teams}';
+  }
+}

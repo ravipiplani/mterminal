@@ -128,12 +128,13 @@ class _SettingPageState extends State<SettingPage> {
                   context: context,
                   builder: (context) {
                     return AlertDialog(
-                      content: const PricingCard(
+                      content: PricingCard(
                           planName: 'Light',
                           planCostDisplay: 'Free',
                           helpText1: 'forever',
                           helpText2: 'for engineers',
                           buttonText: 'Active',
+                          onPressed: () {},
                           description: 'For engineers who need a reliable tool that covers all the needs and does not get in the way',
                           features: kLightPlanFeatures),
                       actions: [
@@ -147,11 +148,20 @@ class _SettingPageState extends State<SettingPage> {
             label: const Text('Light'),
           ),
           SizedBox(height: Device.margin(context)),
-          FilledButton(
-              onPressed: () {
-                Get.toNamed(AppRouter.pricingPageRoute);
-              },
-              child: const Text('Get a License')),
+          Row(
+            children: [
+              FilledButton(
+                  onPressed: () {
+                    Get.toNamed(AppRouter.pricingPageRoute);
+                  },
+                  child: const Text('Get a License')),
+              const Spacer(),
+              OutlinedButton(onPressed: () async {
+                await Helper.logOut();
+                Get.offAllNamed(AppRouter.homePageRoute);
+              }, child: const Text('Log Out'))
+            ],
+          ),
         ],
       );
 

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:connect/config/constants.dart';
 import 'package:connect/pages/home/home_page.dart';
 import 'package:connect/reactive/blocs/authentication/authentication_bloc.dart';
+import 'package:connect/reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'package:connect/utilities/db.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'app_router.dart';
 import 'config/theme.dart';
+import 'reactive/blocs/payment/payment_bloc.dart';
 import 'reactive/providers/app_provider.dart';
 import 'utilities/preferences.dart';
 
@@ -80,6 +82,8 @@ class _ConnectAppState extends State<ConnectApp> with WindowListener {
     return MultiBlocProvider(
       providers: [
         BlocProvider<AuthenticationBloc>(create: (context) => AuthenticationBloc()),
+        BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
+        BlocProvider<SubscriptionPlanBloc>(create: (context) => SubscriptionPlanBloc()),
       ],
       child: MultiProvider(
         providers: [

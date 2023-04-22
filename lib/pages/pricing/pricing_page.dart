@@ -1,10 +1,14 @@
-import 'package:connect/config/constants.dart';
+import 'package:connect/reactive/blocs/payment/payment_bloc.dart';
+import 'package:connect/reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
+import 'package:connect/utilities/get_melon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
-import 'package:provider/provider.dart';
 
 import '../../layout/device.dart';
+import '../../models/license.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/payment_gateway/payment_gateway.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/pricing_card.dart';
 
@@ -17,6 +21,14 @@ class PricingPage extends StatefulWidget {
 
 class _PricingPageState extends State<PricingPage> {
   late AppProvider _watchAppProvider;
+  late License _activeLicense;
+
+  @override
+  void initState() {
+    BlocProvider.of<SubscriptionPlanBloc>(context).add(GetSubscriptionPlansEvent());
+    _activeLicense = GetMelon.user().teams.first.activeLicense;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,29 +71,55 @@ class _PricingPageState extends State<PricingPage> {
                     style: Theme.of(context).textTheme.displaySmall,
                   ),
                 ),
-                Wrap(
-                  direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
-                  children: [
-                    const PricingCard(
-                        planName: 'Light',
-                        planCostDisplay: 'Free',
-                        helpText1: 'forever',
-                        helpText2: 'for engineers',
-                        buttonText: 'Active',
-                        description: 'For engineers who need a reliable tool that covers all the needs and does not get in the way',
-                        features: kLightPlanFeatures),
-                    SizedBox(width: Device.column(context)),
-                    const PricingCard(
-                        color: Colors.green,
-                        planName: 'Professional',
-                        planCostDisplay: 'USD 4.9',
-                        helpText1: 'per month',
-                        helpText2: 'when paid annually',
-                        buttonText: 'Confirm & Activate',
-                        description: 'For professionals responsible for keeping the infrastructure up and running 24/7',
-                        features: kProfessionalPlanFeatures)
-                  ],
-                )
+                BlocBuilder<SubscriptionPlanBloc, SubscriptionPlanState>(builder: (context, state) {
+                  if (state is RetrievingSubscriptionPlansState) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (state is SubscriptionPlansRetrievedState) {
+                    return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, paymentState) {
+                      if (paymentState is CreatingPaymentOrderErrorState) {
+                        print(paymentState.message);
+                      }
+                      if (paymentState is PaymentOrderCreatedState) {
+                        final paymentGateway = PaymentGateway(
+                            context: context,
+                            type: PaymentGatewayType.razorpay,
+                            gatewayKey: paymentState.paymentOrder.key,
+                            amount: paymentState.paymentOrder.amount,
+                            onSuccess: (a, b, c) {});
+                        paymentGateway.openGateway(token: paymentState.paymentOrder.orderId);
+                      }
+                    }, builder: (context, paymentState) {
+                      return Wrap(
+                          direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
+                          children: state.subscriptionPlans.map((subscriptionPlan) {
+                            final isSubscriptionPlanActive = _activeLicense.subscriptionPlan.id == subscriptionPlan.id;
+                            return Padding(
+                              padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                              child: PricingCard(
+                                  color: subscriptionPlan.costPerMonth != 0.0 ? Colors.green : null,
+                                  planName: subscriptionPlan.name,
+                                  planCostDisplay: subscriptionPlan.planCostDisplay,
+                                  helpText1: subscriptionPlan.helpText1,
+                                  helpText2: subscriptionPlan.helpText2,
+                                  buttonText: isSubscriptionPlanActive ? 'Active' : 'Choose & Activate',
+                                  onPressed: isSubscriptionPlanActive
+                                      ? null
+                                      : () {
+                                          if (subscriptionPlan.costPerMonth > 0.0) {
+                                            // TODO: Initiate Payment
+                                            BlocProvider.of<PaymentBloc>(context).add(CreatePaymentOrderEvent(subscriptionPlanId: subscriptionPlan.id));
+                                          }
+                                        },
+                                  description: subscriptionPlan.description,
+                                  features: subscriptionPlan.features),
+                            );
+                          }).toList());
+                    });
+                  } else if (state is RetrievingSubscriptionPlansErrorState) {
+                    return ErrorWidget(Exception(state.message));
+                  }
+                  return Container();
+                })
               ],
             ),
           ),

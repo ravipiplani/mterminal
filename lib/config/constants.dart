@@ -1,5 +1,5 @@
-const kOrgName = 'Melon';
-const kAppName = 'Connect';
+const kOrgName = "Melon";
+const kAppName = "Connect";
 const kDesktopConstrainedWidth = 540.0;
 const kDesktopColumns = 12;
 const kMobileColumns = 6;
@@ -9,11 +9,11 @@ const kPadding = 8.0;
 const kCardRadius = 12.0;
 const kSmallIconSize = 16.0;
 
-const kLightPlanFeatures = ['SSH', 'Single Device', '2 Active Connections:No of hosts you can connect to at the same time.', 'Port Forwarding'];
+const kLightPlanFeatures = ["SSH", "Single Device", "2 Active Connections:No of hosts you can connect to at the same time.", "Port Forwarding"];
 const kProfessionalPlanFeatures = [
-  'All Light Features',
-  'Unlimited Devices',
-  'Unlimited Active Connections:No of hosts you can connect to at the same time.',
-  'Encrypted Vault',
-  'Early adopter professional support'
+  "All Light Features",
+  "Unlimited Devices",
+  "Unlimited Active Connections:No of hosts you can connect to at the same time.",
+  "Encrypted Vault",
+  "Early adopter professional support"
 ];

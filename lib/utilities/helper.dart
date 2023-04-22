@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:connect/utilities/preferences.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -136,6 +137,10 @@ class Helper {
     ));
     appProvider.selectedTerminal = key;
     appProvider.selectedNavigationRailIndex = null;
+  }
+
+  static Future<void> logOut() async {
+    await Preferences.clear();
   }
 }
 

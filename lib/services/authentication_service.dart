@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:connect/utilities/preferences.dart';
 import 'package:dio/dio.dart';
@@ -6,6 +7,7 @@ import 'package:dio/dio.dart';
 import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/api_exception.dart';
+import '../models/user.dart';
 import 'api_client.dart';
 
 class AuthenticationService {
@@ -25,11 +27,23 @@ class AuthenticationService {
       final response = await _client.post(Endpoint.authLogIn, data: {Keys.email: email, Keys.password: password});
       final data = response.data as Map<String, dynamic>;
       await Preferences.setString(Keys.token, data[Keys.access]);
+      await me();
       return true;
     } on DioError catch (e) {
       if (e.response != null && e.response!.statusCode == 401) {
         throw ApiException('Invalid email or password.');
       }
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<User> me() async {
+    try {
+      final response = await _client.get(Endpoint.me);
+      final data = response.data as Map<String, dynamic>;
+      await Preferences.setString(Keys.user, jsonEncode(data));
+      return User.fromJson(data);
+    } on DioError catch (e) {
       throw ApiException(e.message);
     }
   }

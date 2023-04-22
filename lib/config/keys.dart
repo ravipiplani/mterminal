@@ -16,4 +16,19 @@ class Keys {
   static const email = 'email';
   static const password = 'password';
   static const access = 'access';
+  static const lastLogin = 'last_login';
+  static const firstName = 'first_name';
+  static const lastName = 'last_name';
+  static const user = 'user';
+  static const subscriptionPlanId = 'subscription_plan_id';
+  static const orderId = 'order_id';
+  static const helpText1 = 'help_text1';
+  static const helpText2 = 'help_text2';
+  static const costPerMonth = 'cost_per_month';
+  static const results = 'results';
+  static const activeLicense = 'active_license';
+  static const subscriptionPlan = 'subscription_plan';
+  static const startDate = 'start_date';
+  static const endDate = 'end_date';
+  static const isMonthly = 'is_monthly';
 }

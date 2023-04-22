@@ -8,7 +8,6 @@ import 'package:xterm/ui.dart';
 
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/helper.dart';
-import '../../widgets/login.dart';
 import '../../widgets/logo.dart';
 
 class HomePage extends StatefulWidget {
@@ -128,7 +127,9 @@ class _HomePageState extends State<HomePage> {
                         : TextButton.icon(
                             icon: const Icon(Icons.verified_user),
                             label: const Text('My Account'),
-                            onPressed: _loginDialog,
+                            onPressed: () {
+                              _watchAppProvider.selectedNavigationRailIndex = 2;
+                            },
                           ))
                 : null,
             body: Stack(
@@ -147,13 +148,5 @@ class _HomePageState extends State<HomePage> {
       ],
     );
     // child: _selectedNavigationRailIndex != null
-  }
-
-  void _loginDialog() {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return const Login();
-        });
   }
 }

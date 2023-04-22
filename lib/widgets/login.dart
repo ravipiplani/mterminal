@@ -1,4 +1,4 @@
-import 'package:animate_do/animate_do.dart';
+import 'package:connect/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -29,30 +29,35 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(child: _showSignupForm ? _signupForm : _loginForm);
+    return SizedBox(width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context), child: _showSignupForm ? _signupForm : _loginForm);
   }
 
-  Widget get _loginForm => BlocBuilder<AuthenticationBloc, AuthenticationState>(builder: (context, state) {
-        return AlertDialog(
-          icon: const Icon(Icons.login),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Log In'),
-              FilledButton.tonal(
-                  onPressed: () {
-                    setState(() {
-                      _showSignupForm = true;
-                    });
-                  },
-                  child: const Text('SIGN UP')),
-            ],
-          ),
-          alignment: widget.alignment,
-          content: FormBuilder(
-            key: _fbKeyLogIn,
-            child: SizedBox(
-              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+  Widget get _loginForm => BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+        if (state is LoggedInState) {
+          Get.offAllNamed(AppRouter.homePageRoute);
+        }
+      }, builder: (context, state) {
+        return Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                const Icon(Icons.login),
+                SizedBox(width: Device.margin(context)),
+                const Text('Log In'),
+                const Spacer(),
+                FilledButton.tonal(
+                    onPressed: () {
+                      setState(() {
+                        _showSignupForm = true;
+                      });
+                    },
+                    child: const Text('SIGN UP')),
+              ],
+            ),
+            SizedBox(height: Device.margin(context)),
+            FormBuilder(
+              key: _fbKeyLogIn,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,19 +99,23 @@ class _LoginState extends State<Login> {
                 ],
               ),
             ),
-          ),
-          actions: [
-            TextButton(onPressed: state is LoggingInState ? null : Get.back, child: const Text('CANCEL')),
-            ElevatedButton(
-                onPressed: state is LoggingInState
-                    ? null
-                    : () {
-                        if (_fbKeyLogIn.currentState!.saveAndValidate()) {
-                          final values = _fbKeyLogIn.currentState!.value;
-                          BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
-                        }
-                      },
-                child: const Text('CONTINUE')),
+            SizedBox(height: Device.margin(context)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (state is SigningUpState) ...[const CircularProgressIndicator(), const Spacer()],
+                FilledButton(
+                    onPressed: state is LoggingInState
+                        ? null
+                        : () {
+                            if (_fbKeyLogIn.currentState!.saveAndValidate()) {
+                              final values = _fbKeyLogIn.currentState!.value;
+                              BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
+                            }
+                          },
+                    child: const Text('CONTINUE')),
+              ],
+            ),
           ],
         );
       });
@@ -123,26 +132,27 @@ class _LoginState extends State<Login> {
           });
         }
       }, builder: (context, state) {
-        return AlertDialog(
-          icon: const Icon(Icons.person_add),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text('Sign Up'),
-              FilledButton.tonal(
-                  onPressed: () {
-                    setState(() {
-                      _showSignupForm = false;
-                    });
-                  },
-                  child: const Text('LOG IN')),
-            ],
-          ),
-          alignment: widget.alignment,
-          content: FormBuilder(
-            key: _fbKeySignUp,
-            child: SizedBox(
-              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+        return Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Icon(Icons.person_add),
+                SizedBox(width: Device.margin(context)),
+                const Text('Sign Up'),
+                const Spacer(),
+                FilledButton.tonal(
+                    onPressed: () {
+                      setState(() {
+                        _showSignupForm = false;
+                      });
+                    },
+                    child: const Text('LOG IN')),
+              ],
+            ),
+            SizedBox(height: Device.margin(context)),
+            FormBuilder(
+              key: _fbKeySignUp,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -209,19 +219,23 @@ class _LoginState extends State<Login> {
                 ],
               ),
             ),
-          ),
-          actions: [
-            TextButton(onPressed: state is SigningUpState ? null : Get.back, child: const Text('CANCEL')),
-            ElevatedButton(
-                onPressed: state is SigningUpState
-                    ? null
-                    : () {
-                        if (_fbKeySignUp.currentState!.saveAndValidate()) {
-                          final values = _fbKeySignUp.currentState!.value;
-                          BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
-                        }
-                      },
-                child: const Text('CONTINUE')),
+            SizedBox(height: Device.margin(context)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (state is SigningUpState) ...[const CircularProgressIndicator(), const Spacer()],
+                FilledButton(
+                    onPressed: state is SigningUpState
+                        ? null
+                        : () {
+                            if (_fbKeySignUp.currentState!.saveAndValidate()) {
+                              final values = _fbKeySignUp.currentState!.value;
+                              BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
+                            }
+                          },
+                    child: const Text('CONTINUE')),
+              ],
+            )
           ],
         );
       });

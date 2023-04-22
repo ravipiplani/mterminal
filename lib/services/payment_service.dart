@@ -1,0 +1,22 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+
+import '../config/endpoint.dart';
+import '../config/keys.dart';
+import '../models/api_exception.dart';
+import '../models/payment_order.dart';
+import 'api_client.dart';
+
+class PaymentService {
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
+
+  Future<PaymentOrder> createOrder({required int subscriptionPlanId}) async {
+    try {
+      final response = await _client.post(Endpoint.transactionsCreateOrder, data: {Keys.subscriptionPlanId: subscriptionPlanId});
+      return PaymentOrder.fromJson(response.data as Map<String, dynamic>);
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+}
