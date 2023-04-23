@@ -1,10 +1,13 @@
 import 'package:connect/reactive/blocs/payment/payment_bloc.dart';
 import 'package:connect/reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
+import 'package:connect/services/authentication_service.dart';
 import 'package:connect/utilities/get_melon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 
+import '../../app_router.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/license.dart';
 import '../../reactive/providers/app_provider.dart';
@@ -75,9 +78,9 @@ class _PricingPageState extends State<PricingPage> {
                   if (state is RetrievingSubscriptionPlansState) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (state is SubscriptionPlansRetrievedState) {
-                    return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, paymentState) {
+                    return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, paymentState) async {
                       if (paymentState is CreatingPaymentOrderErrorState) {
-                        print(paymentState.message);
+                        Get.snackbar('Error', paymentState.message, snackPosition: SnackPosition.BOTTOM);
                       }
                       if (paymentState is PaymentOrderCreatedState) {
                         final paymentGateway = PaymentGateway(
@@ -85,8 +88,20 @@ class _PricingPageState extends State<PricingPage> {
                             type: PaymentGatewayType.razorpay,
                             gatewayKey: paymentState.paymentOrder.key,
                             amount: paymentState.paymentOrder.amount,
-                            onSuccess: (a, b, c) {});
+                            onSuccess: (orderId, paymentId, signature) {
+                              BlocProvider.of<PaymentBloc>(context)
+                                  .add(CapturePaymentEvent(data: {Keys.orderId: orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
+                            });
                         paymentGateway.openGateway(token: paymentState.paymentOrder.orderId);
+                      }
+
+                      if (paymentState is CapturingPaymentErrorState) {
+                        Get.snackbar('Error', paymentState.message, snackPosition: SnackPosition.BOTTOM);
+                      }
+                      if (paymentState is PaymentCapturedState) {
+                        await AuthenticationService().me();
+                        Get.offAllNamed(AppRouter.homePageRoute);
+                        Get.snackbar('Plan activated successfully.', '', snackPosition: SnackPosition.BOTTOM);
                       }
                     }, builder: (context, paymentState) {
                       return Wrap(
@@ -101,12 +116,15 @@ class _PricingPageState extends State<PricingPage> {
                                   planCostDisplay: subscriptionPlan.planCostDisplay,
                                   helpText1: subscriptionPlan.helpText1,
                                   helpText2: subscriptionPlan.helpText2,
-                                  buttonText: isSubscriptionPlanActive ? 'Active' : 'Choose & Activate',
-                                  onPressed: isSubscriptionPlanActive
+                                  buttonText: isSubscriptionPlanActive
+                                      ? 'Active'
+                                      : paymentState is CreatingPaymentOrderState || paymentState is CapturingPaymentState
+                                          ? 'Activating...'
+                                          : 'Choose & Activate',
+                                  onPressed: isSubscriptionPlanActive || paymentState is CreatingPaymentOrderState || paymentState is CapturingPaymentState
                                       ? null
                                       : () {
                                           if (subscriptionPlan.costPerMonth > 0.0) {
-                                            // TODO: Initiate Payment
                                             BlocProvider.of<PaymentBloc>(context).add(CreatePaymentOrderEvent(subscriptionPlanId: subscriptionPlan.id));
                                           }
                                         },

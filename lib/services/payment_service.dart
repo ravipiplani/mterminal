@@ -19,4 +19,12 @@ class PaymentService {
       throw ApiException(e.message);
     }
   }
+
+  Future<void> capturePayment({required Map<String, dynamic> data}) async {
+    try {
+      await _client.post(Endpoint.transactionsCapture, data: data);
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

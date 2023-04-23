@@ -17,8 +17,6 @@ class AppProvider extends ChangeNotifier {
 
   bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
 
-  bool get isLicenseActive => isLoggedIn && false;
-
   DateTime get planEndDate => DateTime.now().add(const Duration(days: 14));
 
   set selectedNavigationRailIndex(int? value) {

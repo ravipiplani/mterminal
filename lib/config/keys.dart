@@ -31,4 +31,7 @@ class Keys {
   static const startDate = 'start_date';
   static const endDate = 'end_date';
   static const isMonthly = 'is_monthly';
+  static const paymentId = 'payment_id';
+  static const signature = 'signature';
+  static const lastActiveAt = 'lastActiveAt';
 }

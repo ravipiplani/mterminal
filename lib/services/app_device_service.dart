@@ -1,0 +1,23 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+
+import '../config/endpoint.dart';
+import '../config/keys.dart';
+import '../models/api_exception.dart';
+import '../models/app_device.dart';
+import 'api_client.dart';
+
+class AppDeviceService {
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
+
+  Future<List<AppDevice>> get() async {
+    try {
+      final response = await _client.get(Endpoint.devices);
+      final devicesData = response.data[Keys.results] as List;
+      return devicesData.map((e) => AppDevice.fromJson(e)).toList();
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+}

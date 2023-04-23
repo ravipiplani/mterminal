@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:connect/app_router.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:path/path.dart' show join;
 import 'package:provider/provider.dart';
 
 import '../../config/constants.dart';
-import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/get_melon.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/login.dart';
 import '../../widgets/pricing_card.dart';
@@ -35,17 +35,14 @@ class _SettingPageState extends State<SettingPage> {
         child: Column(
           children: [
             if (_watchAppProvider.isLoggedIn)
-              _card(title: 'Ravi Piplani', child: _watchAppProvider.isLicenseActive ? _licenseAvailableView : _getALicenseView)
+              _card(title: 'Ravi Piplani', child: _licenseView)
             else
               _card(
                   title: 'My Account',
                   child: const Login(
                     alignment: Alignment.topLeft,
                   )),
-            SizedBox(height: Device.margin(context)),
-            _exportCard,
-            SizedBox(height: Device.margin(context)),
-            _importCard
+            if (!kIsWeb) ...[SizedBox(height: Device.margin(context)), _exportCard, SizedBox(height: Device.margin(context)), _importCard]
           ],
         ),
       ),
@@ -119,98 +116,95 @@ class _SettingPageState extends State<SettingPage> {
         ],
       ));
 
-  Widget get _getALicenseView => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ActionChip(
+  Widget get _licenseView {
+    final license = GetMelon.activeLicense();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            ActionChip(
+              onPressed: () {
+                showDialog(
+                    context: context,
+                    builder: (context) {
+                      return Dialog(
+                          child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PricingCard(
+                              showPrice: false,
+                              planName: license.subscriptionPlan.name,
+                              planCostDisplay: license.subscriptionPlan.planCostDisplay,
+                              helpText1: license.subscriptionPlan.helpText1,
+                              helpText2: license.subscriptionPlan.helpText2,
+                              buttonText: 'Active',
+                              description: license.subscriptionPlan.description,
+                              features: license.subscriptionPlan.features),
+                          Padding(
+                            padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
+                            child: FilledButton(onPressed: Get.back, child: const Text('OK')),
+                          )
+                        ],
+                      ));
+                    });
+              },
+              label: Text(license.subscriptionPlan.name),
+            ),
+            const Spacer(),
+            OutlinedButton(
+                onPressed: () async {
+                  await Helper.logOut();
+                  Get.offAllNamed(AppRouter.homePageRoute);
+                },
+                child: const Text('Log Out'))
+          ],
+        ),
+        SizedBox(height: Device.margin(context)),
+        FilledButton(
             onPressed: () {
-              showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      content: PricingCard(
-                          planName: 'Light',
-                          planCostDisplay: 'Free',
-                          helpText1: 'forever',
-                          helpText2: 'for engineers',
-                          buttonText: 'Active',
-                          onPressed: () {},
-                          description: 'For engineers who need a reliable tool that covers all the needs and does not get in the way',
-                          features: kLightPlanFeatures),
-                      actions: [
-                        TextButton(
-                            onPressed: Get.back,
-                            child: const Text('OK'))
-                      ],
-                    );
-                  });
+              Get.toNamed(AppRouter.pricingPageRoute);
             },
-            label: const Text('Light'),
-          ),
-          SizedBox(height: Device.margin(context)),
-          Row(
-            children: [
-              FilledButton(
-                  onPressed: () {
-                    Get.toNamed(AppRouter.pricingPageRoute);
-                  },
-                  child: const Text('Get a License')),
-              const Spacer(),
-              OutlinedButton(onPressed: () async {
-                await Helper.logOut();
-                Get.offAllNamed(AppRouter.homePageRoute);
-              }, child: const Text('Log Out'))
-            ],
-          ),
-        ],
-      );
-
-  Widget get _licenseAvailableView => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Chip(
-            label: Text('Professional license active till ${DateFormat(Keys.dMMMy).format(_watchAppProvider.planEndDate)}'),
-          ),
-          SizedBox(
-            height: Device.margin(context),
-          ),
-          ListView(
-            shrinkWrap: true,
-            children: const [
-              ExpansionTile(
-                leading: Icon(Icons.device_hub),
-                title: Text('Registered Devices'),
-                subtitle: Text('1 of 2 registered'),
-                expandedAlignment: Alignment.topLeft,
-                children: [
-                  ListTile(
-                    title: Text('Macbook Pro'),
-                    subtitle: Text('Last used on April 4, 2022'),
-                  ),
-                  ListTile(
-                    title: Text('OnePlus Nord'),
-                    subtitle: Text('Last used on April 1, 2022'),
-                  )
-                ],
-              ),
-              ExpansionTile(
-                leading: Icon(Icons.receipt),
-                title: Text('Invoices'),
-                subtitle: Text('View your invoices here'),
-                expandedAlignment: Alignment.topLeft,
-                children: [
-                  ListTile(
-                    title: Text('Macbook Pro'),
-                    subtitle: Text('Last used on April 4, 2022'),
-                  ),
-                  ListTile(
-                    title: Text('OnePlus Nord'),
-                    subtitle: Text('Last used on April 1, 2022'),
-                  )
-                ],
-              ),
-            ],
-          ),
-        ],
-      );
+            child: const Text('Get a License')),
+        SizedBox(height: Device.margin(context)),
+        ListView(
+          shrinkWrap: true,
+          children: const [
+            ExpansionTile(
+              leading: Icon(Icons.device_hub),
+              title: Text('Registered Devices'),
+              subtitle: Text('1 of 2 registered'),
+              expandedAlignment: Alignment.topLeft,
+              children: [
+                ListTile(
+                  title: Text('Macbook Pro'),
+                  subtitle: Text('Last used on April 4, 2022'),
+                ),
+                ListTile(
+                  title: Text('OnePlus Nord'),
+                  subtitle: Text('Last used on April 1, 2022'),
+                )
+              ],
+            ),
+            ExpansionTile(
+              leading: Icon(Icons.receipt),
+              title: Text('Invoices'),
+              subtitle: Text('View your invoices here'),
+              expandedAlignment: Alignment.topLeft,
+              children: [
+                ListTile(
+                  title: Text('Macbook Pro'),
+                  subtitle: Text('Last used on April 4, 2022'),
+                ),
+                ListTile(
+                  title: Text('OnePlus Nord'),
+                  subtitle: Text('Last used on April 1, 2022'),
+                )
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

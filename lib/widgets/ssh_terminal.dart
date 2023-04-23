@@ -4,7 +4,9 @@ import 'dart:io';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_pty/flutter_pty.dart';
+import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
+  if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
+  if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
@@ -115,7 +117,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
       } else {
-        final pty = Pty.start(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, arguments: []);
+        final pty = ptyStart(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, arguments: []);
         pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         pty.exitCode.then((code) {
           widget.onExit(_terminalIndex);

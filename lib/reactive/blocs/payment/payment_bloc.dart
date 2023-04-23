@@ -11,7 +11,7 @@ part 'payment_state.dart';
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   PaymentBloc() : super(UninitializedState()) {
     on<CreatePaymentOrderEvent>(_onInitiatePaymentEvent);
-    on<VerifyPaymentEvent>(_onVerifyPaymentEvent);
+    on<CapturePaymentEvent>(_onVerifyPaymentEvent);
   }
 
   final _paymentService = PaymentService();
@@ -28,13 +28,13 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     }
   }
 
-  Future<void> _onVerifyPaymentEvent(VerifyPaymentEvent event, Emitter<PaymentState> emit) async {
-    emit(VerifyingPaymentState());
+  Future<void> _onVerifyPaymentEvent(CapturePaymentEvent event, Emitter<PaymentState> emit) async {
+    emit(CapturingPaymentState());
     try {
-      // final response = await _paymentService.verifyPayment(data: event.data);
-      // emit(PaymentVerifiedState(transactionDetailId: response));
+      await _paymentService.capturePayment(data: event.data);
+      emit(PaymentCapturedState());
     } on Exception catch (e) {
-      emit(VerifyingPaymentErrorState(message: e.toString()));
+      emit(CapturingPaymentErrorState(message: e.toString()));
     }
   }
 }

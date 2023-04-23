@@ -21,22 +21,24 @@ import 'utilities/preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await windowManager.ensureInitialized();
 
   Preferences.instance;
-  await DB.initialize;
 
-  if (_isDesktop) {
-    // _setupAcrylic();
-    final size = WidgetsBinding.instance.window.physicalSize;
-    double ratio = WidgetsBinding.instance.window.devicePixelRatio;
-    double width = size.width / ratio;
-    WindowOptions windowOptions = WindowOptions(
-        size: Size(max(width, 1200), size.height), backgroundColor: Colors.transparent, skipTaskbar: false, titleBarStyle: TitleBarStyle.hidden, center: true);
-    windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.show();
-      await windowManager.focus();
-    });
+  if (!kIsWeb) {
+    await windowManager.ensureInitialized();
+    await DB.initialize;
+    if (_isDesktop) {
+      // _setupAcrylic();
+      final size = WidgetsBinding.instance.window.physicalSize;
+      double ratio = WidgetsBinding.instance.window.devicePixelRatio;
+      double width = size.width / ratio;
+      WindowOptions windowOptions = WindowOptions(
+          size: Size(max(width, 1200), size.height), backgroundColor: Colors.transparent, skipTaskbar: false, titleBarStyle: TitleBarStyle.hidden, center: true);
+      windowManager.waitUntilReadyToShow(windowOptions, () async {
+        await windowManager.show();
+        await windowManager.focus();
+      });
+    }
   }
 
   runApp(const ConnectApp());

@@ -5,6 +5,7 @@ import '../layout/device.dart';
 class PricingCard extends StatelessWidget {
   const PricingCard(
       {super.key,
+      this.showPrice = true,
       required this.planName,
       required this.planCostDisplay,
       required this.helpText1,
@@ -15,6 +16,7 @@ class PricingCard extends StatelessWidget {
       this.color,
       this.onPressed});
 
+  final bool showPrice;
   final String planName;
   final String planCostDisplay;
   final String helpText1;
@@ -27,16 +29,16 @@ class PricingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(Device.margin(context) * 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              planName,
-              style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: color),
-            ),
+    return Padding(
+      padding: EdgeInsets.all(Device.margin(context) * 2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            planName,
+            style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: color),
+          ),
+          if (showPrice) ...[
             SizedBox(height: Device.margin(context) * 2),
             Text(
               planCostDisplay,
@@ -50,26 +52,26 @@ class PricingCard extends StatelessWidget {
             Text(
               helpText2,
               style: Theme.of(context).textTheme.bodySmall,
-            ),
-            SizedBox(height: Device.margin(context)),
-            FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
-            SizedBox(height: Device.margin(context) * 2),
-            SizedBox(width: Device.column(context) * 2, child: Text(description)),
-            SizedBox(height: Device.margin(context) * 2),
-            ...features.map((e) {
-              final values = e.split(':');
-              return Container(
-                margin: EdgeInsets.only(bottom: Device.margin(context)),
-                child: FilterChip(
-                  tooltip: values.length > 1 ? values[1] : null,
-                  label: Text(values[0]),
-                  selected: true,
-                  onSelected: (v) {},
-                ),
-              );
-            }).toList()
+            )
           ],
-        ),
+          SizedBox(height: Device.margin(context)),
+          FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
+          SizedBox(height: Device.margin(context) * 2),
+          SizedBox(width: Device.column(context) * 2, child: Text(description)),
+          SizedBox(height: Device.margin(context) * 2),
+          ...features.map((e) {
+            final values = e.split(':');
+            return Container(
+              margin: EdgeInsets.only(bottom: Device.margin(context)),
+              child: FilterChip(
+                tooltip: values.length > 1 ? values[1] : null,
+                label: Text(values[0]),
+                selected: true,
+                onSelected: (v) {},
+              ),
+            );
+          }).toList()
+        ],
       ),
     );
   }

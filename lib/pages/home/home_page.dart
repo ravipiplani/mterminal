@@ -2,6 +2,8 @@ import 'package:connect/layout/device.dart';
 import 'package:connect/pages/credential/credential_page.dart';
 import 'package:connect/pages/host/host_page.dart';
 import 'package:connect/pages/setting/setting_page.dart';
+import 'package:connect/utilities/get_melon.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
@@ -21,11 +23,18 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   late AppProvider _watchAppProvider;
   final _navigationRailDestinations = <NavigationRailDestination>[
-    const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-    const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
+    if (kIsWeb)
+      const NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home'))
+    else ...[
+      const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
+      const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials'))
+    ],
     const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings')),
   ];
-  final _destinations = <Widget>[const HostPage(), const CredentialPage(), const SettingPage()];
+  final _destinations = <Widget>[
+    if (kIsWeb) Container() else ...[const HostPage(), const CredentialPage()],
+    const SettingPage()
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +52,14 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: Device.margin(context)),
                 ListTile(
                   title: const Logo(),
-                  trailing: IconButton(
-                      tooltip: 'Open Local Terminal',
-                      onPressed: () {
-                        Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
-                      },
-                      icon: const Icon(Icons.terminal)),
+                  trailing: kIsWeb
+                      ? null
+                      : IconButton(
+                          tooltip: 'Open Local Terminal',
+                          onPressed: () {
+                            Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
+                          },
+                          icon: const Icon(Icons.terminal)),
                 ),
                 Padding(
                   padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
@@ -108,20 +119,12 @@ class _HomePageState extends State<HomePage> {
                                 },
                               ),
                               SizedBox(width: Device.margin(context)),
-                              if (_watchAppProvider.isLicenseActive)
-                                FilterChip(
-                                  label: const Text('Professional'),
-                                  selected: true,
-                                  showCheckmark: false,
-                                  onSelected: (v) {},
-                                )
-                              else
-                                FilterChip(
-                                  label: const Text('Light'),
-                                  selected: true,
-                                  showCheckmark: false,
-                                  onSelected: (v) {},
-                                )
+                              FilterChip(
+                                label: Text(GetMelon.activeLicense().subscriptionPlan.name),
+                                selected: true,
+                                showCheckmark: false,
+                                onSelected: (v) {},
+                              )
                             ],
                           )
                         : TextButton.icon(

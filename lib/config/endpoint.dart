@@ -10,6 +10,9 @@ class Endpoint {
   static const me = '/users/me/';
 
   static const transactionsCreateOrder = '/transactions/create_order/';
+  static const transactionsCapture = '/transactions/capture/';
 
   static const subscriptionPlans = '/subscription_plans/';
+
+  static const devices = '/devices/';
 }

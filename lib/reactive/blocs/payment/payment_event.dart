@@ -12,8 +12,8 @@ class CreatePaymentOrderEvent extends PaymentEvent {
   List<Object> get props => [subscriptionPlanId];
 }
 
-class VerifyPaymentEvent extends PaymentEvent {
-  VerifyPaymentEvent({required this.data});
+class CapturePaymentEvent extends PaymentEvent {
+  CapturePaymentEvent({required this.data});
 
   final Map<String, dynamic> data;
 

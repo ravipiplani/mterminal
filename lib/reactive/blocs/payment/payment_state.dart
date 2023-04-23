@@ -26,18 +26,12 @@ class CreatingPaymentOrderErrorState extends PaymentState {
 }
 
 //Verify Payment
-class VerifyingPaymentState extends PaymentState {}
+class CapturingPaymentState extends PaymentState {}
 
-class PaymentVerifiedState extends PaymentState {
-  PaymentVerifiedState({required this.transactionDetailId});
+class PaymentCapturedState extends PaymentState {}
 
-  final int transactionDetailId;
-
-  List<Object> get props => [transactionDetailId];
-}
-
-class VerifyingPaymentErrorState extends PaymentState {
-  VerifyingPaymentErrorState({required this.message});
+class CapturingPaymentErrorState extends PaymentState {
+  CapturingPaymentErrorState({required this.message});
 
   final String message;
 
