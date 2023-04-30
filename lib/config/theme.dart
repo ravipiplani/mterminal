@@ -17,12 +17,14 @@ ThemeData _buildLightTheme() {
         labelPadding: const EdgeInsets.symmetric(vertical: kPadding * 2),
       ),
       inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
+      filledButtonTheme: FilledButtonThemeData(
+        style: ButtonStyle(
+          padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonPadding)),
+          shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius))))
+        )
+      ),
       floatingActionButtonTheme:
           base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0)
-      // cardTheme: base.cardTheme.copyWith(
-      //     elevation: 0,
-      //     shape: RoundedRectangleBorder(
-      //         side: BorderSide(color: darkColorScheme.onSurfaceVariant), borderRadius: const BorderRadius.all(Radius.circular(kCardRadius))))
       );
 }
 

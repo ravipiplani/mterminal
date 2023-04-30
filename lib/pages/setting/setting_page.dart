@@ -14,7 +14,6 @@ import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_melon.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/pricing_card.dart';
-import '../auth/login.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});
@@ -39,8 +38,11 @@ class _SettingPageState extends State<SettingPage> {
             else
               _card(
                   title: 'My Account',
-                  child: const Login(
-                    alignment: Alignment.topLeft,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.authLoginPageRoute);
+                    },
+                    child: const Text('Login'),
                   )),
             if (!kIsWeb) ...[SizedBox(height: Device.margin(context)), _exportCard, SizedBox(height: Device.margin(context)), _importCard]
           ],
