@@ -6,12 +6,15 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
 import '../../app_router.dart';
-import '../../config/constants.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../utilities/get_melon.dart';
+import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/widget_helper.dart';
 
-enum Step { email, password }
+enum LoginStep { email, password }
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -23,12 +26,11 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   bool _isPasswordObscure = true;
   final _fbKeyLogIn = GlobalKey<FormBuilderState>();
-  late AnimationController _passwordAnimationController;
-  late Step _currentStep;
+  late LoginStep _currentStep;
 
   @override
   void initState() {
-    _currentStep = Step.email;
+    _currentStep = LoginStep.email;
     super.initState();
   }
 
@@ -37,7 +39,8 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
-        title: const Logo(),
+        title: const Logo(isDense: true),
+        centerTitle: false,
         automaticallyImplyLeading: false,
       ),
       body: Center(
@@ -54,7 +57,9 @@ class _LoginPageState extends State<LoginPage> {
               SizedBox(height: Device.margin(context) * 2),
               TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
               Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
-              ElevatedButton(onPressed: () {}, child: const Text('CREATE ACCOUNT'))
+              ElevatedButton(onPressed: () {
+                Get.toNamed(AppRouter.authSignupPageRoute);
+              }, child: const Text('CREATE ACCOUNT'))
             ],
           ),
         ),
@@ -67,94 +72,97 @@ class _LoginPageState extends State<LoginPage> {
       if (state is LoggedInState) {
         Get.offAllNamed(AppRouter.homePageRoute);
       }
+      if (state is LoggingInErrorState) {
+        GetMelon.snackBar(context, content: state.message);
+      }
     }, builder: (context, state) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          FormBuilder(
-            key: _fbKeyLogIn,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                FormBuilderTextField(
-                  name: 'email',
-                  decoration: const InputDecoration(label: Text('EMAIL')),
-                  validator: FormBuilderValidators.compose([
-                    FormBuilderValidators.required(),
-                    FormBuilderValidators.email(),
-                  ]),
-                ),
-                if (_currentStep == Step.password)
-                  FadeIn(
-                    animate: true,
-                    controller: (controller) {
-                      _passwordAnimationController = controller;
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.only(top: Device.margin(context)),
-                      child: FormBuilderTextField(
-                        name: 'password',
-                        obscureText: _isPasswordObscure,
-                        obscuringCharacter: '*',
-                        decoration: const InputDecoration(
-                          label: Text('PASSWORD'),
-                          // suffix: IconButton(
-                          //     visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
-                          //     isSelected: !_isPasswordObscure,
-                          //     iconSize: kSmallIconSize,
-                          //     onPressed: () {
-                          //       setState(() {
-                          //         _isPasswordObscure = !_isPasswordObscure;
-                          //       });
-                          //     },
-                          //     icon: const Icon(Icons.remove_red_eye))
-                        ),
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(),
-                        ]),
-                      ),
-                    ),
-                  ),
-                if (state is LoggingInErrorState)
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
-                    child: Text(state.message),
-                  )
-              ],
+      return FormBuilder(
+        key: _fbKeyLogIn,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FormBuilderTextField(
+              name: Keys.email,
+              decoration: const InputDecoration(label: Text('EMAIL')),
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+                FormBuilderValidators.email(),
+              ]),
+              onSubmitted: (value) {
+                _validateEmail();
+              },
             ),
-          ),
-          SizedBox(height: Device.margin(context) * 2),
-          Column(
-            children: [
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                    style: FilledButton.styleFrom(shape: const RoundedRectangleBorder(borderRadius: BorderRadius.only(topLeft: Radius.circular(kButtonRadius), topRight: Radius.circular(kButtonRadius)))),
-                    onPressed: null,
-                    // onPressed: state is LoggingInState
-                    //     ? null
-                    //     : () {
-                    //         setState(() {
-                    //           _currentStep = Step.password;
-                    //         });
-                    //         // if (_fbKeyLogIn.currentState!.saveAndValidate()) {
-                    //         //   final values = _fbKeyLogIn.currentState!.value;
-                    //         //   BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
-                    //         // }
-                    //       },
-                    child: const Text('CONTINUE')),
+            if (_currentStep == LoginStep.password)
+              FadeIn(
+                animate: true,
+                child: Padding(
+                  padding: EdgeInsets.only(top: Device.margin(context)),
+                  child: FormBuilderTextField(
+                    name: Keys.password,
+                    obscureText: _isPasswordObscure,
+                    obscuringCharacter: '*',
+                    decoration: const InputDecoration(
+                      label: Text('PASSWORD'),
+                      // suffix: IconButton(
+                      //     visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
+                      //     isSelected: !_isPasswordObscure,
+                      //     iconSize: kSmallIconSize,
+                      //     onPressed: () {
+                      //       setState(() {
+                      //         _isPasswordObscure = !_isPasswordObscure;
+                      //       });
+                      //     },
+                      //     icon: const Icon(Icons.remove_red_eye))
+                    ),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
+                    onSubmitted: (value) {
+                      _tryLogin();
+                    },
+                  ),
+                ),
               ),
-              Container(
-                  clipBehavior: Clip.hardEdge,
-                  decoration: BoxDecoration(
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.only(bottomLeft: Radius.circular(kButtonRadius), bottomRight: Radius.circular(kButtonRadius))),
-                  child: LinearProgressIndicator())
-            ],
-          )
-        ],
+            SizedBox(height: Device.margin(context) * 2),
+            Column(
+              children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                      style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
+                      onPressed: state is LoggingInState
+                          ? null
+                          : () {
+                              if (_currentStep == LoginStep.email) {
+                                _validateEmail();
+                              } else if (_currentStep == LoginStep.password) {
+                                _tryLogin();
+                              }
+                            },
+                      child: const Text('CONTINUE')),
+                ),
+                if (state is LoggingInState) const ButtonLoader()
+              ],
+            )
+          ],
+        ),
       );
     });
+  }
+
+  void _validateEmail() {
+    if (_fbKeyLogIn.currentState!.fields[Keys.email]?.validate() ?? false) {
+      setState(() {
+        _currentStep = LoginStep.password;
+      });
+    }
+  }
+
+  void _tryLogin() {
+    if (_fbKeyLogIn.currentState!.saveAndValidate()) {
+      final values = _fbKeyLogIn.currentState!.value;
+      BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
+    }
   }
 }

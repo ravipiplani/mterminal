@@ -3,17 +3,14 @@ import 'package:flutter/material.dart';
 import '../config/colors.dart';
 
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.style});
+  const Logo({super.key, this.isDense = false});
 
-  final TextStyle? style;
+  final bool isDense;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveStyle = style ?? Theme.of(context).textTheme.titleLarge;
+    final effectiveStyle = isDense ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.headlineMedium;
     return RichText(
-        text: TextSpan(
-            text: 'm',
-            style: effectiveStyle,
-            children: [TextSpan(text: 'Connect', style: effectiveStyle!.copyWith(color: kPrimaryLight))]));
+        text: TextSpan(text: 'm', style: effectiveStyle, children: [TextSpan(text: 'Connect', style: effectiveStyle!.copyWith(color: kPrimaryLight))]));
   }
 }

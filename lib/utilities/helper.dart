@@ -24,8 +24,7 @@ class Helper {
 
   static Future<void> openUrl({required String url}) async {
     if (await canLaunchUrl(Uri.parse(url))) {
-      launchUrl(Uri.parse(url));
-      // await launchUrl(Uri.parse(url), url: '');
+      await launchUrl(Uri.parse(url));
     } else {
       throw 'Could not launch $url';
     }

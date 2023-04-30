@@ -36,9 +36,7 @@ class _PaymentFailurePageState extends State<PaymentFailurePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Logo(
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+                const Logo(),
                 Container(
                   margin: EdgeInsets.symmetric(vertical: Device.margin(context) * 4),
                   child: Text(

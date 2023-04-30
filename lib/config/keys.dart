@@ -15,6 +15,7 @@ class Keys {
   static const token = 'token';
   static const email = 'email';
   static const password = 'password';
+  static const confirmPassword = 'confirm_password';
   static const access = 'access';
   static const lastLogin = 'last_login';
   static const firstName = 'first_name';

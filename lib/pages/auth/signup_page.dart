@@ -1,3 +1,5 @@
+import 'package:animate_do/animate_do.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -5,11 +7,17 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
 import '../../app_router.dart';
-import '../../config/constants.dart';
+import '../../config/colors.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../utilities/get_melon.dart';
+import '../../utilities/helper.dart';
+import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/widget_helper.dart';
+
+enum SignUpStep { email, password }
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -20,30 +28,53 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
   final _fbKeySignUp = GlobalKey<FormBuilderState>();
-  bool _isPasswordObscure = true;
-  bool _isConfirmPasswordObscure = true;
+  late SignUpStep _currentStep;
+
+  late GestureRecognizer _termsOfUseOnTapRecognizer;
+
+  late GestureRecognizer _privacyPolicyOnTapRecognizer;
+
+  @override
+  void initState() {
+    _currentStep = SignUpStep.email;
+    _termsOfUseOnTapRecognizer = TapGestureRecognizer()..onTap = _openTermsOfUse;
+    _privacyPolicyOnTapRecognizer = TapGestureRecognizer()..onTap = _openPrivacyPolicy;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        elevation: 1,
+        title: const Logo(isDense: true),
+        centerTitle: false,
+        automaticallyImplyLeading: false,
+      ),
       body: Center(
-          child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Logo(),
-          SizedBox(height: Device.margin(context)),
-          Card(
-              elevation: 4,
-              child: Padding(
-                padding: EdgeInsets.all(Device.margin(context) * 2),
-                child: _view(),
-              )),
-        ],
-      )),
+          heightFactor: 1.0,
+          child: SizedBox(
+            width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: Device.column(context)),
+                Text('Welcome to Melon', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
+                SizedBox(height: Device.margin(context) * 2),
+                _signUpForm(),
+                Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
+                ElevatedButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.authLoginPageRoute);
+                    },
+                    child: const Text('SIGN IN'))
+              ],
+            ),
+          )),
     );
   }
 
-  Widget _view() {
+  Widget _signUpForm() {
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
       if (state is SigningUpState) {
         setState(() {
@@ -54,116 +85,107 @@ class _SignupPageState extends State<SignupPage> {
           ));
         });
       }
+      if (state is SigningUpErrorState) {
+        GetMelon.snackBar(context, content: state.message);
+      }
     }, builder: (context, state) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Icon(Icons.person_add),
-              SizedBox(width: Device.margin(context)),
-              const Text('Sign Up'),
-              const Spacer(),
-              FilledButton.tonal(
-                  onPressed: () {
-                    Get.toNamed(AppRouter.authLoginPageRoute);
-                  },
-                  child: const Text('LOG IN')),
-            ],
-          ),
-          SizedBox(height: Device.margin(context)),
-          FormBuilder(
-            key: _fbKeySignUp,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      return FormBuilder(
+        key: _fbKeySignUp,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FormBuilderTextField(
+              name: Keys.email,
+              decoration: const InputDecoration(label: Text('EMAIL')),
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+                FormBuilderValidators.email(),
+              ]),
+              onSubmitted: (value) {
+                _validateEmail();
+              },
+            ),
+            if (_currentStep == SignUpStep.password)
+              FadeIn(
+                animate: true,
+                child: Padding(
+                  padding: EdgeInsets.only(top: Device.margin(context)),
+                  child: FormBuilderTextField(
+                    name: Keys.password,
+                    obscureText: true,
+                    obscuringCharacter: '*',
+                    decoration: const InputDecoration(
+                        label: Text('PASSWORD'), helperText: 'This password encrypts your data. If you forget it, you might lose your data.'),
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
+                  ),
+                ),
+              ),
+            SizedBox(height: Device.margin(context)),
+            Column(
               children: [
-                FormBuilderTextField(
-                  name: 'email',
-                  decoration: const InputDecoration(label: Text('EMAIL')),
-                  validator: FormBuilderValidators.compose([
-                    FormBuilderValidators.required(),
-                    FormBuilderValidators.email(),
-                  ]),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                      style: state is SigningUpState ? WidgetHelper.buttonStyleWhenLoading : null,
+                      onPressed: state is SigningUpState
+                          ? null
+                          : () {
+                              if (_currentStep == SignUpStep.email) {
+                                _validateEmail();
+                              } else if (_currentStep == SignUpStep.password) {
+                                _trySignUp();
+                              }
+                            },
+                      child: const Text('CONTINUE')),
                 ),
-                SizedBox(height: Device.margin(context)),
-                FormBuilderTextField(
-                  name: 'password',
-                  obscureText: _isPasswordObscure,
-                  obscuringCharacter: '*',
-                  decoration: InputDecoration(
-                      label: const Text('PASSWORD'),
-                      suffix: IconButton(
-                          visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
-                          isSelected: !_isPasswordObscure,
-                          iconSize: kSmallIconSize,
-                          onPressed: () {
-                            setState(() {
-                              _isPasswordObscure = !_isPasswordObscure;
-                            });
-                          },
-                          icon: const Icon(Icons.remove_red_eye))),
-                  validator: FormBuilderValidators.compose([
-                    FormBuilderValidators.required(),
-                  ]),
-                ),
-                SizedBox(height: Device.margin(context)),
-                FormBuilderTextField(
-                  name: 'confirm_password',
-                  obscureText: _isConfirmPasswordObscure,
-                  obscuringCharacter: '*',
-                  decoration: InputDecoration(
-                      label: const Text('CONFIRM PASSWORD'),
-                      suffix: IconButton(
-                          visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
-                          isSelected: !_isConfirmPasswordObscure,
-                          iconSize: kSmallIconSize,
-                          onPressed: () {
-                            setState(() {
-                              _isConfirmPasswordObscure = !_isConfirmPasswordObscure;
-                            });
-                          },
-                          icon: const Icon(Icons.remove_red_eye))),
-                  validator: FormBuilderValidators.compose([
-                    FormBuilderValidators.required(),
-                    (confirmPassword) {
-                      if (confirmPassword == null) {
-                        return null;
-                      }
-                      _fbKeySignUp.currentState!.save();
-                      final values = _fbKeySignUp.currentState!.value;
-                      if (values.containsKey(Keys.password)) {
-                        final password = values[Keys.password];
-                        if (password != confirmPassword) {
-                          return 'Passwords do not match.';
-                        }
-                      }
-                      return null;
-                    }
-                  ]),
-                ),
+                if (state is SigningUpState) const ButtonLoader()
               ],
             ),
-          ),
-          SizedBox(height: Device.margin(context)),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              if (state is SigningUpState) ...[const CircularProgressIndicator(), const Spacer()],
-              FilledButton(
-                  onPressed: state is SigningUpState
-                      ? null
-                      : () {
-                          if (_fbKeySignUp.currentState!.saveAndValidate()) {
-                            final values = _fbKeySignUp.currentState!.value;
-                            BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
-                          }
-                        },
-                  child: const Text('CONTINUE')),
-            ],
-          )
-        ],
+            Center(
+                child: Padding(
+              padding: EdgeInsets.symmetric(vertical: Device.margin(context) * 2, horizontal: Device.column(context)),
+              child: RichText(
+                text: TextSpan(text: 'By signing up, you agree to the mConnect\n', style: Theme.of(context).textTheme.labelLarge, children: [
+                  TextSpan(text: 'Term of Use', style: const TextStyle(color: kPrimaryLight), recognizer: _termsOfUseOnTapRecognizer),
+                  const TextSpan(text: ' and '),
+                  TextSpan(text: 'Privacy Policy', style: const TextStyle(color: kPrimaryLight), recognizer: _privacyPolicyOnTapRecognizer),
+                ]),
+                textAlign: TextAlign.center,
+              ),
+            ))
+          ],
+        ),
       );
     });
+  }
+
+  void _validateEmail() {
+    if (_fbKeySignUp.currentState!.fields[Keys.email]?.validate() ?? false) {
+      setState(() {
+        _currentStep = SignUpStep.password;
+      });
+    }
+  }
+
+  void _trySignUp() {
+    if (_fbKeySignUp.currentState!.saveAndValidate()) {
+      final values = _fbKeySignUp.currentState!.value;
+      BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
+    }
+  }
+
+  void _openTermsOfUse() {
+    Helper.openUrl(
+      url: 'https://google.com',
+    );
+  }
+
+  void _openPrivacyPolicy() {
+    Helper.openUrl(
+      url: 'https://google.com',
+    );
   }
 }

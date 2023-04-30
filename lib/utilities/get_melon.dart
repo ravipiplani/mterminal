@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+
 import '../config/keys.dart';
 import '../models/license.dart';
 import '../models/user.dart';
@@ -15,5 +17,9 @@ class GetMelon {
 
   static License activeLicense() {
     return user().teams.first.activeLicense;
+  }
+
+  static void snackBar(BuildContext context, {required String content}) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
   }
 }
