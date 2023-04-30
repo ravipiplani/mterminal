@@ -1,12 +1,12 @@
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:connect/services/tag_service.dart';
 import 'package:uuid/uuid.dart';
 
 import '../config/keys.dart';
 import '../models/host.dart';
 import '../utilities/db.dart';
 import 'credential_service.dart';
+import 'tag_service.dart';
 
 class HostService {
   final _database = DB.instance;

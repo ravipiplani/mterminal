@@ -1,8 +1,8 @@
-import 'package:connect/models/tag.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import '../config/keys.dart';
 import 'credential.dart';
+import 'tag.dart';
 
 part 'host.g.dart';
 

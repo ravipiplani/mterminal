@@ -32,9 +32,9 @@ class VirtualKeyboardView extends StatelessWidget {
 }
 
 class VirtualKeyboard extends TerminalInputHandler with ChangeNotifier {
-  final TerminalInputHandler _inputHandler;
-
   VirtualKeyboard(this._inputHandler);
+
+  final TerminalInputHandler _inputHandler;
 
   bool _ctrl = false;
 

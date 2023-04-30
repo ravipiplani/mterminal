@@ -9,7 +9,7 @@ class Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var effectiveStyle = style ?? Theme.of(context).textTheme.titleLarge;
+    final effectiveStyle = style ?? Theme.of(context).textTheme.titleLarge;
     return RichText(
         text: TextSpan(
             text: 'm',

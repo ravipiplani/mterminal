@@ -4,8 +4,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pty/flutter_pty.dart';
-import 'package:connect/layout/device.dart';
 import 'package:xterm/xterm.dart';
+
+import '../layout/device.dart';
 
 class BasicExample extends StatefulWidget {
   const BasicExample({super.key});
@@ -30,7 +31,9 @@ class _BasicExampleState extends State<BasicExample> {
 
     WidgetsBinding.instance.endOfFrame.then(
       (_) {
-        if (mounted) _startPty();
+        if (mounted) {
+          _startPty();
+        }
       },
     );
   }

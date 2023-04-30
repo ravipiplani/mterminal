@@ -1,6 +1,3 @@
-import 'package:connect/layout/device.dart';
-import 'package:connect/models/tag.dart';
-import 'package:connect/services/tag_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
@@ -8,6 +5,9 @@ import 'package:get/get.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../config/keys.dart';
+import '../../layout/device.dart';
+import '../../models/tag.dart';
+import '../../services/tag_service.dart';
 
 class AddTag extends StatefulWidget {
   const AddTag({super.key, this.tag, this.callback});
@@ -103,7 +103,7 @@ class _AddTagState extends State<AddTag> {
     }
   }
 
-  void _deleteTag() async {
+  Future<void> _deleteTag() async {
     showDialog(
         context: context,
         builder: (context) {

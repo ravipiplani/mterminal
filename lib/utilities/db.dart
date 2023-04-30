@@ -1,6 +1,7 @@
-import 'package:connect/utilities/helper.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import 'helper.dart';
 
 mixin DB {
   // https://github.com/tekartik/sqflite/blob/master/sqflite_common_ffi/doc/encryption_support.md
@@ -9,7 +10,7 @@ mixin DB {
   static Database get instance => _database!;
 
   static Future<void> get initialize async {
-    var databaseFactory = databaseFactoryFfi;
+    final databaseFactory = databaseFactoryFfi;
     final databasePath = await Helper.getDatabasePath();
     final database = await databaseFactory.openDatabase(databasePath,
         options: OpenDatabaseOptions(
@@ -26,12 +27,12 @@ mixin DB {
             );
             db.insert(
               'tags',
-              {"name": "dev"},
+              {'name': 'dev'},
               conflictAlgorithm: ConflictAlgorithm.fail,
             );
             db.insert(
               'tags',
-              {"name": "prod"},
+              {'name': 'prod'},
               conflictAlgorithm: ConflictAlgorithm.fail,
             );
           },

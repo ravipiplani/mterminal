@@ -1,16 +1,17 @@
-import 'package:connect/reactive/blocs/payment/payment_bloc.dart';
-import 'package:connect/reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
-import 'package:connect/services/authentication_service.dart';
-import 'package:connect/utilities/get_melon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_router.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/license.dart';
+import '../../reactive/blocs/payment/payment_bloc.dart';
+import '../../reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../services/authentication_service.dart';
+import '../../utilities/get_melon.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/pricing_card.dart';
@@ -24,12 +25,16 @@ class PricingPage extends StatefulWidget {
 
 class _PricingPageState extends State<PricingPage> {
   late AppProvider _watchAppProvider;
-  late License _activeLicense;
+  License? _activeLicense;
 
   @override
   void initState() {
     BlocProvider.of<SubscriptionPlanBloc>(context).add(GetSubscriptionPlansEvent());
-    _activeLicense = GetMelon.user().teams.first.activeLicense;
+    try {
+      _activeLicense = GetMelon.user().teams.first.activeLicense;
+    } on Exception {
+      _activeLicense = null;
+    }
     super.initState();
   }
 
@@ -44,14 +49,22 @@ class _PricingPageState extends State<PricingPage> {
               },
               label: const Text('My Account'),
               icon: const Icon(Icons.verified_user))
-          : FloatingActionButton.extended(onPressed: () {}, label: const Text('Sign Up'), icon: const Icon(Icons.arrow_forward)),
+          : FloatingActionButton.extended(
+              onPressed: () {
+                Get.toNamed(AppRouter.authSignupPageRoute);
+              },
+              label: const Text('Sign Up'),
+              icon: const Icon(Icons.arrow_forward)),
       floatingActionButtonLocation: FloatingActionButtonLocation.endContained,
       bottomNavigationBar: BottomAppBar(
         child: Row(
           children: [
             IconButton(
               onPressed: () {
-                Get.back();
+                launchUrl(
+                  Uri.parse('https://google.com'),
+                  webOnlyWindowName: '_self',
+                );
               },
               icon: const Icon(Icons.home),
             )
@@ -107,7 +120,7 @@ class _PricingPageState extends State<PricingPage> {
                       return Wrap(
                           direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
                           children: state.subscriptionPlans.map((subscriptionPlan) {
-                            final isSubscriptionPlanActive = _activeLicense.subscriptionPlan.id == subscriptionPlan.id;
+                            final isSubscriptionPlanActive = _activeLicense != null && _activeLicense!.subscriptionPlan.id == subscriptionPlan.id;
                             return Padding(
                               padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                               child: PricingCard(

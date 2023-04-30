@@ -1,8 +1,5 @@
 import 'dart:io';
 
-import 'package:connect/config/keys.dart';
-import 'package:connect/layout/device.dart';
-import 'package:connect/services/credential_service.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +8,10 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../config/keys.dart';
+import '../../layout/device.dart';
 import '../../models/credential.dart';
+import '../../services/credential_service.dart';
 
 class AddCredential extends StatefulWidget {
   const AddCredential({super.key, this.credential, this.callback});
@@ -127,7 +127,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
         ),
       );
 
-  void _addKey() async {
+  Future<void> _addKey() async {
     if (_addKeyForm.currentState!.saveAndValidate()) {
       final data = <String, dynamic>{Keys.type: 2};
       data.addAll(_addKeyForm.currentState!.value);
@@ -167,7 +167,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
         ),
       );
 
-  void _deleteCredential() async {
+  Future<void> _deleteCredential() async {
     showDialog(
         context: context,
         builder: (context) {

@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:connect/utilities/preferences.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -11,6 +10,7 @@ import '../config/constants.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
 import '../widgets/ssh_terminal.dart';
+import 'preferences.dart';
 
 class Helper {
   Helper._();

@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:connect/models/license.dart';
-
 import '../config/keys.dart';
+import '../models/license.dart';
 import '../models/user.dart';
 import 'preferences.dart';
 

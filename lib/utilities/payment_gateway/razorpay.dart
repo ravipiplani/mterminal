@@ -1,7 +1,7 @@
-import 'package:connect/utilities/get_melon.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart' as rp;
 
+import '../get_melon.dart';
 import 'payment_gateway.dart';
 import 'platform_impl/razorpay/open_pg_stub.dart'
     if (dart.library.io) 'platform_impl/razorpay/open_pg_mobile.dart'

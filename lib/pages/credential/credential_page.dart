@@ -1,11 +1,11 @@
-import 'package:connect/pages/credential/add_credential.dart';
-import 'package:connect/services/credential_service.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
 import '../../layout/device.dart';
 import '../../models/credential.dart';
+import '../../services/credential_service.dart';
 import '../../widgets/action_tile.dart';
+import 'add_credential.dart';
 
 class CredentialPage extends StatefulWidget {
   const CredentialPage({super.key});

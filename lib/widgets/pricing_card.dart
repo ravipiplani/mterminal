@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 
+import '../app_router.dart';
 import '../layout/device.dart';
+import '../reactive/providers/app_provider.dart';
 
 class PricingCard extends StatelessWidget {
   const PricingCard(
@@ -29,6 +33,7 @@ class PricingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final watchAppProvider = context.watch<AppProvider>();
     return Padding(
       padding: EdgeInsets.all(Device.margin(context) * 2),
       child: Column(
@@ -55,7 +60,20 @@ class PricingCard extends StatelessWidget {
             )
           ],
           SizedBox(height: Device.margin(context)),
-          FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText)),
+          if (watchAppProvider.isLoggedIn)
+            FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText))
+          else if (planCostDisplay.toLowerCase() == 'free')
+            OutlinedButton(
+                onPressed: () {
+                  Get.toNamed(AppRouter.authSignupPageRoute);
+                },
+                child: const Text('Get Started'))
+          else
+            FilledButton(
+                onPressed: () {
+                  Get.toNamed(AppRouter.authSignupPageRoute);
+                },
+                child: const Text('Get Started')),
           SizedBox(height: Device.margin(context) * 2),
           SizedBox(width: Device.column(context) * 2, child: Text(description)),
           SizedBox(height: Device.margin(context) * 2),

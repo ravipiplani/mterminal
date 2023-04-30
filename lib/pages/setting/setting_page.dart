@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:connect/app_router.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,13 +7,14 @@ import 'package:get/get.dart';
 import 'package:path/path.dart' show join;
 import 'package:provider/provider.dart';
 
+import '../../app_router.dart';
 import '../../config/constants.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_melon.dart';
 import '../../utilities/helper.dart';
-import '../../widgets/login.dart';
 import '../../widgets/pricing_card.dart';
+import '../auth/login.dart';
 
 class SettingPage extends StatefulWidget {
   const SettingPage({super.key});

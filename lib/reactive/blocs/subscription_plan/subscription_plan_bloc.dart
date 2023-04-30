@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:connect/services/subscription_plan_service.dart';
 
 import '../../../models/subscription_plan.dart';
+import '../../../services/subscription_plan_service.dart';
 
 part 'subscription_plan_event.dart';
 part 'subscription_plan_state.dart';

@@ -1,31 +1,38 @@
-import 'package:connect/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
-import '../config/constants.dart';
-import '../config/keys.dart';
-import '../layout/device.dart';
-import '../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../app_router.dart';
+import '../../config/constants.dart';
+import '../../config/keys.dart';
+import '../../layout/device.dart';
+import '../../reactive/blocs/authentication/authentication_bloc.dart';
 
 class Login extends StatefulWidget {
-  const Login({super.key, this.alignment = Alignment.center});
+  const Login({super.key, this.alignment = Alignment.center, this.signUp = false});
 
   final AlignmentGeometry alignment;
+  final bool signUp;
 
   @override
   State<Login> createState() => _LoginState();
 }
 
 class _LoginState extends State<Login> {
-  bool _showSignupForm = false;
+  late bool _showSignupForm;
   bool _isPasswordObscure = true;
   bool _isConfirmPasswordObscure = true;
 
   final _fbKeySignUp = GlobalKey<FormBuilderState>();
   final _fbKeyLogIn = GlobalKey<FormBuilderState>();
+
+  @override
+  void initState() {
+    _showSignupForm = widget.signUp;
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +45,7 @@ class _LoginState extends State<Login> {
         }
       }, builder: (context, state) {
         return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
@@ -60,7 +68,7 @@ class _LoginState extends State<Login> {
               key: _fbKeyLogIn,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   FormBuilderTextField(
                     name: 'email',
@@ -133,6 +141,7 @@ class _LoginState extends State<Login> {
         }
       }, builder: (context, state) {
         return Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -205,12 +214,16 @@ class _LoginState extends State<Login> {
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(),
                       (confirmPassword) {
-                        if (confirmPassword == null) return null;
+                        if (confirmPassword == null) {
+                          return null;
+                        }
                         _fbKeySignUp.currentState!.save();
                         final values = _fbKeySignUp.currentState!.value;
                         if (values.containsKey(Keys.password)) {
                           final password = values[Keys.password];
-                          if (password != confirmPassword) return 'Passwords do not match.';
+                          if (password != confirmPassword) {
+                            return 'Passwords do not match.';
+                          }
                         }
                         return null;
                       }

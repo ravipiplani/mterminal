@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:connect/layout/device.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_pty/flutter_pty.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
+import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 
 class LocalPage extends StatefulWidget {
@@ -32,7 +32,9 @@ class _LocalPageState extends State<LocalPage> {
 
     WidgetsBinding.instance.endOfFrame.then(
       (_) {
-        if (mounted) _startPty();
+        if (mounted) {
+          _startPty();
+        }
       },
     );
   }

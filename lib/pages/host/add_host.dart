@@ -1,9 +1,3 @@
-import 'package:connect/layout/device.dart';
-import 'package:connect/models/tag.dart';
-import 'package:connect/pages/credential/add_credential.dart';
-import 'package:connect/pages/tag/add_tag.dart';
-import 'package:connect/services/host_service.dart';
-import 'package:connect/services/tag_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
@@ -12,9 +6,15 @@ import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../../config/keys.dart';
+import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../models/host.dart';
+import '../../models/tag.dart';
 import '../../services/credential_service.dart';
+import '../../services/host_service.dart';
+import '../../services/tag_service.dart';
+import '../credential/add_credential.dart';
+import '../tag/add_tag.dart';
 
 class AddHost extends StatefulWidget {
   const AddHost({super.key, this.host, this.callback});
@@ -182,7 +182,7 @@ class _AddHostState extends State<AddHost> {
     return tags;
   }
 
-  void _deleteHost() async {
+  Future<void> _deleteHost() async {
     showDialog(
         context: context,
         builder: (context) {

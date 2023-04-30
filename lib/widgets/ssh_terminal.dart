@@ -4,15 +4,15 @@ import 'dart:io';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
-  if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
-  if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
 import '../layout/device.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
+import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
+  if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
+  if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
 
 enum SSHConnectionState { connecting, connected, disconnected, failed }
 
@@ -158,7 +158,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
       return _inProgressIndicator;
     } else if (_connectionState == SSHConnectionState.failed) {
       final errorCode = _socketException.osError?.errorCode;
-      var message = "Failed to connect.";
+      var message = 'Failed to connect.';
       if (errorCode == 51) {
         message = 'Please check your internet connection.';
       }

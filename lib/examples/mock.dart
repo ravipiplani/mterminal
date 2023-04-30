@@ -15,7 +15,9 @@ void main() {
 }
 
 bool get isDesktop {
-  if (kIsWeb) return false;
+  if (kIsWeb) {
+    return false;
+  }
   return [
     TargetPlatform.windows,
     TargetPlatform.linux,
@@ -92,7 +94,7 @@ class MockRepl {
   final void Function(String data) onOutput;
 
   void write(String input) {
-    for (var char in input.codeUnits) {
+    for (final char in input.codeUnits) {
       switch (char) {
         case 13: // carriage return
           onOutput.call('\r\n');

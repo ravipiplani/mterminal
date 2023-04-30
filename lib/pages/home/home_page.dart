@@ -1,16 +1,16 @@
-import 'package:connect/layout/device.dart';
-import 'package:connect/pages/credential/credential_page.dart';
-import 'package:connect/pages/host/host_page.dart';
-import 'package:connect/pages/setting/setting_page.dart';
-import 'package:connect/utilities/get_melon.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
+import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/get_melon.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/logo.dart';
+import '../credential/credential_page.dart';
+import '../host/host_page.dart';
+import '../setting/setting_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

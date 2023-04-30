@@ -1,7 +1,7 @@
-import 'package:connect/utilities/preferences.dart';
 import 'package:dio/dio.dart';
 
 import '../config/keys.dart';
+import '../utilities/preferences.dart';
 
 class ApiClient {
   Dio init({required String baseUrl}) {

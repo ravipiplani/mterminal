@@ -1,10 +1,6 @@
+import 'dart:io';
 import 'dart:math';
 
-import 'package:connect/config/constants.dart';
-import 'package:connect/pages/home/home_page.dart';
-import 'package:connect/reactive/blocs/authentication/authentication_bloc.dart';
-import 'package:connect/reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
-import 'package:connect/utilities/db.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
@@ -14,10 +10,16 @@ import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app_router.dart';
+import 'config/constants.dart';
 import 'config/theme.dart';
+import 'pages/home/home_page.dart';
+import 'reactive/blocs/authentication/authentication_bloc.dart';
 import 'reactive/blocs/payment/payment_bloc.dart';
+import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/providers/app_provider.dart';
+import 'utilities/db.dart';
 import 'utilities/preferences.dart';
+import 'widgets/platform_impl/url_strategy/url_strategy.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,15 +27,22 @@ void main() async {
   Preferences.instance;
 
   if (!kIsWeb) {
-    await windowManager.ensureInitialized();
     await DB.initialize;
+  }
+
+  if (!kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux)) {
+    await windowManager.ensureInitialized();
     if (_isDesktop) {
       // _setupAcrylic();
       final size = WidgetsBinding.instance.window.physicalSize;
-      double ratio = WidgetsBinding.instance.window.devicePixelRatio;
-      double width = size.width / ratio;
-      WindowOptions windowOptions = WindowOptions(
-          size: Size(max(width, 1200), size.height), backgroundColor: Colors.transparent, skipTaskbar: false, titleBarStyle: TitleBarStyle.hidden, center: true);
+      final ratio = WidgetsBinding.instance.window.devicePixelRatio;
+      final width = size.width / ratio;
+      final windowOptions = WindowOptions(
+          size: Size(max(width, 1200), size.height),
+          backgroundColor: Colors.transparent,
+          skipTaskbar: false,
+          titleBarStyle: TitleBarStyle.hidden,
+          center: true);
       windowManager.waitUntilReadyToShow(windowOptions, () async {
         await windowManager.show();
         await windowManager.focus();
@@ -41,11 +50,14 @@ void main() async {
     }
   }
 
+  usePathUrlStrategy();
   runApp(const ConnectApp());
 }
 
 bool get _isDesktop {
-  if (kIsWeb) return false;
+  if (kIsWeb) {
+    return false;
+  }
   return [
     TargetPlatform.windows,
     TargetPlatform.linux,

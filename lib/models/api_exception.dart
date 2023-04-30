@@ -1,7 +1,7 @@
 class ApiException implements Exception {
-  final String message;
-
   ApiException(String? message) : message = message ?? 'Something went wrong!';
+
+  final String message;
 
   @override
   String toString() {

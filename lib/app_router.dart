@@ -1,7 +1,8 @@
-import 'package:connect/pages/pricing/payment_failure_page.dart';
 import 'package:flutter/material.dart';
 
+import 'pages/auth/auth_page.dart';
 import 'pages/home/home_page.dart';
+import 'pages/pricing/payment_failure_page.dart';
 import 'pages/pricing/pricing_page.dart';
 
 class AppRouter {
@@ -10,6 +11,8 @@ class AppRouter {
   static const homePageRoute = '/';
   static const pricingPageRoute = '/pricing';
   static const paymentFailurePageRoute = '/payment/failure';
+  static const authLoginPageRoute = '/auth/login';
+  static const authSignupPageRoute = '/auth/signup';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -21,6 +24,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentFailurePageRoute:
       return _getPageRoute(const PaymentFailurePage(), settings);
+    case AppRouter.authLoginPageRoute:
+      return _getPageRoute(const AuthPage(signUp: false), settings);
+    case AppRouter.authSignupPageRoute:
+      return _getPageRoute(const AuthPage(signUp: true), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
   }

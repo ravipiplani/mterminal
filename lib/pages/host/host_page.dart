@@ -1,14 +1,14 @@
-import 'package:connect/models/host.dart';
-import 'package:connect/pages/host/add_host.dart';
-import 'package:connect/utilities/helper.dart';
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
 
 import '../../layout/device.dart';
+import '../../models/host.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/host_service.dart';
+import '../../utilities/helper.dart';
 import '../../widgets/action_tile.dart';
+import 'add_host.dart';
 
 class HostPage extends StatefulWidget {
   const HostPage({super.key});

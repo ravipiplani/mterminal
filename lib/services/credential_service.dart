@@ -1,10 +1,10 @@
 import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
-import 'package:connect/config/keys.dart';
-import 'package:connect/utilities/db.dart';
 import 'package:uuid/uuid.dart';
 
+import '../config/keys.dart';
 import '../models/credential.dart';
+import '../utilities/db.dart';
 
 class CredentialService {
   final _database = DB.instance;
