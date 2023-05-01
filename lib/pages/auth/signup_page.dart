@@ -31,7 +31,6 @@ class _SignupPageState extends State<SignupPage> {
   late SignUpStep _currentStep;
 
   late GestureRecognizer _termsOfUseOnTapRecognizer;
-
   late GestureRecognizer _privacyPolicyOnTapRecognizer;
 
   @override
@@ -59,7 +58,7 @@ class _SignupPageState extends State<SignupPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(height: Device.column(context)),
-                Text('Welcome to Melon', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
+                Text('Welcome to mConnect', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
                 SizedBox(height: Device.margin(context) * 2),
                 _signUpForm(),
                 Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
@@ -99,8 +98,8 @@ class _SignupPageState extends State<SignupPage> {
               name: Keys.email,
               decoration: const InputDecoration(label: Text('EMAIL')),
               validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(),
-                FormBuilderValidators.email(),
+                FormBuilderValidators.required(errorText: 'Email is required to create your account.'),
+                FormBuilderValidators.email(errorText: 'Please enter a valid email address.'),
               ]),
               onSubmitted: (value) {
                 _validateEmail();
@@ -118,7 +117,7 @@ class _SignupPageState extends State<SignupPage> {
                     decoration: const InputDecoration(
                         label: Text('PASSWORD'), helperText: 'This password encrypts your data. If you forget it, you might lose your data.'),
                     validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
+                      FormBuilderValidators.required(errorText: 'Please enter a secure password to create your account.'),
                     ]),
                   ),
                 ),
@@ -179,13 +178,13 @@ class _SignupPageState extends State<SignupPage> {
 
   void _openTermsOfUse() {
     Helper.openUrl(
-      url: 'https://google.com',
+      url: 'https://www.getmelon.app/terms-of-use',
     );
   }
 
   void _openPrivacyPolicy() {
     Helper.openUrl(
-      url: 'https://google.com',
+      url: 'https://www.getmelon.app/privacy-policy',
     );
   }
 }

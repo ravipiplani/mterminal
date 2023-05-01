@@ -51,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(height: Device.column(context)),
-              Text('Sign In to Melon', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
+              Text('Sign In to mConnect', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
               SizedBox(height: Device.margin(context) * 2),
               _loginForm(),
               SizedBox(height: Device.margin(context) * 2),

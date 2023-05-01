@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
+import '../../app_router.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_melon.dart';
@@ -51,7 +53,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 SizedBox(height: Device.margin(context)),
                 ListTile(
-                  title: const Logo(),
+                  title: const Logo(isDense: true),
                   trailing: kIsWeb
                       ? null
                       : IconButton(
@@ -131,7 +133,7 @@ class _HomePageState extends State<HomePage> {
                             icon: const Icon(Icons.verified_user),
                             label: const Text('My Account'),
                             onPressed: () {
-                              _watchAppProvider.selectedNavigationRailIndex = 2;
+                              Get.toNamed(AppRouter.authLoginPageRoute);
                             },
                           ))
                 : null,

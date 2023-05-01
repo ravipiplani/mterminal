@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../app_router.dart';
 import '../config/colors.dart';
 
 class Logo extends StatelessWidget {
@@ -10,7 +12,17 @@ class Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveStyle = isDense ? Theme.of(context).textTheme.titleLarge : Theme.of(context).textTheme.headlineMedium;
-    return RichText(
-        text: TextSpan(text: 'm', style: effectiveStyle, children: [TextSpan(text: 'Connect', style: effectiveStyle!.copyWith(color: kPrimaryLight))]));
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _goToHome,
+        child: RichText(
+            text: TextSpan(text: 'm', style: effectiveStyle, children: [TextSpan(text: 'Connect', style: effectiveStyle!.copyWith(color: kPrimaryLight))])),
+      ),
+    );
+  }
+
+  void _goToHome() {
+    Get.offAllNamed(AppRouter.homePageRoute);
   }
 }

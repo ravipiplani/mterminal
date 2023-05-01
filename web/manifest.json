@@ -1,6 +1,6 @@
 {
-    "name": "Melon Connect",
-    "short_name": "Melon Connect",
+    "name": "mConnect",
+    "short_name": "mConnect",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
