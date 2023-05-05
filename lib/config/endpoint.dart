@@ -1,7 +1,8 @@
 class Endpoint {
   Endpoint._();
 
-  static const baseUrl = 'http://localhost:8000';
+  // static const baseUrl = 'http://localhost:8000';
+  static const baseUrl = 'https://api.getmelon.app';
 
   //Auth
   static const authSignUp = '/auth/signup/';

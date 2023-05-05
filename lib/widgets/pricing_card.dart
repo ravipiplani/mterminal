@@ -41,13 +41,19 @@ class PricingCard extends StatelessWidget {
         children: [
           Text(
             planName,
-            style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: color),
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall!
+                .copyWith(color: color),
           ),
           if (showPrice) ...[
             SizedBox(height: Device.margin(context) * 2),
             Text(
               planCostDisplay,
-              style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black),
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineMedium!
+                  .copyWith(color: Colors.black),
             ),
             SizedBox(height: Device.margin(context) * 2),
             Text(
@@ -61,7 +67,10 @@ class PricingCard extends StatelessWidget {
           ],
           SizedBox(height: Device.margin(context)),
           if (watchAppProvider.isLoggedIn)
-            FilledButton(onPressed: onPressed, style: FilledButton.styleFrom(backgroundColor: color), child: Text(buttonText))
+            FilledButton(
+                onPressed: onPressed,
+                style: FilledButton.styleFrom(backgroundColor: color),
+                child: Text(buttonText))
           else if (planCostDisplay.toLowerCase() == 'free')
             OutlinedButton(
                 onPressed: () {
@@ -75,7 +84,13 @@ class PricingCard extends StatelessWidget {
                 },
                 child: const Text('Get Started')),
           SizedBox(height: Device.margin(context) * 2),
-          SizedBox(width: Device.column(context) * 2, child: Text(description)),
+          SizedBox(
+              width:
+                  Device.column(context) * (Device.isDesktop(context) ? 2 : 4),
+              child: Text(
+                description,
+                textAlign: TextAlign.center,
+              )),
           SizedBox(height: Device.margin(context) * 2),
           ...features.map((e) {
             final values = e.split(':');

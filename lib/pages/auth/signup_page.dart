@@ -36,8 +36,10 @@ class _SignupPageState extends State<SignupPage> {
   @override
   void initState() {
     _currentStep = SignUpStep.email;
-    _termsOfUseOnTapRecognizer = TapGestureRecognizer()..onTap = _openTermsOfUse;
-    _privacyPolicyOnTapRecognizer = TapGestureRecognizer()..onTap = _openPrivacyPolicy;
+    _termsOfUseOnTapRecognizer = TapGestureRecognizer()
+      ..onTap = _openTermsOfUse;
+    _privacyPolicyOnTapRecognizer = TapGestureRecognizer()
+      ..onTap = _openPrivacyPolicy;
     super.initState();
   }
 
@@ -50,31 +52,44 @@ class _SignupPageState extends State<SignupPage> {
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
-      body: Center(
-          heightFactor: 1.0,
-          child: SizedBox(
-            width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: Device.column(context)),
-                Text('Welcome to mConnect', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
-                SizedBox(height: Device.margin(context) * 2),
-                _signUpForm(),
-                Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
-                ElevatedButton(
-                    onPressed: () {
-                      Get.toNamed(AppRouter.authLoginPageRoute);
-                    },
-                    child: const Text('SIGN IN'))
-              ],
-            ),
-          )),
+      body: Padding(
+        padding: EdgeInsets.all(
+            Device.isDesktop(context) ? 0 : Device.margin(context)),
+        child: Center(
+            heightFactor: 1.0,
+            child: SizedBox(
+              width: Device.isDesktop(context)
+                  ? Device.width(context) / 3
+                  : Device.width(context),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: Device.column(context)),
+                  Text('Welcome to mConnect',
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineMedium!
+                          .copyWith(color: Colors.black)),
+                  SizedBox(height: Device.margin(context) * 2),
+                  _signUpForm(),
+                  Divider(
+                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      height: Device.margin(context) * 4),
+                  ElevatedButton(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.authLoginPageRoute);
+                      },
+                      child: const Text('SIGN IN'))
+                ],
+              ),
+            )),
+      ),
     );
   }
 
   Widget _signUpForm() {
-    return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+    return BlocConsumer<AuthenticationBloc, AuthenticationState>(
+        listener: (context, state) {
       if (state is SigningUpState) {
         setState(() {
           _fbKeySignUp.currentState!.reset();
@@ -98,8 +113,10 @@ class _SignupPageState extends State<SignupPage> {
               name: Keys.email,
               decoration: const InputDecoration(label: Text('EMAIL')),
               validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(errorText: 'Email is required to create your account.'),
-                FormBuilderValidators.email(errorText: 'Please enter a valid email address.'),
+                FormBuilderValidators.required(
+                    errorText: 'Email is required to create your account.'),
+                FormBuilderValidators.email(
+                    errorText: 'Please enter a valid email address.'),
               ]),
               onSubmitted: (value) {
                 _validateEmail();
@@ -115,9 +132,13 @@ class _SignupPageState extends State<SignupPage> {
                     obscureText: true,
                     obscuringCharacter: '*',
                     decoration: const InputDecoration(
-                        label: Text('PASSWORD'), helperText: 'This password encrypts your data. If you forget it, you might lose your data.'),
+                        label: Text('PASSWORD'),
+                        helperText:
+                            'This password encrypts your data. If you forget it, you might lose your data.'),
                     validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(errorText: 'Please enter a secure password to create your account.'),
+                      FormBuilderValidators.required(
+                          errorText:
+                              'Please enter a secure password to create your account.'),
                     ]),
                   ),
                 ),
@@ -128,7 +149,9 @@ class _SignupPageState extends State<SignupPage> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                      style: state is SigningUpState ? WidgetHelper.buttonStyleWhenLoading : null,
+                      style: state is SigningUpState
+                          ? WidgetHelper.buttonStyleWhenLoading
+                          : null,
                       onPressed: state is SigningUpState
                           ? null
                           : () {
@@ -145,13 +168,24 @@ class _SignupPageState extends State<SignupPage> {
             ),
             Center(
                 child: Padding(
-              padding: EdgeInsets.symmetric(vertical: Device.margin(context) * 2, horizontal: Device.column(context)),
+              padding: EdgeInsets.symmetric(
+                  vertical: Device.margin(context) * 2,
+                  horizontal: Device.column(context)),
               child: RichText(
-                text: TextSpan(text: 'By signing up, you agree to the mConnect\n', style: Theme.of(context).textTheme.labelLarge, children: [
-                  TextSpan(text: 'Term of Use', style: const TextStyle(color: kPrimaryLight), recognizer: _termsOfUseOnTapRecognizer),
-                  const TextSpan(text: ' and '),
-                  TextSpan(text: 'Privacy Policy', style: const TextStyle(color: kPrimaryLight), recognizer: _privacyPolicyOnTapRecognizer),
-                ]),
+                text: TextSpan(
+                    text: 'By signing up, you agree to the mConnect\n',
+                    style: Theme.of(context).textTheme.labelLarge,
+                    children: [
+                      TextSpan(
+                          text: 'Term of Use',
+                          style: const TextStyle(color: kPrimaryLight),
+                          recognizer: _termsOfUseOnTapRecognizer),
+                      const TextSpan(text: ' and '),
+                      TextSpan(
+                          text: 'Privacy Policy',
+                          style: const TextStyle(color: kPrimaryLight),
+                          recognizer: _privacyPolicyOnTapRecognizer),
+                    ]),
                 textAlign: TextAlign.center,
               ),
             ))
@@ -172,7 +206,8 @@ class _SignupPageState extends State<SignupPage> {
   void _trySignUp() {
     if (_fbKeySignUp.currentState!.saveAndValidate()) {
       final values = _fbKeySignUp.currentState!.value;
-      BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
+      BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(
+          email: values[Keys.email], password: values[Keys.password]));
     }
   }
 

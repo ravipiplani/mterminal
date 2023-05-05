@@ -24,7 +24,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  bool _isPasswordObscure = true;
   final _fbKeyLogIn = GlobalKey<FormBuilderState>();
   late LoginStep _currentStep;
 
@@ -43,24 +42,39 @@ class _LoginPageState extends State<LoginPage> {
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
-      body: Center(
-        heightFactor: 1.0,
-        child: SizedBox(
-          width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(height: Device.column(context)),
-              Text('Sign In to mConnect', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
-              SizedBox(height: Device.margin(context) * 2),
-              _loginForm(),
-              SizedBox(height: Device.margin(context) * 2),
-              TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
-              Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
-              ElevatedButton(onPressed: () {
-                Get.toNamed(AppRouter.authSignupPageRoute);
-              }, child: const Text('CREATE ACCOUNT'))
-            ],
+      body: Padding(
+        padding: EdgeInsets.all(
+            Device.isDesktop(context) ? 0 : Device.margin(context)),
+        child: Center(
+          heightFactor: 1.0,
+          child: SizedBox(
+            width: Device.isDesktop(context)
+                ? Device.width(context) / 3
+                : Device.width(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: Device.column(context)),
+                Text('Sign In to mConnect',
+                    style: Theme.of(context)
+                        .textTheme
+                        .headlineMedium!
+                        .copyWith(color: Colors.black)),
+                SizedBox(height: Device.margin(context) * 2),
+                _loginForm(),
+                SizedBox(height: Device.margin(context) * 2),
+                TextButton(
+                    onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
+                Divider(
+                    color: Theme.of(context).colorScheme.surfaceVariant,
+                    height: Device.margin(context) * 4),
+                ElevatedButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.authSignupPageRoute);
+                    },
+                    child: const Text('CREATE ACCOUNT'))
+              ],
+            ),
           ),
         ),
       ),
@@ -68,7 +82,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _loginForm() {
-    return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+    return BlocConsumer<AuthenticationBloc, AuthenticationState>(
+        listener: (context, state) {
       if (state is LoggedInState) {
         Get.offAllNamed(AppRouter.homePageRoute);
       }
@@ -100,20 +115,10 @@ class _LoginPageState extends State<LoginPage> {
                   padding: EdgeInsets.only(top: Device.margin(context)),
                   child: FormBuilderTextField(
                     name: Keys.password,
-                    obscureText: _isPasswordObscure,
+                    obscureText: true,
                     obscuringCharacter: '*',
                     decoration: const InputDecoration(
                       label: Text('PASSWORD'),
-                      // suffix: IconButton(
-                      //     visualDensity: const VisualDensity(horizontal: VisualDensity.minimumDensity, vertical: VisualDensity.minimumDensity),
-                      //     isSelected: !_isPasswordObscure,
-                      //     iconSize: kSmallIconSize,
-                      //     onPressed: () {
-                      //       setState(() {
-                      //         _isPasswordObscure = !_isPasswordObscure;
-                      //       });
-                      //     },
-                      //     icon: const Icon(Icons.remove_red_eye))
                     ),
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(),
@@ -130,7 +135,9 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                      style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
+                      style: state is LoggingInState
+                          ? WidgetHelper.buttonStyleWhenLoading
+                          : null,
                       onPressed: state is LoggingInState
                           ? null
                           : () {
@@ -162,7 +169,8 @@ class _LoginPageState extends State<LoginPage> {
   void _tryLogin() {
     if (_fbKeyLogIn.currentState!.saveAndValidate()) {
       final values = _fbKeyLogIn.currentState!.value;
-      BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(email: values[Keys.email], password: values[Keys.password]));
+      BlocProvider.of<AuthenticationBloc>(context).add(LogInEvent(
+          email: values[Keys.email], password: values[Keys.password]));
     }
   }
 }
