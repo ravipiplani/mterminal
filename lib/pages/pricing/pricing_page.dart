@@ -62,7 +62,7 @@ class _PricingPageState extends State<PricingPage> {
             IconButton(
               onPressed: () {
                 launchUrl(
-                  Uri.parse('https://google.com'),
+                  Uri.parse('https://getmelon.app'),
                   webOnlyWindowName: '_self',
                 );
               },

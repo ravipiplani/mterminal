@@ -19,7 +19,7 @@ ThemeData _buildLightTheme() {
       inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonPadding)),
+          padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonVerticalPadding, horizontal: 16.0)),
           shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius))))
         )
       ),

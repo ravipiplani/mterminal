@@ -69,7 +69,7 @@ class PricingCard extends StatelessWidget {
                 },
                 child: const Text('Get Started'))
           else
-            FilledButton(
+            ElevatedButton(
                 onPressed: () {
                   Get.toNamed(AppRouter.authSignupPageRoute);
                 },
