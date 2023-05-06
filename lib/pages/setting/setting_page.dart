@@ -167,7 +167,7 @@ class _SettingPageState extends State<SettingPage> {
             onPressed: () {
               Get.toNamed(AppRouter.pricingPageRoute);
             },
-            child: const Text('Get a License')),
+            child: const Text('Upgrade')),
         SizedBox(height: Device.margin(context)),
         ListView(
           shrinkWrap: true,

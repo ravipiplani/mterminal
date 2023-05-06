@@ -38,7 +38,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
-        title: const Logo(isDense: true, link: 'https://getmelon.app'),
+        title: const Logo(link: 'https://getmelon.app'),
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),

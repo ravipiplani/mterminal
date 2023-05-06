@@ -45,64 +45,8 @@ class _HomePageState extends State<HomePage> {
     return Row(
       children: [
         SizedBox(
-          width: 280,
-          child: NavigationRail(
-            extended: true,
-            useIndicator: true,
-            leading: Column(
-              children: [
-                SizedBox(height: Device.margin(context)),
-                ListTile(
-                  title: const Logo(isDense: true),
-                  trailing: kIsWeb
-                      ? null
-                      : IconButton(
-                          tooltip: 'Open Local Terminal',
-                          onPressed: () {
-                            Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
-                          },
-                          icon: const Icon(Icons.terminal)),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
-                  child: Divider(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                  ),
-                )
-              ],
-            ),
-            destinations: _navigationRailDestinations,
-            selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
-            onDestinationSelected: (index) {
-              _readAppProvider.selectedNavigationRailIndex = index;
-              _readAppProvider.selectedTerminal = null;
-            },
-            trailing: ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.only(top: Device.margin(context)),
-              children: _readAppProvider.activeTerminals.map((sshTerminal) {
-                final index = (sshTerminal.key as ValueKey<int>).value;
-                return ListTile(
-                  selectedTileColor: Colors.black,
-                  dense: true,
-                  selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
-                  selected: _watchAppProvider.selectedTerminal == index,
-                  title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-                  onTap: () {
-                    _readAppProvider.selectedNavigationRailIndex = null;
-                    _readAppProvider.selectedTerminal = index;
-                  },
-                  trailing: IconButton(
-                      icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-                      onPressed: () {
-                        _readAppProvider.selectedTerminal = null;
-                        _readAppProvider.selectedNavigationRailIndex = 0;
-                        _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                      }),
-                );
-              }).toList(),
-            ),
-          ),
+          width: Device.isDesktop(context) ? 280 : 80,
+          child: _navigationRail,
         ),
         Expanded(
           flex: 4,
@@ -153,5 +97,66 @@ class _HomePageState extends State<HomePage> {
       ],
     );
     // child: _selectedNavigationRailIndex != null
+  }
+
+  Widget get _navigationRail {
+    return NavigationRail(
+      extended: Device.isDesktop(context),
+      useIndicator: true,
+      leading: Column(
+        children: [
+          SizedBox(height: Device.margin(context)),
+          // ListTile(
+          //   title: Logo(onlyIcon: Device.isMobile(context)),
+          //   trailing: kIsWeb
+          //       ? null
+          //       : IconButton(
+          //       tooltip: 'Open Local Terminal',
+          //       onPressed: () {
+          //         Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
+          //       },
+          //       icon: const Icon(Icons.terminal)),
+          // ),
+          Logo(onlyIcon: Device.isMobile(context)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
+            child: Divider(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+            ),
+          )
+        ],
+      ),
+      destinations: _navigationRailDestinations,
+      selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
+      onDestinationSelected: (index) {
+        _readAppProvider.selectedNavigationRailIndex = index;
+        _readAppProvider.selectedTerminal = null;
+      },
+      trailing: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.only(top: Device.margin(context)),
+        children: _readAppProvider.activeTerminals.map((sshTerminal) {
+          final index = (sshTerminal.key as ValueKey<int>).value;
+          return ListTile(
+            selectedTileColor: Colors.black,
+            dense: true,
+            selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+            selected: _watchAppProvider.selectedTerminal == index,
+            title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+            onTap: () {
+              _readAppProvider.selectedNavigationRailIndex = null;
+              _readAppProvider.selectedTerminal = index;
+            },
+            trailing: IconButton(
+                icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+                onPressed: () {
+                  _readAppProvider.selectedTerminal = null;
+                  _readAppProvider.selectedNavigationRailIndex = 0;
+                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                }),
+          );
+        }).toList(),
+      ),
+    );
   }
 }

@@ -79,7 +79,7 @@ class _PricingPageState extends State<PricingPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Logo(isDense: true),
+                const Logo(),
                 Container(
                   margin: EdgeInsets.symmetric(
                       vertical: Device.margin(context) * 4),
