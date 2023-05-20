@@ -35,4 +35,10 @@ class Keys {
   static const paymentId = 'payment_id';
   static const signature = 'signature';
   static const lastActiveAt = 'lastActiveAt';
+  static const salt = 'salt';
+  static const verifier = 'verifier';
+  static const s = 's';
+  static const A = 'A';
+  static const B = 'B';
+  static const M = 'M';
 }

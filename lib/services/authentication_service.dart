@@ -37,6 +37,33 @@ class AuthenticationService {
     }
   }
 
+  Future<Map<String, dynamic>> getUser({required String email}) async {
+    try {
+      final response = await _client.post(Endpoint.authGetUser, data: {Keys.email: email});
+      return response.data;
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<Map<String, dynamic>> authenticate({required String email, required String A}) async {
+    try {
+      final response = await _client.post(Endpoint.authAuthenticate, data: {Keys.email: email, Keys.A: A});
+      return response.data;
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<Map<String, dynamic>> verify({required String email, required String A, required String M}) async {
+    try {
+      final response = await _client.post(Endpoint.authVerify, data: {Keys.email: email, Keys.A: A, Keys.M: M});
+      return response.data;
+    } on DioError catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
   Future<User> me() async {
     try {
       final response = await _client.get(Endpoint.me);

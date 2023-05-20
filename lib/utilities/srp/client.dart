@@ -42,7 +42,7 @@ Session deriveSession(String clientSecretEphemeral, String serverPublicEphemeral
   final N = Params.N;
   final g = Params.g;
   final k = Params.k;
-  final H = Params.H;
+  const H = Params.H;
 
   final a = BigInt.parse(clientSecretEphemeral, radix: 16);
   final B = BigInt.parse(serverPublicEphemeral, radix: 16);

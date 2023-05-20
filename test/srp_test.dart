@@ -1,48 +1,94 @@
+import 'dart:math';
+
 import 'package:connect/utilities/srp/client.dart' as client;
 import 'package:connect/utilities/srp/server.dart' as server;
 import 'package:connect/utilities/srp/types.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pointycastle/export.dart';
+import 'package:pointycastle/srp/srp6_client.dart';
+import 'package:pointycastle/srp/srp6_standard_groups.dart';
 
 void main() {
   test('srp test', () {
     const username = 'ravi.piplani@getmelon.app';
     const password = '123456';
+    const salt = 'daa4cf9b';
+    final privateKey = client.derivePrivateKey(salt, username, password);
 
     // final salt = client.generateSalt();
-    // final verifier = client.deriveVerifier(privateKey);
+    final verifier = client.deriveVerifier(privateKey);
     // final clientEphemeral = client.generateEphemeral(); // s, A
     // final serverEphemeral = server.generateEphemeral(verifier); // s, B
-
-    const salt =
-        'bce024ff4559c1b584826e7d6a166776aa4b3b0504c232128cd62d1096d2806f';
-    final privateKey = client.derivePrivateKey(salt, username, password);
-    const verifier =
-        '127fca8cd6fab8da6ecb0d95ec7d46a71ac66a36cebd3e7926706552570e0c9785638b5fc6e4fd0aa59dea058cb493fb9f7f911347c8c6bed5dad0a4d3c430fec2e77467423e4d916fcc5c0b0269173227375c6e49a4a00df6dfa9ca891b11369311a20e8fba33427fa354f369d5c6eb558dd387c4e48da3c0e2dc384aed8993ab25cb64dac2504085bb07653ff77e3953eb7abef75c23926f1696f8505d304e2b93b082ae42ea288ffef93dea1ba8584cf9bdb3e098a6cecf80d6f917ea015eb6a0688896e582cef04916e03fbe57d299ca35979e705ad97464bea7a641a039e453a2646d2b1d774c096c72588490ef8dfc4f3daae8303de6e1ba755ef0e9f7';
 
     // s, A
     final clientEphemeral = Ephemeral(
         public:
-            '939a18b9c2f9293e1fc104fd4adb2a295ab38e134da5de928a8fa2521d998d610e3b1ea76a4a3a50038fc550646263a06cf4d7da40db1638d03b784c2ce84c72c4da9282d9a47c08d7c0318825473625d88a9921ffd1cda11f4675c55e4d38eb17eb92a50c72eec952732926b63c3f4045f6669d79bf941f91cdd7ec64e1af2020f77cebfef74c5422e312c3cdf3d4165d2b9830380a5bc9b7a029599a31b0e9f4b51aeeb0ffc2a4e4516c73b62e1bc407b12e4f3b876b61aef86b531f31c6eecb5d2db07451ace7bedb4b79399e4c66ec2b1a1cc816486d261855087743f3a48d64241e4fa51e6418037f90238b34a234e3e8f7a391dfa375d2f28fb25e9f55',
+            '75ec56a7e1978eeb415e6f474f9785ab555f91b86bdc4ca47f14c3d2c0816c622bca4ee33f587c221e9f60e94966a5d4ba939a66efa8728306d2ffd6258ca036ec7b896855b3d4e14e30560b7f69a7129c3706c489b8bae97d174d1965e992153c98a4441eed30efe1b9cfc3359759cbf80ff2f188168c6928ed2d364f030a3a6f5120c8e779e921419acb404bf61f0fe268a448176612f72a925b3319f7189bf4cc52fc0136524af36483db2c15e298e192d258590810b85460fee43aba254a30943b53948d22bad2634abbebe09b61e5db2535df9dfbcdb79ffef05cbb2688bb6aaf75042d9231e507021da07426f66ca73b3384322d7a0ede60b01482bbc4',
         secret:
-            '6e1ef9df8c51e629943de04eb85c3f4107e45be6aa9fb57b113bc85a675afd4f');
+            '5880c68b5f096627f4391b31d134e4f9fbc934838c94f0bb69d04a3b204ebf4b');
 
     // s, B
     final serverEphemeral = Ephemeral(
         secret:
-            '127fca8cd6fab8da6ecb0d95ec7d46a71ac66a36cebd3e7926706552570e0c9785638b5fc6e4fd0aa59dea058cb493fb9f7f911347c8c6bed5dad0a4d3c430fec2e77467423e4d916fcc5c0b0269173227375c6e49a4a00df6dfa9ca891b11369311a20e8fba33427fa354f369d5c6eb558dd387c4e48da3c0e2dc384aed8993ab25cb64dac2504085bb07653ff77e3953eb7abef75c23926f1696f8505d304e2b93b082ae42ea288ffef93dea1ba8584cf9bdb3e098a6cecf80d6f917ea015eb6a0688896e582cef04916e03fbe57d299ca35979e705ad97464bea7a641a039e453a2646d2b1d774c096c72588490ef8dfc4f3daae8303de6e1ba755ef0e9f7',
+            'daa4cf9b',
         public:
-            '92d2c597776320e692bf6d2da2147d80c95b43ff7c5abc6a88ec9be2cac1054bcde1802051b7508969c51f965379032785b5636be00af2db9e4784e89753faa769d2b3a5af6fffb701d9b980aac6579d57870342eb56f357f3acc9c3e95b1d4a9b32e874b99106901e621954a859b352aa75cffec0bf4e8f8b1995993f3d08479099083fba67112ce0fb09c5c24b6dd7137a703c79c0f59d574366f44f94eaa09dfdcab85f0701eef7d378ad314377ae86f3337ac3b7e9a00b8f41218422980051823fb448bd0db9bf3e3d06f6226c26ea8049ad7722a6a8fa2b5078a10b482bbb4e6ae0635e6b1e6f707f59c17f9f6a014062862977ab993fa07b062592a422');
+            '53ab9dec5554328f115710340fe835955c6606721f3bf904d69dcfc57c34158250fc702fb2f7aea5b7729efeb22c86c75693ad4e899f93b40c88c815a9f433575ec26c3e1fb44a0c26dae5ffabaa38ccedbfb40eac5e7b69586a613806a4671673c609517b6b4888a1c15f9d0609d8ae91b6b2c4b6fe97d6535e7de5c6ef3c8076b890c7a28179686f17c53f5bf16f312b6274b47ee754d9dedfd9fd558ae8cf5c887d416716aab0c503e7b3d50389effc13cd29e8c48947e0525be3a24b27d8222dcd51bb60d7fcfe3ae8d42644adccbd469b086523d4675dc47650870c75082365e9761b59ec835d741dfbd34516b3f93a858f46553c711d5d5cdb50a9064a');
 
     // key, M
     final clientSession = client.deriveSession(clientEphemeral.secret,
         serverEphemeral.public, salt, username, privateKey);
     print(clientSession);
-    // final serverSession = server.deriveSession(serverEphemeral.secret,
-    //     clientEphemeral.public, salt, username, verifier, clientSession.proof);
+    final serverSession = server.deriveSession(serverEphemeral.secret,
+        clientEphemeral.public, salt, username, verifier, clientSession.proof);
+    print(serverSession);
     //
     // client.verifySession(
     //     clientEphemeral.public, clientSession, serverSession.proof);
     //
     // expect(clientSession.key, serverSession.key);
+  });
+
+  test('pointycastle srp test', () {
+    OpaqueClient
+    Uint8List hexToUint8List(String hex) {
+      // Parse the hex string into an integer
+      BigInt bigInt = BigInt.parse(hex, radix: 16);
+
+      // Convert the BigInt into bytes and create a Uint8List
+      List<int> byteList = bigInt.toRadixString(16).padLeft(64, '0').split('').map((c) => int.parse(c, radix: 16)).toList();
+      Uint8List bytes = Uint8List.fromList(byteList);
+
+      return bytes;
+    }
+
+    final sha256 = Digest("SHA-256");
+    var keyParams = RSAKeyGeneratorParameters(BigInt.from(65537), 2048, 64);
+
+    var secureRandom = FortunaRandom();
+    var random = Random.secure();
+
+    const int seedLength = 32;
+    const int randomMax = 255;
+    final uint8list = Uint8List(seedLength);
+    for (int i=0; i < seedLength; i++) {
+      uint8list[i] = random.nextInt(randomMax);
+    }
+    final KeyParameter keyParameter = KeyParameter(uint8list);
+    secureRandom.seed(keyParameter);
+
+    var keyGen = RSAKeyGenerator()
+      ..init(ParametersWithRandom(keyParams, secureRandom));
+    var pair = keyGen.generateKeyPair();
+    final publicKey = pair.publicKey as RSAAsymmetricKey;
+
+    var N = publicKey.modulus!;
+    var g = BigInt.from(2);
+
+    const username = 'ravi.piplani@getmelon.app';
+    const password = '123456';
+    const salt = 'daa4cf9b';
+    final srpClient = SRP6Client(group: SRP6GroupParameters(N: N, g: g), digest: sha256, random: secureRandom);
+    srpClient.generateClientCredentials(hexToUint8List(salt), hexToUint8List(username), hexToUint8List(password));
   });
 }
