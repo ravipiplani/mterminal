@@ -48,34 +48,3 @@ class RetrievingUserErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
-
-class AuthenticatingUserState extends AuthenticationState {}
-
-class UserAuthenticatedState extends AuthenticationState {
-  UserAuthenticatedState({required this.s, required this.B});
-
-  final String s;
-  final String B;
-
-  List<Object> get props => [s, B];
-}
-
-class AuthenticatingUserErrorState extends AuthenticationState {
-  const AuthenticatingUserErrorState({required this.message});
-
-  final String message;
-
-  List<Object> get props => [message];
-}
-
-class VerifyingSessionState extends AuthenticationState {}
-
-class SessionVerifiedState extends AuthenticationState {}
-
-class VerifyingSessionErrorState extends AuthenticationState {
-  const VerifyingSessionErrorState({required this.message});
-
-  final String message;
-
-  List<Object> get props => [message];
-}

@@ -51,7 +51,7 @@ void main() async {
   }
 
   usePathUrlStrategy();
-  runApp(const ConnectApp());
+  runApp(const MTerminalApp());
 }
 
 bool get _isDesktop {
@@ -71,14 +71,14 @@ Future<void> _setupAcrylic() async {
   Window.showTitle();
 }
 
-class ConnectApp extends StatefulWidget {
-  const ConnectApp({super.key});
+class MTerminalApp extends StatefulWidget {
+  const MTerminalApp({super.key});
 
   @override
-  State<ConnectApp> createState() => _ConnectAppState();
+  State<MTerminalApp> createState() => _MTerminalAppState();
 }
 
-class _ConnectAppState extends State<ConnectApp> with WindowListener {
+class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
   @override
   void initState() {
     windowManager.addListener(this);
@@ -104,7 +104,7 @@ class _ConnectAppState extends State<ConnectApp> with WindowListener {
           ChangeNotifierProvider(create: (context) => AppProvider()),
         ],
         child: GetMaterialApp(
-          title: '$kOrgName $kAppName',
+          title: kAppName,
           theme: kLightTheme,
           darkTheme: kDarkTheme,
           debugShowCheckedModeBanner: false,

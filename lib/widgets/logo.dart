@@ -7,9 +7,9 @@ import '../config/constants.dart';
 import '../config/images.dart';
 
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.link, this.onlyIcon = false});
+  const Logo({super.key, this.redirectToWebsite = false, this.onlyIcon = false});
 
-  final String? link;
+  final bool redirectToWebsite;
   final bool onlyIcon;
 
   @override
@@ -40,9 +40,9 @@ class Logo extends StatelessWidget {
   }
 
   void _onTap() {
-    if (link != null) {
+    if (redirectToWebsite) {
       launchUrl(
-        Uri.parse(link!),
+        Uri.parse('https://mterminal.app'),
         webOnlyWindowName: '_self',
       );
     } else {

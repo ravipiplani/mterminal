@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart' as rp;
 
-import '../get_melon.dart';
+import '../get_mterminal.dart';
 import 'payment_gateway.dart';
 import 'platform_impl/razorpay/open_pg_stub.dart'
     if (dart.library.io) 'platform_impl/razorpay/open_pg_mobile.dart'
@@ -22,7 +22,7 @@ class Razorpay implements PaymentGateway {
 
   @override
   void openGateway({required String token}) {
-    final user = GetMelon.user();
+    final user = GetMterminal.user();
     final options = {
       'key': gatewayKey,
       'amount': amount,

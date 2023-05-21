@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.melon.connect">
+    package="com.melon.mterminal">
    <application
-        android:label="connect"
+        android:label="mTerminal"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -8,10 +8,11 @@ import 'package:get/get.dart';
 
 import '../../app_router.dart';
 import '../../config/colors.dart';
+import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
-import '../../utilities/get_melon.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
@@ -48,7 +49,7 @@ class _SignupPageState extends State<SignupPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
-        title: const Logo(link: 'https://getmelon.app'),
+        title: const Logo(redirectToWebsite: true),
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
@@ -65,7 +66,7 @@ class _SignupPageState extends State<SignupPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(height: Device.column(context)),
-                  Text('Welcome to mConnect',
+                  Text('Welcome to mTerminal',
                       style: Theme.of(context)
                           .textTheme
                           .headlineMedium!
@@ -100,7 +101,7 @@ class _SignupPageState extends State<SignupPage> {
         });
       }
       if (state is SigningUpErrorState) {
-        GetMelon.snackBar(context, content: state.message);
+        GetMterminal.snackBar(context, content: state.message);
       }
     }, builder: (context, state) {
       return FormBuilder(
@@ -173,7 +174,7 @@ class _SignupPageState extends State<SignupPage> {
                   horizontal: Device.column(context)),
               child: RichText(
                 text: TextSpan(
-                    text: 'By signing up, you agree to the mConnect\n',
+                    text: 'By signing up, you agree to the mTerminal\n',
                     style: Theme.of(context).textTheme.labelLarge,
                     children: [
                       TextSpan(
@@ -213,13 +214,13 @@ class _SignupPageState extends State<SignupPage> {
 
   void _openTermsOfUse() {
     Helper.openUrl(
-      url: 'https://www.getmelon.app/terms-of-use',
+      url: '${Endpoint.website}/terms-of-use',
     );
   }
 
   void _openPrivacyPolicy() {
     Helper.openUrl(
-      url: 'https://www.getmelon.app/privacy-policy',
+      url: '${Endpoint.website}/privacy-policy',
     );
   }
 }

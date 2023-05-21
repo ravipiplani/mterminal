@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_router.dart';
+import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/license.dart';
@@ -11,7 +12,7 @@ import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/authentication_service.dart';
-import '../../utilities/get_melon.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/pricing_card.dart';
@@ -32,7 +33,7 @@ class _PricingPageState extends State<PricingPage> {
     BlocProvider.of<SubscriptionPlanBloc>(context)
         .add(GetSubscriptionPlansEvent());
     try {
-      _activeLicense = GetMelon.user().teams.first.activeLicense;
+      _activeLicense = GetMterminal.user().teams.first.activeLicense;
     } on Exception {
       _activeLicense = null;
     }
@@ -63,7 +64,7 @@ class _PricingPageState extends State<PricingPage> {
             IconButton(
               onPressed: () {
                 launchUrl(
-                  Uri.parse('https://getmelon.app'),
+                  Uri.parse(Endpoint.website),
                   webOnlyWindowName: '_self',
                 );
               },
@@ -84,7 +85,7 @@ class _PricingPageState extends State<PricingPage> {
                   margin: EdgeInsets.symmetric(
                       vertical: Device.margin(context) * 4),
                   child: Text(
-                    'Try mConnect for free. No credit card required.',
+                    'Try mTerminal for free. No credit card required.',
                     style: Device.isDesktop(context)
                         ? Theme.of(context).textTheme.displaySmall
                         : Theme.of(context).textTheme.headlineSmall,

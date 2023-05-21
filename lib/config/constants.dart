@@ -1,5 +1,5 @@
 const kOrgName = 'Melon';
-const kAppName = 'Connect';
+const kAppName = 'mTerminal';
 const kDesktopConstrainedWidth = 540.0;
 const kDesktopColumns = 12;
 const kMobileColumns = 6;

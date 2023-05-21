@@ -7,8 +7,7 @@ import 'package:xterm/ui.dart';
 import '../../app_router.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../utilities/get_melon.dart';
-import '../../utilities/helper.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../widgets/logo.dart';
 import '../credential/credential_page.dart';
 import '../host/host_page.dart';
@@ -66,7 +65,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                               SizedBox(width: Device.margin(context)),
                               FilterChip(
-                                label: Text(GetMelon.activeLicense().subscriptionPlan.name),
+                                label: Text(GetMterminal.activeLicense().subscriptionPlan.name),
                                 selected: true,
                                 showCheckmark: false,
                                 onSelected: (v) {},

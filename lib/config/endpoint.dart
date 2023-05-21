@@ -1,8 +1,10 @@
 class Endpoint {
   Endpoint._();
 
+  static const website = 'https://mterminal.app';
+
   static const baseUrl = 'http://localhost:8000';
-  // static const baseUrl = 'https://api.getmelon.app';
+  // static const baseUrl = 'https://api.mterminal.app';
 
   //Auth
   static const authGetUser = '/auth/get_user/';

@@ -27,22 +27,3 @@ class GetUserEvent extends AuthenticationEvent {
 
   List<Object> get props => [email];
 }
-
-class AuthenticateUserEvent extends AuthenticationEvent {
-  AuthenticateUserEvent({required this.email, required this.A});
-
-  final String email;
-  final String A;
-
-  List<Object> get props => [email, A];
-}
-
-class VerifySessionEvent extends AuthenticationEvent {
-  VerifySessionEvent({required this.email, required this.A, required this.M});
-
-  final String email;
-  final String A;
-  final String M;
-
-  List<Object> get props => [email, A, M];
-}

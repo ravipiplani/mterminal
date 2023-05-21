@@ -7,8 +7,8 @@ import '../models/license.dart';
 import '../models/user.dart';
 import 'preferences.dart';
 
-class GetMelon {
-  GetMelon._();
+class GetMterminal {
+  GetMterminal._();
 
   static User user() {
     final userData = Preferences.getString(Keys.user);

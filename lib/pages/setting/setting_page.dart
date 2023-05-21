@@ -11,7 +11,7 @@ import '../../app_router.dart';
 import '../../config/constants.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../utilities/get_melon.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/pricing_card.dart';
 
@@ -119,7 +119,7 @@ class _SettingPageState extends State<SettingPage> {
       ));
 
   Widget get _licenseView {
-    final license = GetMelon.activeLicense();
+    final license = GetMterminal.activeLicense();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

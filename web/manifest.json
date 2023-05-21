@@ -1,6 +1,6 @@
 {
-    "name": "mConnect",
-    "short_name": "mConnect",
+    "name": "mTerminal",
+    "short_name": "mTerminal",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

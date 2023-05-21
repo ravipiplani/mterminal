@@ -1,4 +1,4 @@
-# connect
+# mTerminal
 
 A new Flutter project.
 
