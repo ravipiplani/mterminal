@@ -4,11 +4,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart' show join;
 import 'package:provider/provider.dart';
 
 import '../../app_router.dart';
 import '../../config/constants.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
@@ -163,11 +165,14 @@ class _SettingPageState extends State<SettingPage> {
           ],
         ),
         SizedBox(height: Device.margin(context)),
-        FilledButton(
-            onPressed: () {
-              Get.toNamed(AppRouter.pricingPageRoute);
-            },
-            child: const Text('Upgrade')),
+        if (license.subscriptionPlan.costPerMonth == 0)
+          FilledButton(
+              onPressed: () {
+                Get.toNamed(AppRouter.pricingPageRoute);
+              },
+              child: const Text('Upgrade'))
+        else
+          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(license.endDate)}'),
         SizedBox(height: Device.margin(context)),
         ListView(
           shrinkWrap: true,

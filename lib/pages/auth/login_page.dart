@@ -58,6 +58,8 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(height: Device.margin(context) * 2),
                 TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
                 Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
+                const Text('Are you a new user?'),
+                SizedBox(height: Device.margin(context)),
                 ElevatedButton(
                     onPressed: () {
                       Get.toNamed(AppRouter.authSignupPageRoute);
@@ -119,26 +121,21 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             SizedBox(height: Device.margin(context) * 2),
-            Column(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                      style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
-                      onPressed: state is LoggingInState
-                          ? null
-                          : () {
-                              if (_currentStep == LoginStep.email) {
-                                _validateEmail();
-                              } else if (_currentStep == LoginStep.password) {
-                                _tryLogin();
-                              }
-                            },
-                      child: const Text('CONTINUE')),
-                ),
-                if (state is LoggingInState) const ButtonLoader()
-              ],
-            )
+            ButtonLoader(
+              isLoading: state is LoggingInState,
+              child: FilledButton(
+                  style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
+                  onPressed: state is LoggingInState
+                      ? null
+                      : () {
+                    if (_currentStep == LoginStep.email) {
+                      _validateEmail();
+                    } else if (_currentStep == LoginStep.password) {
+                      _tryLogin();
+                    }
+                  },
+                  child: const Text('CONTINUE')),
+            ),
           ],
         ),
       );

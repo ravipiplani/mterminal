@@ -2,7 +2,7 @@ class Keys {
   Keys._();
 
   static const ddMMyyyy = 'dd/MM/yyyy';
-  static const dMMMy = 'd MMMM, y';
+  static const ddMMMMy = 'dd MMMM, y';
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';
