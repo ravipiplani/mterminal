@@ -7,11 +7,9 @@ class Endpoint {
   // static const baseUrl = 'https://api.mterminal.app';
 
   //Auth
-  static const authGetUser = '/auth/get_user/';
   static const authSignUp = '/auth/signup/';
   static const authLogIn = '/auth/token/';
-  static const authAuthenticate = '/auth/authenticate/';
-  static const authVerify = '/auth/verify/';
+  static const authRefresh = '/auth/refresh/';
 
   static const me = '/users/me/';
 

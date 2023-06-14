@@ -17,14 +17,14 @@ import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/pricing_card.dart';
 
-class SettingPage extends StatefulWidget {
-  const SettingPage({super.key});
+class AccountPage extends StatefulWidget {
+  const AccountPage({super.key});
 
   @override
-  State<SettingPage> createState() => _SettingPageState();
+  State<AccountPage> createState() => _AccountPageState();
 }
 
-class _SettingPageState extends State<SettingPage> {
+class _AccountPageState extends State<AccountPage> {
   late AppProvider _watchAppProvider;
 
   @override
@@ -35,9 +35,47 @@ class _SettingPageState extends State<SettingPage> {
         padding: EdgeInsets.all(Device.margin(context)),
         child: Column(
           children: [
-            if (_watchAppProvider.isLoggedIn)
-              _card(title: 'Ravi Piplani', child: _licenseView)
-            else
+            if (_watchAppProvider.isLoggedIn) ...[
+              _card(title: 'Ravi Piplani', child: _licenseView),
+              SizedBox(height: Device.margin(context)),
+              _card(
+                  title: 'Account',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const CircleAvatar(child: Text('T')),
+                        title: const Text('testuser1@mterminal.app'),
+                        trailing: FilledButton.tonal(onPressed: () {}, child: const Text('Change')),
+                      ),
+                      TextButton(onPressed: () {}, child: const Text('Change Password'))
+                    ],
+                  )),
+              SizedBox(height: Device.margin(context)),
+              _card(
+                  title: 'Devices',
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      Card(
+                        child: ListTile(
+                          title: const Text('Macbook Pro'),
+                          subtitle: const Text('Last used on April 4, 2022'),
+                          trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
+                        ),
+                      ),
+                      SizedBox(height: Device.margin(context)),
+                      Card(
+                        child: ListTile(
+                          title: const Text('OnePlus Nord'),
+                          subtitle: const Text('Last used on April 1, 2022'),
+                          trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
+                        ),
+                      )
+                    ],
+                  ))
+            ] else
               _card(
                   title: 'My Account',
                   child: ElevatedButton(
@@ -156,7 +194,7 @@ class _SettingPageState extends State<SettingPage> {
               label: Text(license.subscriptionPlan.name),
             ),
             const Spacer(),
-            OutlinedButton(
+            FilledButton.tonal(
                 onPressed: () async {
                   await Helper.logOut();
                   Get.offAllNamed(AppRouter.homePageRoute);
@@ -173,44 +211,44 @@ class _SettingPageState extends State<SettingPage> {
               child: const Text('Upgrade'))
         else
           Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(license.endDate)}'),
-        SizedBox(height: Device.margin(context)),
-        ListView(
-          shrinkWrap: true,
-          children: const [
-            ExpansionTile(
-              leading: Icon(Icons.device_hub),
-              title: Text('Registered Devices'),
-              subtitle: Text('1 of 2 registered'),
-              expandedAlignment: Alignment.topLeft,
-              children: [
-                ListTile(
-                  title: Text('Macbook Pro'),
-                  subtitle: Text('Last used on April 4, 2022'),
-                ),
-                ListTile(
-                  title: Text('OnePlus Nord'),
-                  subtitle: Text('Last used on April 1, 2022'),
-                )
-              ],
-            ),
-            ExpansionTile(
-              leading: Icon(Icons.receipt),
-              title: Text('Invoices'),
-              subtitle: Text('View your invoices here'),
-              expandedAlignment: Alignment.topLeft,
-              children: [
-                ListTile(
-                  title: Text('Macbook Pro'),
-                  subtitle: Text('Last used on April 4, 2022'),
-                ),
-                ListTile(
-                  title: Text('OnePlus Nord'),
-                  subtitle: Text('Last used on April 1, 2022'),
-                )
-              ],
-            ),
-          ],
-        ),
+        // SizedBox(height: Device.margin(context)),
+        // ListView(
+        //   shrinkWrap: true,
+        //   children: const [
+        //     ExpansionTile(
+        //       leading: Icon(Icons.device_hub),
+        //       title: Text('Registered Devices'),
+        //       subtitle: Text('1 of 2 registered'),
+        //       expandedAlignment: Alignment.topLeft,
+        //       children: [
+        //         ListTile(
+        //           title: Text('Macbook Pro'),
+        //           subtitle: Text('Last used on April 4, 2022'),
+        //         ),
+        //         ListTile(
+        //           title: Text('OnePlus Nord'),
+        //           subtitle: Text('Last used on April 1, 2022'),
+        //         )
+        //       ],
+        //     ),
+        //     ExpansionTile(
+        //       leading: Icon(Icons.receipt),
+        //       title: Text('Invoices'),
+        //       subtitle: Text('View your invoices here'),
+        //       expandedAlignment: Alignment.topLeft,
+        //       children: [
+        //         ListTile(
+        //           title: Text('Macbook Pro'),
+        //           subtitle: Text('Last used on April 4, 2022'),
+        //         ),
+        //         ListTile(
+        //           title: Text('OnePlus Nord'),
+        //           subtitle: Text('Last used on April 1, 2022'),
+        //         )
+        //       ],
+        //     ),
+        //   ],
+        // ),
       ],
     );
   }

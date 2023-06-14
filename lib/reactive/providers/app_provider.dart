@@ -15,7 +15,7 @@ class AppProvider extends ChangeNotifier {
 
   int? get selectedTerminal => _selectedTerminal;
 
-  bool get isLoggedIn => Preferences.containsKey(Keys.token) && Preferences.getString(Keys.token).isNotEmpty;
+  bool get isLoggedIn => Preferences.containsKey(Keys.accessToken) && Preferences.getString(Keys.accessToken).isNotEmpty;
 
   DateTime get planEndDate => DateTime.now().add(const Duration(days: 14));
 

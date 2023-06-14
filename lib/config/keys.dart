@@ -12,11 +12,13 @@ class Keys {
   static const username = 'username';
   static const tagId = 'tag_id';
   static const credentialId = 'credential_id';
-  static const token = 'token';
+  static const accessToken = 'access_token';
+  static const refreshToken = 'refresh_token';
   static const email = 'email';
   static const password = 'password';
   static const confirmPassword = 'confirm_password';
   static const access = 'access';
+  static const refresh = 'refresh';
   static const lastLogin = 'last_login';
   static const firstName = 'first_name';
   static const lastName = 'last_name';
@@ -35,10 +37,4 @@ class Keys {
   static const paymentId = 'payment_id';
   static const signature = 'signature';
   static const lastActiveAt = 'lastActiveAt';
-  static const salt = 'salt';
-  static const verifier = 'verifier';
-  static const s = 's';
-  static const A = 'A';
-  static const B = 'B';
-  static const M = 'M';
 }

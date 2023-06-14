@@ -34,8 +34,9 @@ void main() async {
     await windowManager.ensureInitialized();
     if (_isDesktop) {
       // _setupAcrylic();
-      final size = WidgetsBinding.instance.window.physicalSize;
-      final ratio = WidgetsBinding.instance.window.devicePixelRatio;
+      final view = PlatformDispatcher.instance.views.first;
+      final size = view.physicalSize;
+      final ratio = view.devicePixelRatio;
       final width = size.width / ratio;
       final windowOptions = WindowOptions(
           size: Size(max(width, 1200), size.height),

@@ -16,7 +16,7 @@ class SubscriptionPlanService {
       final response = await _client.get(Endpoint.subscriptionPlans);
       final subscriptionPlansData = response.data[Keys.results] as List;
       return subscriptionPlansData.map((e) => SubscriptionPlan.fromJson(e)).toList();
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }

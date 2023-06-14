@@ -19,11 +19,3 @@ class LogInEvent extends AuthenticationEvent {
 
   List<Object> get props => [email];
 }
-
-class GetUserEvent extends AuthenticationEvent {
-  GetUserEvent({required this.email});
-
-  final String email;
-
-  List<Object> get props => [email];
-}

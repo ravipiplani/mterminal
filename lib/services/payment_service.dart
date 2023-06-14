@@ -15,7 +15,7 @@ class PaymentService {
     try {
       final response = await _client.post(Endpoint.transactionsCreateOrder, data: {Keys.subscriptionPlanId: subscriptionPlanId});
       return PaymentOrder.fromJson(response.data as Map<String, dynamic>);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }
@@ -23,7 +23,7 @@ class PaymentService {
   Future<void> capturePayment({required Map<String, dynamic> data}) async {
     try {
       await _client.post(Endpoint.transactionsCapture, data: data);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }

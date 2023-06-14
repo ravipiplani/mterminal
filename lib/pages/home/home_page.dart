@@ -9,9 +9,10 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/logo.dart';
+import '../account/account_page.dart';
+import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
 import '../host/host_page.dart';
-import '../setting/setting_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,17 +25,17 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   late AppProvider _watchAppProvider;
   final _navigationRailDestinations = <NavigationRailDestination>[
-    if (kIsWeb)
-      const NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home'))
-    else ...[
+    if (!kIsWeb) ...[
       const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
       const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials'))
     ],
-    const NavigationRailDestination(icon: Icon(Icons.settings), label: Text('Settings')),
+    const NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
+    const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
   ];
   final _destinations = <Widget>[
-    if (kIsWeb) Container() else ...[const HostPage(), const CredentialPage()],
-    const SettingPage()
+    if (!kIsWeb) ...[const HostPage(), const CredentialPage()],
+    const AccountPage(),
+    const BillingPage()
   ];
 
   @override

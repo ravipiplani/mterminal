@@ -29,22 +29,3 @@ class LoggingInErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
-
-class RetrievingUserState extends AuthenticationState {}
-
-class UserRetrievedState extends AuthenticationState {
-  UserRetrievedState({required this.salt, required this.verifier});
-
-  final String salt;
-  final String verifier;
-
-  List<Object> get props => [salt, verifier];
-}
-
-class RetrievingUserErrorState extends AuthenticationState {
-  const RetrievingUserErrorState({required this.message});
-
-  final String message;
-
-  List<Object> get props => [message];
-}

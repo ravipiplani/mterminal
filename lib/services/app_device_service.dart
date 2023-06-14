@@ -16,7 +16,7 @@ class AppDeviceService {
       final response = await _client.get(Endpoint.devices);
       final devicesData = response.data[Keys.results] as List;
       return devicesData.map((e) => AppDevice.fromJson(e)).toList();
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }

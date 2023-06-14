@@ -17,7 +17,7 @@ class AuthenticationService {
     try {
       await _client.post(Endpoint.authSignUp, data: {Keys.email: email, Keys.password: password});
       return true;
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }
@@ -26,40 +26,14 @@ class AuthenticationService {
     try {
       final response = await _client.post(Endpoint.authLogIn, data: {Keys.email: email, Keys.password: password});
       final data = response.data as Map<String, dynamic>;
-      await Preferences.setString(Keys.token, data[Keys.access]);
+      await Preferences.setString(Keys.accessToken, data[Keys.access]);
+      await Preferences.setString(Keys.refreshToken, data[Keys.refresh]);
       await me();
       return true;
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       if (e.response != null && e.response!.statusCode == 401) {
         throw ApiException('Invalid email or password.');
       }
-      throw ApiException(e.message);
-    }
-  }
-
-  Future<Map<String, dynamic>> getUser({required String email}) async {
-    try {
-      final response = await _client.post(Endpoint.authGetUser, data: {Keys.email: email});
-      return response.data;
-    } on DioError catch (e) {
-      throw ApiException(e.message);
-    }
-  }
-
-  Future<Map<String, dynamic>> authenticate({required String email, required String A}) async {
-    try {
-      final response = await _client.post(Endpoint.authAuthenticate, data: {Keys.email: email, Keys.A: A});
-      return response.data;
-    } on DioError catch (e) {
-      throw ApiException(e.message);
-    }
-  }
-
-  Future<Map<String, dynamic>> verify({required String email, required String A, required String M}) async {
-    try {
-      final response = await _client.post(Endpoint.authVerify, data: {Keys.email: email, Keys.A: A, Keys.M: M});
-      return response.data;
-    } on DioError catch (e) {
       throw ApiException(e.message);
     }
   }
@@ -70,7 +44,7 @@ class AuthenticationService {
       final data = response.data as Map<String, dynamic>;
       await Preferences.setString(Keys.user, jsonEncode(data));
       return User.fromJson(data);
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       throw ApiException(e.message);
     }
   }
