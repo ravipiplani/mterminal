@@ -29,3 +29,15 @@ class LoggingInErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
+
+class LoggingOutState extends AuthenticationState {}
+
+class LoggedOutState extends AuthenticationState {}
+
+class LoggingOutErrorState extends AuthenticationState {
+  const LoggingOutErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

@@ -123,17 +123,18 @@ class _LoginPageState extends State<LoginPage> {
             SizedBox(height: Device.margin(context) * 2),
             ButtonLoader(
               isLoading: state is LoggingInState,
+              width: double.infinity,
               child: FilledButton(
                   style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
                   onPressed: state is LoggingInState
                       ? null
                       : () {
-                    if (_currentStep == LoginStep.email) {
-                      _validateEmail();
-                    } else if (_currentStep == LoginStep.password) {
-                      _tryLogin();
-                    }
-                  },
+                          if (_currentStep == LoginStep.email) {
+                            _validateEmail();
+                          } else if (_currentStep == LoginStep.password) {
+                            _tryLogin();
+                          }
+                        },
                   child: const Text('CONTINUE')),
             ),
           ],

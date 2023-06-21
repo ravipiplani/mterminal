@@ -9,9 +9,12 @@ class Endpoint {
   //Auth
   static const authSignUp = '/auth/signup/';
   static const authLogIn = '/auth/token/';
+  static const authLogOut = '/auth/logout/';
   static const authRefresh = '/auth/refresh/';
 
   static const me = '/users/me/';
+  static const changePassword = '/users/:id/change_password/';
+  static const changeEmail = '/users/:id/change_email/';
 
   static const transactions = '/transactions/';
   static const transactionsCreateOrder = '/transactions/create_order/';

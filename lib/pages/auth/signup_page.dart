@@ -130,17 +130,18 @@ class _SignupPageState extends State<SignupPage> {
             SizedBox(height: Device.margin(context)),
             ButtonLoader(
               isLoading: state is SigningUpState,
+              width: double.infinity,
               child: FilledButton(
                   style: state is SigningUpState ? WidgetHelper.buttonStyleWhenLoading : null,
                   onPressed: state is SigningUpState
                       ? null
                       : () {
-                    if (_currentStep == SignUpStep.email) {
-                      _validateEmail();
-                    } else if (_currentStep == SignUpStep.password) {
-                      _trySignUp();
-                    }
-                  },
+                          if (_currentStep == SignUpStep.email) {
+                            _validateEmail();
+                          } else if (_currentStep == SignUpStep.password) {
+                            _trySignUp();
+                          }
+                        },
                   child: const Text('CONTINUE')),
             ),
             Center(

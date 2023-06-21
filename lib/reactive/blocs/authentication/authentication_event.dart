@@ -19,3 +19,5 @@ class LogInEvent extends AuthenticationEvent {
 
   List<Object> get props => [email];
 }
+
+class LogOutEvent extends AuthenticationEvent {}

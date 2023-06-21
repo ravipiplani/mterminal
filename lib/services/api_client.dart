@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../utilities/preferences.dart';
 

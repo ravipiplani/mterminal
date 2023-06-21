@@ -11,6 +11,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   AuthenticationBloc() : super(UninitializedState()) {
     on<SignUpEvent>(_onSignUpEvent);
     on<LogInEvent>(_onLogInEvent);
+    on<LogOutEvent>(_onLogOutEvent);
   }
 
   final _authService = AuthenticationService();
@@ -34,6 +35,16 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       emit(LoggedInState());
     } on Exception catch (e) {
       emit(LoggingInErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onLogOutEvent(LogOutEvent event, Emitter<AuthenticationState> emit) async {
+    emit(LoggingOutState());
+    try {
+      await _authService.logOut();
+      emit(LoggedOutState());
+    } on Exception catch (e) {
+      emit(LoggingOutErrorState(message: e.toString()));
     }
   }
 }

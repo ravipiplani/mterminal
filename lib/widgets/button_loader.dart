@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import '../config/constants.dart';
 
 class ButtonLoader extends StatefulWidget {
-  const ButtonLoader({Key? key, required this.child, required this.isLoading}) : super(key: key);
+  const ButtonLoader({Key? key, required this.child, required this.isLoading, this.width = double.infinity}) : super(key: key);
 
   final Widget child;
   final bool isLoading;
+  final double width;
 
   @override
   State<ButtonLoader> createState() => _ButtonLoaderState();
@@ -15,14 +16,12 @@ class ButtonLoader extends StatefulWidget {
 class _ButtonLoaderState extends State<ButtonLoader> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: widget.child,
-        ),
-        if (widget.isLoading) _loader
-      ],
+    return SizedBox(
+      width: widget.width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [SizedBox(width: double.infinity, child: widget.child), if (widget.isLoading) _loader],
+      ),
     );
   }
 

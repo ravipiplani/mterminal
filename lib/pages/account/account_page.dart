@@ -4,8 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
@@ -18,11 +16,14 @@ import '../../layout/device.dart';
 import '../../models/app_device.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
+import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
-import '../../widgets/obscure_visibility_icon.dart';
+import '../../widgets/button_loader.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
+import 'change_email.dart';
+import 'change_password.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -58,7 +59,7 @@ class _AccountPageState extends State<AccountPage> {
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(child: Text(_user.email.substring(0, 1).toUpperCase())),
                     title: Text(_user.email),
-                    trailing: FilledButton.tonal(onPressed: () {}, child: const Text('Change')),
+                    trailing: SizedBox(width: Device.column(context), child: FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))),
                   ),
                   TextButton(onPressed: _changePassword, child: const Text('Change Password'))
                 ],
@@ -168,12 +169,23 @@ class _AccountPageState extends State<AccountPage> {
               label: Text(license.subscriptionPlan.name),
             ),
             const Spacer(),
-            FilledButton.tonal(
-                onPressed: () async {
-                  await Helper.logOut();
-                  Get.offAllNamed(AppRouter.homePageRoute);
-                },
-                child: const Text('Log Out'))
+            BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+              if (state is LoggedOutState) {
+                Get.offAllNamed(AppRouter.homePageRoute);
+              }
+            }, builder: (context, state) {
+              return ButtonLoader(
+                isLoading: state is LoggingOutState,
+                width: Device.column(context),
+                child: FilledButton.tonal(
+                    onPressed: state is LoggingOutState
+                        ? null
+                        : () async {
+                            BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
+                          },
+                    child: const Text('Log Out')),
+              );
+            })
           ],
         ),
         SizedBox(height: Device.margin(context)),
@@ -190,95 +202,20 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _changePassword() {
-    bool obscureOldPassword = true;
-    bool obscurePassword = true;
-    bool obscurePassword2 = true;
-    final changePasswordKey = GlobalKey<FormBuilderState>();
-    showModalSideSheet(
-        context: context,
-        withCloseControll: false,
-        body: Scaffold(
-          appBar: AppBar(
-            title: const Text('Change Password'),
-            centerTitle: false,
-            actions: [const Icon(Icons.password), SizedBox(width: Device.margin(context))],
-          ),
-          body: StatefulBuilder(builder: (context, setStateChangePassword) {
-            return Container(
-              padding: EdgeInsets.all(Device.margin(context)),
-              child: FormBuilder(
-                key: changePasswordKey,
-                child: Column(
-                  children: [
-                    FormBuilderTextField(
-                      name: Keys.oldPassword,
-                      obscureText: obscureOldPassword,
-                      obscuringCharacter: '*',
-                      decoration: InputDecoration(
-                          label: const Text('CURRENT PASSWORD'),
-                          suffixIcon: ObscureVisibilityIcon(
-                            isObscure: obscureOldPassword,
-                            onPressed: () {
-                              setStateChangePassword(() {
-                                obscureOldPassword = !obscureOldPassword;
-                              });
-                            },
-                          )),
-                      validator: FormBuilderValidators.compose([
-                        FormBuilderValidators.required(),
-                        FormBuilderValidators.minLength(12),
-                        FormBuilderValidators.maxLength(18),
-                      ]),
-                    ),
-                    SizedBox(height: Device.margin(context)),
-                    FormBuilderTextField(
-                      name: Keys.password,
-                      obscureText: obscurePassword,
-                      obscuringCharacter: '*',
-                      decoration: InputDecoration(
-                          label: const Text('NEW PASSWORD'),
-                          suffixIcon: ObscureVisibilityIcon(
-                            isObscure: obscurePassword,
-                            onPressed: () {
-                              setStateChangePassword(() {
-                                obscurePassword = !obscurePassword;
-                              });
-                            },
-                          )),
-                      validator: FormBuilderValidators.compose(
-                          [FormBuilderValidators.required(), FormBuilderValidators.minLength(12), FormBuilderValidators.maxLength(18)]),
-                    ),
-                    SizedBox(height: Device.margin(context)),
-                    FormBuilderTextField(
-                      name: Keys.password2,
-                      obscureText: obscurePassword2,
-                      obscuringCharacter: '*',
-                      decoration: InputDecoration(
-                          label: const Text('CONFIRM PASSWORD'),
-                          suffixIcon: ObscureVisibilityIcon(
-                            isObscure: obscurePassword2,
-                            onPressed: () {
-                              setStateChangePassword(() {
-                                obscurePassword2 = !obscurePassword2;
-                              });
-                            },
-                          )),
-                      validator: FormBuilderValidators.compose(
-                          [FormBuilderValidators.required(), FormBuilderValidators.minLength(12), FormBuilderValidators.maxLength(18)]),
-                    )
-                  ],
-                ),
-              ),
-            );
-          }),
-          persistentFooterAlignment: AlignmentDirectional.center,
-          persistentFooterButtons: [
-            TextButton(
-                onPressed: () {
-                  if (changePasswordKey.currentState!.saveAndValidate()) {}
-                },
-                child: const Text('UPDATE PASSWORD'))
-          ],
-        ));
+    showModalSideSheet(context: context, withCloseControll: false, body: ChangePassword(onSuccess: _onPasswordChanged));
+  }
+
+  void _onPasswordChanged() async {
+    GetMterminal.snackBar(context, content: 'Password changed successfully. Please login again.');
+    BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
+  }
+
+  void _changeEmail() {
+    showModalSideSheet(context: context, withCloseControll: false, body: ChangeEmail(email: GetMterminal.user().email, onSuccess: _onEmailChanged));
+  }
+
+  void _onEmailChanged() async {
+    GetMterminal.snackBar(context, content: 'Email changed successfully. Please login again.');
+    BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
   }
 }
