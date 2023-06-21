@@ -6,14 +6,14 @@ part 'app_device.g.dart';
 
 @JsonSerializable()
 class AppDevice {
-  AppDevice({required this.id, required this.name, this.lastActiveAt});
+  AppDevice({required this.id, required this.name, required this.lastActiveAt});
 
   factory AppDevice.fromJson(Map<String, dynamic> json) => _$AppDeviceFromJson(json);
 
   final int id;
   final String name;
   @JsonKey(name: Keys.lastActiveAt)
-  final DateTime? lastActiveAt;
+  final DateTime lastActiveAt;
 
   Map<String, dynamic> toJson() => _$AppDeviceToJson(this);
 

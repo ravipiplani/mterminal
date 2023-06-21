@@ -9,13 +9,11 @@ part of 'app_device.dart';
 AppDevice _$AppDeviceFromJson(Map<String, dynamic> json) => AppDevice(
       id: json['id'] as int,
       name: json['name'] as String,
-      lastActiveAt: json['lastActiveAt'] == null
-          ? null
-          : DateTime.parse(json['lastActiveAt'] as String),
+      lastActiveAt: DateTime.parse(json['last_active_at'] as String),
     );
 
 Map<String, dynamic> _$AppDeviceToJson(AppDevice instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'lastActiveAt': instance.lastActiveAt?.toIso8601String(),
+      'last_active_at': instance.lastActiveAt.toIso8601String(),
     };

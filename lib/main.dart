@@ -13,7 +13,9 @@ import 'app_router.dart';
 import 'config/constants.dart';
 import 'config/theme.dart';
 import 'pages/home/home_page.dart';
+import 'reactive/blocs/app_device/app_device_bloc.dart';
 import 'reactive/blocs/authentication/authentication_bloc.dart';
+import 'reactive/blocs/billing/billing_bloc.dart';
 import 'reactive/blocs/payment/payment_bloc.dart';
 import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/providers/app_provider.dart';
@@ -99,6 +101,8 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
         BlocProvider<AuthenticationBloc>(create: (context) => AuthenticationBloc()),
         BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
         BlocProvider<SubscriptionPlanBloc>(create: (context) => SubscriptionPlanBloc()),
+        BlocProvider<AppDeviceBloc>(create: (context) => AppDeviceBloc()),
+        BlocProvider<BillingBloc>(create: (context) => BillingBloc()),
       ],
       child: MultiProvider(
         providers: [
@@ -109,7 +113,6 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
           theme: kLightTheme,
           darkTheme: kDarkTheme,
           debugShowCheckedModeBanner: false,
-          home: const HomePage(),
           onGenerateRoute: generateRoute,
           onUnknownRoute: generateRoute,
           // shortcuts: ,

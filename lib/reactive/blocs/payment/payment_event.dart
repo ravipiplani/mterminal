@@ -19,3 +19,5 @@ class CapturePaymentEvent extends PaymentEvent {
 
   List<Object> get props => [data];
 }
+
+class GetTransactionsEvent extends PaymentEvent {}

@@ -3,6 +3,7 @@ class Keys {
 
   static const ddMMyyyy = 'dd/MM/yyyy';
   static const ddMMMMy = 'dd MMMM, y';
+  static const ddMMMMyHma = 'dd MMMM, y H:m a';
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';
@@ -16,7 +17,10 @@ class Keys {
   static const refreshToken = 'refresh_token';
   static const email = 'email';
   static const password = 'password';
+  static const password2 = 'password2';
+  static const newPassword = 'new_password';
   static const confirmPassword = 'confirm_password';
+  static const oldPassword = 'old_password';
   static const access = 'access';
   static const refresh = 'refresh';
   static const lastLogin = 'last_login';
@@ -36,5 +40,9 @@ class Keys {
   static const isMonthly = 'is_monthly';
   static const paymentId = 'payment_id';
   static const signature = 'signature';
-  static const lastActiveAt = 'lastActiveAt';
+  static const lastActiveAt = 'last_active_at';
+  static const isAttempted = 'is_attempted';
+  static const isPaid = 'is_paid';
+  static const paidAt = 'paid_at';
+  static const dueOn = 'due_on';
 }

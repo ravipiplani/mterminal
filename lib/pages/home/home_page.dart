@@ -53,6 +53,7 @@ class _HomePageState extends State<HomePage> {
           child: Scaffold(
             appBar: _watchAppProvider.selectedTerminal == null
                 ? AppBar(
+                    automaticallyImplyLeading: false,
                     title: _watchAppProvider.isLoggedIn
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -106,17 +107,6 @@ class _HomePageState extends State<HomePage> {
       leading: Column(
         children: [
           SizedBox(height: Device.margin(context)),
-          // ListTile(
-          //   title: Logo(onlyIcon: Device.isMobile(context)),
-          //   trailing: kIsWeb
-          //       ? null
-          //       : IconButton(
-          //       tooltip: 'Open Local Terminal',
-          //       onPressed: () {
-          //         Helper.activateTerminal(appProvider: _readAppProvider, terminalName: 'local');
-          //       },
-          //       icon: const Icon(Icons.terminal)),
-          // ),
           Logo(onlyIcon: Device.isMobile(context)),
           Padding(
             padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),

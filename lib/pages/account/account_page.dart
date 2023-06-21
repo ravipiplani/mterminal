@@ -3,19 +3,26 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:path/path.dart' show join;
-import 'package:provider/provider.dart';
 
 import '../../app_router.dart';
 import '../../config/constants.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
-import '../../reactive/providers/app_provider.dart';
+import '../../models/app_device.dart';
+import '../../models/user.dart';
+import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
+import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/pricing_card.dart';
+import '../../widgets/title_card.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -25,97 +32,64 @@ class AccountPage extends StatefulWidget {
 }
 
 class _AccountPageState extends State<AccountPage> {
-  late AppProvider _watchAppProvider;
+  late User _user;
+
+  @override
+  void initState() {
+    _user = GetMterminal.user();
+    BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    _watchAppProvider = context.watch<AppProvider>();
-    return Scaffold(
-      body: Container(
-        padding: EdgeInsets.all(Device.margin(context)),
-        child: Column(
-          children: [
-            if (_watchAppProvider.isLoggedIn) ...[
-              _card(title: 'Ravi Piplani', child: _licenseView),
-              SizedBox(height: Device.margin(context)),
-              _card(
-                  title: 'Account',
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: const CircleAvatar(child: Text('T')),
-                        title: const Text('testuser1@mterminal.app'),
-                        trailing: FilledButton.tonal(onPressed: () {}, child: const Text('Change')),
-                      ),
-                      TextButton(onPressed: () {}, child: const Text('Change Password'))
-                    ],
-                  )),
-              SizedBox(height: Device.margin(context)),
-              _card(
-                  title: 'Devices',
-                  child: ListView(
+    return Container(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: Column(
+        children: [
+          TitleCard(title: 'Ravi Piplani', child: _licenseView),
+          SizedBox(height: Device.margin(context)),
+          TitleCard(
+              title: 'Account',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(child: Text(_user.email.substring(0, 1).toUpperCase())),
+                    title: Text(_user.email),
+                    trailing: FilledButton.tonal(onPressed: () {}, child: const Text('Change')),
+                  ),
+                  TextButton(onPressed: _changePassword, child: const Text('Change Password'))
+                ],
+              )),
+          SizedBox(height: Device.margin(context)),
+          TitleCard(
+              title: 'Devices',
+              child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
+                final devices = <AppDevice>[];
+                if (state is AppDevicesRetrievedState) {
+                  devices.addAll(state.appDevices);
+                }
+                return ListView(
                     shrinkWrap: true,
-                    children: [
-                      Card(
-                        child: ListTile(
-                          title: const Text('Macbook Pro'),
-                          subtitle: const Text('Last used on April 4, 2022'),
-                          trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
-                        ),
-                      ),
-                      SizedBox(height: Device.margin(context)),
-                      Card(
-                        child: ListTile(
-                          title: const Text('OnePlus Nord'),
-                          subtitle: const Text('Last used on April 1, 2022'),
-                          trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
-                        ),
-                      )
-                    ],
-                  ))
-            ] else
-              _card(
-                  title: 'My Account',
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Get.toNamed(AppRouter.authLoginPageRoute);
-                    },
-                    child: const Text('Login'),
-                  )),
-            if (!kIsWeb) ...[SizedBox(height: Device.margin(context)), _exportCard, SizedBox(height: Device.margin(context)), _importCard]
-          ],
-        ),
+                    children: devices
+                        .map((device) => Card(
+                              child: ListTile(
+                                title: Text(device.name),
+                                subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                                trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
+                              ),
+                            ))
+                        .toList());
+              })),
+          if (!kIsWeb) ...[SizedBox(height: Device.margin(context)), _exportCard, SizedBox(height: Device.margin(context)), _importCard]
+        ],
       ),
     );
   }
 
-  Widget _card({required String title, required Widget child}) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(Device.margin(context)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            SizedBox(height: Device.margin(context)),
-            child
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget get _exportCard => _card(
+  Widget get _exportCard => TitleCard(
       title: 'Export',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +111,7 @@ class _AccountPageState extends State<AccountPage> {
         ],
       ));
 
-  Widget get _importCard => _card(
+  Widget get _importCard => TitleCard(
       title: 'Import',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,45 +185,100 @@ class _AccountPageState extends State<AccountPage> {
               child: const Text('Upgrade'))
         else
           Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(license.endDate)}'),
-        // SizedBox(height: Device.margin(context)),
-        // ListView(
-        //   shrinkWrap: true,
-        //   children: const [
-        //     ExpansionTile(
-        //       leading: Icon(Icons.device_hub),
-        //       title: Text('Registered Devices'),
-        //       subtitle: Text('1 of 2 registered'),
-        //       expandedAlignment: Alignment.topLeft,
-        //       children: [
-        //         ListTile(
-        //           title: Text('Macbook Pro'),
-        //           subtitle: Text('Last used on April 4, 2022'),
-        //         ),
-        //         ListTile(
-        //           title: Text('OnePlus Nord'),
-        //           subtitle: Text('Last used on April 1, 2022'),
-        //         )
-        //       ],
-        //     ),
-        //     ExpansionTile(
-        //       leading: Icon(Icons.receipt),
-        //       title: Text('Invoices'),
-        //       subtitle: Text('View your invoices here'),
-        //       expandedAlignment: Alignment.topLeft,
-        //       children: [
-        //         ListTile(
-        //           title: Text('Macbook Pro'),
-        //           subtitle: Text('Last used on April 4, 2022'),
-        //         ),
-        //         ListTile(
-        //           title: Text('OnePlus Nord'),
-        //           subtitle: Text('Last used on April 1, 2022'),
-        //         )
-        //       ],
-        //     ),
-        //   ],
-        // ),
       ],
     );
+  }
+
+  void _changePassword() {
+    bool obscureOldPassword = true;
+    bool obscurePassword = true;
+    bool obscurePassword2 = true;
+    final changePasswordKey = GlobalKey<FormBuilderState>();
+    showModalSideSheet(
+        context: context,
+        withCloseControll: false,
+        body: Scaffold(
+          appBar: AppBar(
+            title: const Text('Change Password'),
+            centerTitle: false,
+            actions: [const Icon(Icons.password), SizedBox(width: Device.margin(context))],
+          ),
+          body: StatefulBuilder(builder: (context, setStateChangePassword) {
+            return Container(
+              padding: EdgeInsets.all(Device.margin(context)),
+              child: FormBuilder(
+                key: changePasswordKey,
+                child: Column(
+                  children: [
+                    FormBuilderTextField(
+                      name: Keys.oldPassword,
+                      obscureText: obscureOldPassword,
+                      obscuringCharacter: '*',
+                      decoration: InputDecoration(
+                          label: const Text('CURRENT PASSWORD'),
+                          suffixIcon: ObscureVisibilityIcon(
+                            isObscure: obscureOldPassword,
+                            onPressed: () {
+                              setStateChangePassword(() {
+                                obscureOldPassword = !obscureOldPassword;
+                              });
+                            },
+                          )),
+                      validator: FormBuilderValidators.compose([
+                        FormBuilderValidators.required(),
+                        FormBuilderValidators.minLength(12),
+                        FormBuilderValidators.maxLength(18),
+                      ]),
+                    ),
+                    SizedBox(height: Device.margin(context)),
+                    FormBuilderTextField(
+                      name: Keys.password,
+                      obscureText: obscurePassword,
+                      obscuringCharacter: '*',
+                      decoration: InputDecoration(
+                          label: const Text('NEW PASSWORD'),
+                          suffixIcon: ObscureVisibilityIcon(
+                            isObscure: obscurePassword,
+                            onPressed: () {
+                              setStateChangePassword(() {
+                                obscurePassword = !obscurePassword;
+                              });
+                            },
+                          )),
+                      validator: FormBuilderValidators.compose(
+                          [FormBuilderValidators.required(), FormBuilderValidators.minLength(12), FormBuilderValidators.maxLength(18)]),
+                    ),
+                    SizedBox(height: Device.margin(context)),
+                    FormBuilderTextField(
+                      name: Keys.password2,
+                      obscureText: obscurePassword2,
+                      obscuringCharacter: '*',
+                      decoration: InputDecoration(
+                          label: const Text('CONFIRM PASSWORD'),
+                          suffixIcon: ObscureVisibilityIcon(
+                            isObscure: obscurePassword2,
+                            onPressed: () {
+                              setStateChangePassword(() {
+                                obscurePassword2 = !obscurePassword2;
+                              });
+                            },
+                          )),
+                      validator: FormBuilderValidators.compose(
+                          [FormBuilderValidators.required(), FormBuilderValidators.minLength(12), FormBuilderValidators.maxLength(18)]),
+                    )
+                  ],
+                ),
+              ),
+            );
+          }),
+          persistentFooterAlignment: AlignmentDirectional.center,
+          persistentFooterButtons: [
+            TextButton(
+                onPressed: () {
+                  if (changePasswordKey.currentState!.saveAndValidate()) {}
+                },
+                child: const Text('UPDATE PASSWORD'))
+          ],
+        ));
   }
 }
