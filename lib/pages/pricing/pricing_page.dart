@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -8,12 +9,10 @@ import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/license.dart';
-import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../services/user_service.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/payment_gateway/payment_gateway.dart';
+import '../../utilities/helper.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/pricing_card.dart';
 
@@ -92,64 +91,41 @@ class _PricingPageState extends State<PricingPage> {
                   if (state is RetrievingSubscriptionPlansState) {
                     return const Center(child: CircularProgressIndicator());
                   } else if (state is SubscriptionPlansRetrievedState) {
-                    return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, paymentState) async {
-                      if (paymentState is CreatingPaymentOrderErrorState) {
-                        Get.snackbar('Error', paymentState.message, snackPosition: SnackPosition.BOTTOM);
-                      }
-                      if (paymentState is PaymentOrderCreatedState) {
-                        final paymentGateway = PaymentGateway(
-                            context: context,
-                            type: PaymentGatewayType.razorpay,
-                            gatewayKey: paymentState.paymentOrder.key,
-                            amount: paymentState.paymentOrder.amount,
-                            onSuccess: (orderId, paymentId, signature) {
-                              BlocProvider.of<PaymentBloc>(context)
-                                  .add(CapturePaymentEvent(data: {Keys.orderId: orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
-                            });
-                        paymentGateway.openGateway(token: paymentState.paymentOrder.orderId);
-                      }
-
-                      if (paymentState is CapturingPaymentErrorState) {
-                        Get.snackbar('Error', paymentState.message, snackPosition: SnackPosition.BOTTOM);
-                      }
-                      if (paymentState is PaymentCapturedState) {
-                        await UserService().me();
-                        Get.offAllNamed(AppRouter.homePageRoute);
-                        Get.snackbar('Plan activated successfully.', '', snackPosition: SnackPosition.BOTTOM);
-                      }
-                    }, builder: (context, paymentState) {
-                      return Wrap(
-                          crossAxisAlignment: Device.isDesktop(context) ? WrapCrossAlignment.start : WrapCrossAlignment.center,
-                          direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
-                          children: state.subscriptionPlans.map((subscriptionPlan) {
-                            final isSubscriptionPlanActive = _activeLicense != null && _activeLicense!.subscriptionPlan.id == subscriptionPlan.id;
-                            return Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: Device.isDesktop(context) ? Device.margin(context) : 0,
-                                  vertical: Device.isDesktop(context) ? 0 : Device.margin(context)),
-                              child: PricingCard(
-                                  color: subscriptionPlan.costPerMonth != 0.0 ? Colors.green : null,
-                                  planName: subscriptionPlan.name,
-                                  planCostDisplay: subscriptionPlan.planCostDisplay,
-                                  helpText1: subscriptionPlan.helpText1,
-                                  helpText2: subscriptionPlan.helpText2,
-                                  buttonText: isSubscriptionPlanActive
-                                      ? 'Active'
-                                      : paymentState is CreatingPaymentOrderState || paymentState is CapturingPaymentState
-                                          ? 'Activating...'
-                                          : 'Choose & Activate',
-                                  onPressed: isSubscriptionPlanActive || paymentState is CreatingPaymentOrderState || paymentState is CapturingPaymentState
-                                      ? null
-                                      : () {
-                                          if (subscriptionPlan.costPerMonth > 0.0) {
-                                            BlocProvider.of<PaymentBloc>(context).add(CreatePaymentOrderEvent(subscriptionPlanId: subscriptionPlan.id));
+                    return Wrap(
+                        crossAxisAlignment: Device.isDesktop(context) ? WrapCrossAlignment.start : WrapCrossAlignment.center,
+                        direction: Device.isDesktop(context) ? Axis.horizontal : Axis.vertical,
+                        children: state.subscriptionPlans.map((subscriptionPlan) {
+                          final isSubscriptionPlanActive = _activeLicense != null && _activeLicense!.subscriptionPlan.id == subscriptionPlan.id;
+                          return Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Device.isDesktop(context) ? Device.margin(context) : 0,
+                                vertical: Device.isDesktop(context) ? 0 : Device.margin(context)),
+                            child: PricingCard(
+                                color: subscriptionPlan.costPerMonth != 0.0 ? Colors.green : null,
+                                planName: subscriptionPlan.name,
+                                planCostDisplay: subscriptionPlan.planCostDisplay,
+                                helpText1: subscriptionPlan.helpText1,
+                                helpText2: subscriptionPlan.helpText2,
+                                buttonText: isSubscriptionPlanActive ? 'Active' : 'Choose & Activate',
+                                onPressed: isSubscriptionPlanActive
+                                    ? null
+                                    : () {
+                                        if (subscriptionPlan.costPerMonth > 0.0) {
+                                          if (kIsWeb) {
+                                            Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
+                                              Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
+                                            });
                                           }
-                                        },
-                                  description: subscriptionPlan.description,
-                                  features: subscriptionPlan.features),
-                            );
-                          }).toList());
-                    });
+                                          else {
+                                            Helper.openUrl(url: 'https://google.com');
+                                            // Helper.openUrl(url: '${Endpoint.app}/${AppRouter.paymentInitiatePageRoute}');
+                                          }
+                                        }
+                                      },
+                                description: subscriptionPlan.description,
+                                features: subscriptionPlan.features),
+                          );
+                        }).toList());
                   } else if (state is RetrievingSubscriptionPlansErrorState) {
                     return ErrorWidget(Exception(state.message));
                   }

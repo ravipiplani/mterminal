@@ -5,9 +5,10 @@ abstract class PaymentEvent {}
 class UninitializedEvent extends PaymentEvent {}
 
 class CreatePaymentOrderEvent extends PaymentEvent {
-  CreatePaymentOrderEvent({required this.subscriptionPlanId});
+  CreatePaymentOrderEvent({this.invoiceId, required this.subscriptionPlanId});
 
   final int subscriptionPlanId;
+  final int? invoiceId;
 
   List<Object> get props => [subscriptionPlanId];
 }

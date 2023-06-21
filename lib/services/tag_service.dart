@@ -2,16 +2,25 @@ import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/tag.dart';
 import '../utilities/db.dart';
+import 'api_client.dart';
 
 class TagService {
   final _database = DB.instance;
   final _table = 'tags';
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
 
-  Future<List<Tag>> get({bool includeDeleted = false}) async {
-    final tags = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+  Future<List<Tag>> get({bool includeDeleted = false, bool onRemote = false}) async {
+    var tags = [];
+    if (onRemote) {
+      final response = await _client.get(Endpoint.tags);
+      tags = response.data[Keys.results] as List;
+    } else {
+      tags = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+    }
     return tags.map((e) => Tag.fromJson(e)).toList();
   }
 
@@ -20,18 +29,35 @@ class TagService {
     return Tag.fromJson(tags.first);
   }
 
-  Future<Tag> insert({required Map<String, dynamic> details}) async {
-    final tagId = await _database.insert(
-      _table,
-      details,
-      conflictAlgorithm: ConflictAlgorithm.fail,
-    );
-    final tags = await _database.query(_table, where: 'id = ?', whereArgs: [tagId]);
-    return Tag.fromJson(tags.first);
+  Future<Tag> insert({required Map<String, dynamic> details, bool onRemote = false}) async {
+    late Map<String, dynamic> tagData;
+    if (onRemote) {
+      final response = await _client.post(Endpoint.tags, data: details);
+      tagData = response.data as Map<String, dynamic>;
+    }
+    else {
+      final tagId = await _database.insert(
+        _table,
+        details,
+        conflictAlgorithm: ConflictAlgorithm.fail,
+      );
+      final tags = await _database.query(_table, where: 'id = ?', whereArgs: [tagId]);
+      tagData = tags.first;
+    }
+    return Tag.fromJson(tagData);
   }
 
-  Future<void> update({required int id, required Map<String, dynamic> details}) async {
-    await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+  Future<Tag> update({required int id, required Map<String, dynamic> details, bool onRemote = false}) async {
+    late Map<String, dynamic> tagData;
+    if (onRemote) {
+      final response = await _client.patch(Endpoint.tag.replaceAll(':id', id.toString()), data: details);
+      tagData = response.data as Map<String, dynamic>;
+    } else {
+      await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+      final tags = await _database.query(_table, where: 'id = ?', whereArgs: [id]);
+      tagData = tags.first;
+    }
+    return Tag.fromJson(tagData);
   }
 
   Future<void> delete({required int id}) async {

@@ -45,4 +45,9 @@ class Keys {
   static const isPaid = 'is_paid';
   static const paidAt = 'paid_at';
   static const dueOn = 'due_on';
+  static const invoiceId = 'invoice_id';
+  static const remoteId = 'remote_id';
+  static const localUpdatedOn = 'local_updated_on';
+  static const remoteUpdatedOn = 'remote_updated_on';
+  static const updatedAt = 'updated_at';
 }

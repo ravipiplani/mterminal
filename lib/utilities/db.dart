@@ -19,20 +19,10 @@ mixin DB {
               'CREATE TABLE credentials(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL UNIQUE, type INTEGER NOT NULL, password TEXT, private_key TEXT, deleted_on DATETIME)',
             );
             db.execute(
-              'CREATE TABLE tags(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL UNIQUE, deleted_on DATETIME)',
+              'CREATE TABLE tags(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL UNIQUE, remote_id INTEGER, local_updated_on DATETIME, remote_updated_on DATETIME, deleted_on DATETIME)',
             );
             db.execute(
-              'CREATE TABLE hosts(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, address TEXT NOT NULL, port INTEGER NOT NULL, username TEXT NOT NULL, credential_id INTEGER NOT NULL REFERENCES credentials(id), tag_id INTEGER NOT NULL REFERENCES tags(id), deleted_on DATETIME)',
-            );
-            db.insert(
-              'tags',
-              {'name': 'dev'},
-              conflictAlgorithm: ConflictAlgorithm.fail,
-            );
-            db.insert(
-              'tags',
-              {'name': 'prod'},
-              conflictAlgorithm: ConflictAlgorithm.fail,
+              'CREATE TABLE hosts(id INTEGER NOT NULL PRIMARY KEY, name TEXT NOT NULL, address TEXT NOT NULL, port INTEGER NOT NULL, username TEXT NOT NULL, credential_id INTEGER REFERENCES credentials(id), tag_id INTEGER REFERENCES tags(id), remote_id INTEGER, local_updated_on DATETIME, remote_updated_on DATETIME, deleted_on DATETIME)',
             );
           },
           version: 1,

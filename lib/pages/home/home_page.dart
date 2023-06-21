@@ -27,13 +27,14 @@ class _HomePageState extends State<HomePage> {
   final _navigationRailDestinations = <NavigationRailDestination>[
     if (!kIsWeb) ...[
       const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-      const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials'))
+      const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
+      const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     ],
-    const NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
+    const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Profile')),
     const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
   ];
   final _destinations = <Widget>[
-    if (!kIsWeb) ...[const HostPage(), const CredentialPage()],
+    if (!kIsWeb) ...[const HostPage(), const Placeholder(), const CredentialPage()],
     const AccountPage(),
     const BillingPage()
   ];

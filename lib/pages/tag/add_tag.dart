@@ -46,6 +46,7 @@ class _AddTagState extends State<AddTag> {
         actions: [const Icon(Icons.tag), SizedBox(width: Device.margin(context))],
       ),
       body: _body,
+      persistentFooterAlignment: AlignmentDirectional.center,
       persistentFooterButtons: [
         if (widget.tag != null)
           TextButton(
@@ -53,7 +54,7 @@ class _AddTagState extends State<AddTag> {
                 _deleteTag();
               },
               child: const Text('Delete Tag')),
-        ElevatedButton(
+        TextButton(
             onPressed: () async {
               if (_addTagFormKey.currentState!.saveAndValidate()) {
                 final data = <String, dynamic>{};

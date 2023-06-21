@@ -8,6 +8,7 @@ part 'invoice.g.dart';
 class Invoice {
   Invoice(
       {required this.dueOn,
+      required this.subscriptionPlanId,
       required this.startDate,
       required this.endDate,
       required this.isAttempted,
@@ -19,6 +20,8 @@ class Invoice {
   factory Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);
 
   final int id;
+  @JsonKey(name: Keys.subscriptionPlanId)
+  final int subscriptionPlanId;
   @JsonKey(name: Keys.dueOn)
   final DateTime dueOn;
   @JsonKey(name: Keys.startDate)
@@ -30,13 +33,13 @@ class Invoice {
   @JsonKey(name: Keys.isPaid)
   final bool isPaid;
   @JsonKey(name: Keys.paidAt)
-  final DateTime paidAt;
+  final DateTime? paidAt;
   final String? pdf;
 
   Map<String, dynamic> toJson() => _$InvoiceToJson(this);
 
   @override
   String toString() {
-    return 'Invoice{id: $id, dueOn: $dueOn startDate: $startDate, endDate: $endDate, isAttempted: $isAttempted, isPaid: $isPaid, paidAt: $paidAt, pdf: $pdf}';
+    return 'Invoice{id: $id, subscriptionPlanId: $subscriptionPlanId, dueOn: $dueOn startDate: $startDate, endDate: $endDate, isAttempted: $isAttempted, isPaid: $isPaid, paidAt: $paidAt, pdf: $pdf}';
   }
 }

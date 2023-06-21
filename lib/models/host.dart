@@ -9,7 +9,11 @@ part 'host.g.dart';
 @JsonSerializable()
 class Host {
   Host(
-      {required this.address,
+      {this.updatedAt,
+      this.remoteId,
+      this.localUpdatedOn,
+      this.remoteUpdatedOn,
+      required this.address,
       required this.port,
       required this.username,
       required this.credential,
@@ -29,15 +33,35 @@ class Host {
   final Tag tag;
   @JsonKey(name: Keys.deletedOn)
   final DateTime? deletedOn;
+  @JsonKey(name: Keys.remoteId)
+  final int? remoteId;
+  @JsonKey(name: Keys.localUpdatedOn)
+  final DateTime? localUpdatedOn;
+  @JsonKey(name: Keys.remoteUpdatedOn)
+  final DateTime? remoteUpdatedOn;
+  @JsonKey(name: Keys.updatedAt)
+  final DateTime? updatedAt;
 
   Map<String, dynamic> toJson() => _$HostToJson(this);
 
   Host copyWith({String? name}) {
-    return Host(id: id, name: name ?? this.name, address: address, port: port, username: username, credential: credential, tag: tag, deletedOn: deletedOn);
+    return Host(
+        id: id,
+        name: name ?? this.name,
+        address: address,
+        port: port,
+        username: username,
+        credential: credential,
+        tag: tag,
+        deletedOn: deletedOn,
+        remoteId: remoteId,
+        localUpdatedOn: localUpdatedOn,
+        remoteUpdatedOn: remoteUpdatedOn,
+        updatedAt: updatedAt);
   }
 
   @override
   String toString() {
-    return 'Host{id: $id, name: $name, address: $address, port: $port, username: $username, credential: $credential, tag: $tag, deletedOn: $deletedOn}';
+    return 'Host{id: $id, name: $name, address: $address, port: $port, username: $username, credential: $credential, tag: $tag, deletedOn: $deletedOn, remoteId: $remoteId, localUpdatedOn: $localUpdatedOn, remoteUpdatedOn: $remoteUpdatedOn, updatedAt: $updatedAt}';
   }
 }

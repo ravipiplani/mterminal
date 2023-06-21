@@ -2,9 +2,11 @@ import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/host.dart';
 import '../utilities/db.dart';
+import 'api_client.dart';
 import 'credential_service.dart';
 import 'tag_service.dart';
 
@@ -13,24 +15,49 @@ class HostService {
   final _table = 'hosts';
   final _credentialService = CredentialService();
   final _tagService = TagService();
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
 
-  Future<List<Host>> get({bool includeDeleted = false}) async {
-    final hosts = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
-    return (await _enrichHosts(hosts)).map((e) => Host.fromJson(e)).toList();
+  Future<List<Host>> get({bool includeDeleted = false, bool onRemote = false}) async {
+    var hosts = [];
+    if (onRemote) {
+      final response = await _client.get(Endpoint.hosts);
+      hosts = response.data[Keys.results] as List;
+    } else {
+      hosts = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+      hosts = await _enrichHosts(hosts as List<Map<String, dynamic>>);
+    }
+    return hosts.map((e) => Host.fromJson(e)).toList();
   }
 
-  Future<Host> insert({required Map<String, dynamic> details}) async {
-    final hostId = await _database.insert(
-      _table,
-      details,
-      conflictAlgorithm: ConflictAlgorithm.fail,
-    );
-    final hosts = await _database.query(_table, where: 'id = ?', whereArgs: [hostId]);
-    return Host.fromJson((await _enrichHosts(hosts)).first);
+  Future<Host> insert({required Map<String, dynamic> details, bool onRemote = false}) async {
+    late Map<String, dynamic> hostData;
+    if (onRemote) {
+      final response = await _client.post(Endpoint.hosts, data: details);
+      hostData = response.data as Map<String, dynamic>;
+    } else {
+      final hostId = await _database.insert(
+        _table,
+        details,
+        conflictAlgorithm: ConflictAlgorithm.fail,
+      );
+      var hosts = await _database.query(_table, where: 'id = ?', whereArgs: [hostId]);
+      hosts = await _enrichHosts(hosts);
+      hostData = hosts.first;
+    }
+    return Host.fromJson(hostData);
   }
 
-  Future<void> update({required int id, required Map<String, dynamic> details}) async {
-    await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+  Future<Host> update({required int id, required Map<String, dynamic> details, bool onRemote = false}) async {
+    late Map<String, dynamic> hostData;
+    if (onRemote) {
+      final response = await _client.patch(Endpoint.host.replaceAll(':id', id.toString()), data: details);
+      hostData = response.data as Map<String, dynamic>;
+    } else {
+      await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+      final hosts = await _database.query(_table, where: 'id = ?', whereArgs: [id]);
+      hostData = hosts.first;
+    }
+    return Host.fromJson(hostData);
   }
 
   Future<void> delete({required int id}) async {

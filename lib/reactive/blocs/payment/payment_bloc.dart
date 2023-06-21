@@ -21,7 +21,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   Future<void> _onInitiatePaymentEvent(CreatePaymentOrderEvent event, Emitter<PaymentState> emit) async {
     emit(CreatingPaymentOrderState());
     try {
-      final paymentOrder = await _paymentService.createOrder(subscriptionPlanId: event.subscriptionPlanId);
+      final paymentOrder = await _paymentService.createOrder(subscriptionPlanId: event.subscriptionPlanId, invoiceId: event.invoiceId);
       emit(PaymentOrderCreatedState(paymentOrder: paymentOrder));
     } on Exception catch (e) {
       emit(CreatingPaymentOrderErrorState(message: e.toString()));

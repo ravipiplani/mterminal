@@ -58,6 +58,7 @@ class _AddHostState extends State<AddHost> {
         actions: [const Icon(Icons.computer), SizedBox(width: Device.margin(context))],
       ),
       body: _body,
+      persistentFooterAlignment: AlignmentDirectional.center,
       persistentFooterButtons: [
         if (widget.host != null)
           TextButton(
@@ -65,7 +66,7 @@ class _AddHostState extends State<AddHost> {
                 _deleteHost();
               },
               child: const Text('Delete Host')),
-        ElevatedButton(
+        TextButton(
             onPressed: () async {
               if (_addHostForm.currentState!.saveAndValidate()) {
                 final data = <String, dynamic>{};
@@ -87,7 +88,7 @@ class _AddHostState extends State<AddHost> {
                 }
               }
             },
-            child: Text(widget.host != null ? 'Update' : 'Add'))
+            child: Text(widget.host != null ? 'UPDATE HOST' : 'ADD HOST'))
       ],
     );
   }

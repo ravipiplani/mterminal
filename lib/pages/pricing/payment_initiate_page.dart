@@ -1,0 +1,75 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
+import 'package:lottie/lottie.dart';
+
+import '../../app_router.dart';
+import '../../config/keys.dart';
+import '../../config/lottie.dart';
+import '../../reactive/blocs/payment/payment_bloc.dart';
+import '../../services/user_service.dart';
+import '../../utilities/payment_gateway/payment_gateway.dart';
+
+class PaymentInitiatePage extends StatefulWidget {
+  const PaymentInitiatePage({super.key, required this.subscriptionPlanId, this.invoiceId});
+
+  final int subscriptionPlanId;
+  final int? invoiceId;
+
+  @override
+  State<PaymentInitiatePage> createState() => _PaymentInitiatePageState();
+}
+
+class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
+  @override
+  void initState() {
+    BlocProvider.of<PaymentBloc>(context).add(CreatePaymentOrderEvent(subscriptionPlanId: widget.subscriptionPlanId, invoiceId: widget.invoiceId));
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, state) async {
+      if (state is CreatingPaymentOrderErrorState) {
+        Get.snackbar('Error', state.message, snackPosition: SnackPosition.BOTTOM);
+      }
+      if (state is PaymentOrderCreatedState) {
+        final paymentGateway = PaymentGateway(
+            context: context,
+            type: PaymentGatewayType.razorpay,
+            gatewayKey: state.paymentOrder.key,
+            amount: state.paymentOrder.amount,
+            onSuccess: (orderId, paymentId, signature) {
+              BlocProvider.of<PaymentBloc>(context)
+                  .add(CapturePaymentEvent(data: {Keys.orderId: orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
+            });
+        paymentGateway.openGateway(token: state.paymentOrder.orderId);
+      }
+
+      if (state is CapturingPaymentErrorState) {
+        Get.snackbar('Error', state.message, snackPosition: SnackPosition.BOTTOM);
+      }
+      if (state is PaymentCapturedState) {
+        await UserService().me();
+        Get.offAllNamed(AppRouter.homePageRoute);
+        Get.snackbar('Payment successful.', '', snackPosition: SnackPosition.BOTTOM);
+      }
+    }, builder: (context, state) {
+      return Scaffold(body: Center(child: _body(state)));
+    });
+  }
+
+  Widget _body(PaymentState state) {
+    if (state is CapturingPaymentErrorState) {
+      return Text(state.message);
+    } else if (state is PaymentCapturedState) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [LottieBuilder.asset(LottieLocal.success, height: 200, repeat: false), const Text('Redirecting...')],
+      );
+    } else {
+      return const CircularProgressIndicator();
+    }
+  }
+}

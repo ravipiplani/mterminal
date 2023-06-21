@@ -7,6 +7,13 @@ part of 'host.dart';
 // **************************************************************************
 
 Host _$HostFromJson(Map<String, dynamic> json) => Host(
+      remoteId: json['remote_id'] as int?,
+      localUpdatedOn: json['local_updated_on'] == null
+          ? null
+          : DateTime.parse(json['local_updated_on'] as String),
+      remoteUpdatedOn: json['remote_updated_on'] == null
+          ? null
+          : DateTime.parse(json['remote_updated_on'] as String),
       address: json['address'] as String,
       port: json['port'] as int,
       username: json['username'] as String,
@@ -29,4 +36,7 @@ Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
       'credential': instance.credential,
       'tag': instance.tag,
       'deleted_on': instance.deletedOn?.toIso8601String(),
+      'remote_id': instance.remoteId,
+      'local_updated_on': instance.localUpdatedOn?.toIso8601String(),
+      'remote_updated_on': instance.remoteUpdatedOn?.toIso8601String(),
     };

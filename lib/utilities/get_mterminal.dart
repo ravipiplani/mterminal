@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../config/keys.dart';
 import '../models/license.dart';
 import '../models/user.dart';
+import '../services/tag_service.dart';
 import 'preferences.dart';
 
 class GetMterminal {

@@ -19,6 +19,7 @@ import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
+import '../../utilities/mterminal_sync.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
@@ -84,11 +85,33 @@ class _AccountPageState extends State<AccountPage> {
                             ))
                         .toList());
               })),
-          if (!kIsWeb) ...[SizedBox(height: Device.margin(context)), _exportCard, SizedBox(height: Device.margin(context)), _importCard]
+          if (!kIsWeb) ...[
+            SizedBox(height: Device.margin(context)),
+            _syncCard,
+            // SizedBox(height: Device.margin(context)),
+            // _exportCard,
+            // SizedBox(height: Device.margin(context)),
+            // _importCard
+          ]
         ],
       ),
     );
   }
+
+  Widget get _syncCard => TitleCard(
+      title: 'Sync',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Sync hosts and tags with cloud'),
+          SizedBox(height: Device.margin(context)),
+          FilledButton.tonal(
+              onPressed: () {
+                MTerminalSync.start;
+              },
+              child: const Text('Sync')),
+        ],
+      ));
 
   Widget get _exportCard => TitleCard(
       title: 'Export',
