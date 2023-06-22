@@ -29,6 +29,11 @@ class TagService {
     return Tag.fromJson(tags.first);
   }
 
+  Future<Tag> getByRemoteId({required int remoteId}) async {
+    final tags = await _database.query(_table, where: 'remote_id = ?', whereArgs: [remoteId]);
+    return Tag.fromJson(tags.first);
+  }
+
   Future<Tag> insert({required Map<String, dynamic> details, bool onRemote = false}) async {
     late Map<String, dynamic> tagData;
     if (onRemote) {

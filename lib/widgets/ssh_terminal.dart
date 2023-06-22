@@ -97,25 +97,27 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
     try {
       if (widget.host != null) {
         final host = widget.host!;
-        final pemIdentity = SSHKeyPair.fromPem(host.credential.privateKey!);
-        final client = SSHClient(await SSHSocket.connect(host.address, host.port), username: host.username, identities: pemIdentity);
-        final session = await client.shell(
-          pty: SSHPtyConfig(
-            width: terminal.viewWidth,
-            height: terminal.viewHeight,
-          ),
-        );
-        session.done.whenComplete(() {
-          widget.onExit(_terminalIndex);
-        });
-        terminal.onResize = (width, height, pixelWidth, pixelHeight) {
-          session.resizeTerminal(width, height, pixelWidth, pixelHeight);
-        };
-        terminal.onOutput = (data) {
-          session.write(utf8.encode(data) as Uint8List);
-        };
-        session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
-        session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+        if (host.credential != null) {
+          final pemIdentity = SSHKeyPair.fromPem(host.credential!.privateKey!);
+          final client = SSHClient(await SSHSocket.connect(host.address, host.port), username: host.username, identities: pemIdentity);
+          final session = await client.shell(
+            pty: SSHPtyConfig(
+              width: terminal.viewWidth,
+              height: terminal.viewHeight,
+            ),
+          );
+          session.done.whenComplete(() {
+            widget.onExit(_terminalIndex);
+          });
+          terminal.onResize = (width, height, pixelWidth, pixelHeight) {
+            session.resizeTerminal(width, height, pixelWidth, pixelHeight);
+          };
+          terminal.onOutput = (data) {
+            session.write(utf8.encode(data) as Uint8List);
+          };
+          session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+          session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
+        }
       } else {
         final pty = ptyStart(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, arguments: []);
         pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);

@@ -8,6 +8,7 @@ import '../../app_router.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/mterminal_sync.dart';
 import '../../widgets/logo.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';
@@ -30,7 +31,7 @@ class _HomePageState extends State<HomePage> {
       const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
       const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     ],
-    const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Profile')),
+    const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
     const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
   ];
   final _destinations = <Widget>[

@@ -42,8 +42,8 @@ class _AddHostState extends State<AddHost> {
     _initialValue = widget.host != null ? widget.host!.toJson() : {};
     if (widget.host != null) {
       _initialValue.addAll({
-        Keys.credentialId: widget.host!.credential.id,
-        Keys.tagId: widget.host!.tag.id,
+        Keys.credentialId: widget.host!.credential?.id,
+        Keys.tagId: widget.host!.tag?.id,
       });
     }
     super.initState();

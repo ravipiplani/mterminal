@@ -16,10 +16,10 @@ class Host {
       required this.address,
       required this.port,
       required this.username,
-      required this.credential,
+      this.credential,
       required this.id,
       required this.name,
-      required this.tag,
+      this.tag,
       this.deletedOn});
 
   factory Host.fromJson(Map<String, dynamic> json) => _$HostFromJson(json);
@@ -29,8 +29,8 @@ class Host {
   final String address;
   final int port;
   final String username;
-  final Credential credential;
-  final Tag tag;
+  final Credential? credential;
+  final Tag? tag;
   @JsonKey(name: Keys.deletedOn)
   final DateTime? deletedOn;
   @JsonKey(name: Keys.remoteId)

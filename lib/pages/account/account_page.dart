@@ -100,18 +100,48 @@ class _AccountPageState extends State<AccountPage> {
 
   Widget get _syncCard => TitleCard(
       title: 'Sync',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Sync hosts and tags with cloud'),
-          SizedBox(height: Device.margin(context)),
-          FilledButton.tonal(
-              onPressed: () {
-                MTerminalSync.start;
-              },
-              child: const Text('Sync')),
-        ],
-      ));
+      child: ValueListenableBuilder(
+          valueListenable: MTerminalSync.syncInfo,
+          builder: (context, syncInfo, child) {
+            return Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ListTile(
+                        title: const Text('To seamlessly share the hosts with your team, sync your data with cloud.'),
+                        subtitle: Text(syncInfo.status == SyncStatus.failed
+                            ? 'Last sync failed.'
+                            : syncInfo.status == SyncStatus.completed
+                                ? 'Last synced on: ${DateFormat(Keys.ddMMMMyHmsa).format(syncInfo.lastSyncedOn!)}'
+                                : 'Not synced yet'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      SizedBox(height: Device.margin(context)),
+                      FilledButton.tonal(
+                          onPressed: syncInfo.status == SyncStatus.inProgress
+                              ? null
+                              : () {
+                                  MTerminalSync.start;
+                                },
+                          child: Text(syncInfo.status == SyncStatus.inProgress ? 'Syncing...' : 'Sync Now')),
+                    ],
+                  ),
+                ),
+                if (syncInfo.status == SyncStatus.inProgress)
+                  const Column(
+                    children: [CircularProgressIndicator(), Text('Syncing...')],
+                  )
+                else
+                  Icon(
+                    Icons.sync,
+                    size: 72,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+              ],
+            );
+          }));
 
   Widget get _exportCard => TitleCard(
       title: 'Export',

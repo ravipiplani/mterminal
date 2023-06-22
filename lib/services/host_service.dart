@@ -71,13 +71,17 @@ class HostService {
     for (final host in hosts) {
       final tempHost = Map<String, dynamic>.from(host);
 
-      final credential = await _credentialService.getById(id: int.parse(host['credential_id'].toString()));
-      tempHost['credential'] = credential.toJson();
-      tempHost.remove('credential_id');
+      if (host['credential_id'] != null) {
+        final credential = await _credentialService.getById(id: int.parse(host['credential_id'].toString()));
+        tempHost['credential'] = credential.toJson();
+        tempHost.remove('credential_id');
+      }
 
-      final tag = await _tagService.getById(id: int.parse(host['tag_id'].toString()));
-      tempHost['tag'] = tag.toJson();
-      tempHost.remove('tag_id');
+      if (host['tag_id'] != null) {
+        final tag = await _tagService.getById(id: int.parse(host['tag_id'].toString()));
+        tempHost['tag'] = tag.toJson();
+        tempHost.remove('tag_id');
+      }
 
       enrichedHosts.add(tempHost);
     }

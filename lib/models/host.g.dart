@@ -7,6 +7,9 @@ part of 'host.dart';
 // **************************************************************************
 
 Host _$HostFromJson(Map<String, dynamic> json) => Host(
+      updatedAt: json['updated_at'] == null
+          ? null
+          : DateTime.parse(json['updated_at'] as String),
       remoteId: json['remote_id'] as int?,
       localUpdatedOn: json['local_updated_on'] == null
           ? null
@@ -17,11 +20,14 @@ Host _$HostFromJson(Map<String, dynamic> json) => Host(
       address: json['address'] as String,
       port: json['port'] as int,
       username: json['username'] as String,
-      credential:
-          Credential.fromJson(json['credential'] as Map<String, dynamic>),
+      credential: json['credential'] == null
+          ? null
+          : Credential.fromJson(json['credential'] as Map<String, dynamic>),
       id: json['id'] as int,
       name: json['name'] as String,
-      tag: Tag.fromJson(json['tag'] as Map<String, dynamic>),
+      tag: json['tag'] == null
+          ? null
+          : Tag.fromJson(json['tag'] as Map<String, dynamic>),
       deletedOn: json['deleted_on'] == null
           ? null
           : DateTime.parse(json['deleted_on'] as String),
@@ -39,4 +45,5 @@ Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
       'remote_id': instance.remoteId,
       'local_updated_on': instance.localUpdatedOn?.toIso8601String(),
       'remote_updated_on': instance.remoteUpdatedOn?.toIso8601String(),
+      'updated_at': instance.updatedAt?.toIso8601String(),
     };

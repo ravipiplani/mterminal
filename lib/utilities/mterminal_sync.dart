@@ -2,25 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../config/keys.dart';
+import '../models/host.dart';
+import '../models/tag.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
 
 enum SyncStatus { notSynced, inProgress, completed, failed }
 
+class SyncInfo {
+  SyncInfo({required this.status, this.lastSyncedOn});
+
+  final SyncStatus status;
+  final DateTime? lastSyncedOn;
+
+  SyncInfo copyWith({SyncStatus? status, DateTime? lastSyncedOn}) {
+    return SyncInfo(status: status ?? this.status, lastSyncedOn: lastSyncedOn ?? this.lastSyncedOn);
+  }
+}
+
 mixin MTerminalSync {
   static final _tagService = TagService();
   static final _hostService = HostService();
 
-  static final status = ValueNotifier<SyncStatus>(SyncStatus.notSynced);
+  static final syncInfo = ValueNotifier<SyncInfo>(SyncInfo(status: SyncStatus.notSynced));
 
   static Future<void> get start async {
-    status.value = SyncStatus.inProgress;
+    syncInfo.value = syncInfo.value.copyWith(status: SyncStatus.inProgress);
     try {
       await _syncTags();
       await _syncHosts();
-      status.value = SyncStatus.completed;
-    } on Exception {
-      status.value = SyncStatus.failed;
+      syncInfo.value = syncInfo.value.copyWith(status: SyncStatus.completed);
+      syncInfo.value = syncInfo.value.copyWith(lastSyncedOn: DateTime.now());
+    } on Exception catch (e) {
+      debugPrint(e.toString());
+      syncInfo.value = syncInfo.value.copyWith(status: SyncStatus.failed);
     }
   }
 
@@ -74,10 +89,12 @@ mixin MTerminalSync {
       }
     }
 
-    print('New tags created on remote: ${tagsMissingOnRemote.length}');
-    print('New tags created on local: $tagsMissingOnLocal');
-    print('Local tags updated on remote: $localTagUpdatedOnRemote');
-    print('Remote tags updated on local: $remoteTagUpdatedOnLocal');
+    debugPrint('*************************************************');
+    debugPrint('New tags created on remote: ${tagsMissingOnRemote.length}');
+    debugPrint('New tags created on local: $tagsMissingOnLocal');
+    debugPrint('Local tags updated on remote: $localTagUpdatedOnRemote');
+    debugPrint('Remote tags updated on local: $remoteTagUpdatedOnLocal');
+    debugPrint('*************************************************');
   }
 
   static Future<void> _syncHosts() async {
@@ -93,11 +110,11 @@ mixin MTerminalSync {
 
     // create new local hosts on remote
     final hostsMissingOnRemote = localHosts.where((element) => element.remoteId == null).toList();
-    for (final host in hostsMissingOnRemote) {
-      final remoteHost = await _hostService.insert(
-          details: {Keys.name: host.name, Keys.address: host.address, Keys.port: host.port, Keys.username: host.username, Keys.tagId: host.tag.id},
-          onRemote: true);
-      await _hostService.update(id: host.id, details: {Keys.remoteId: remoteHost.id, Keys.remoteUpdatedOn: remoteHost.updatedAt?.toLocal().toIso8601String()});
+    for (final localHost in hostsMissingOnRemote) {
+      final data = await _buildHostPayload(host: localHost, onRemote: true);
+      final remoteHost = await _hostService.insert(details: data, onRemote: true);
+      await _hostService
+          .update(id: localHost.id, details: {Keys.remoteId: remoteHost.id, Keys.remoteUpdatedOn: remoteHost.updatedAt?.toLocal().toIso8601String()});
     }
 
     var hostsMissingOnLocal = 0;
@@ -108,61 +125,61 @@ mixin MTerminalSync {
       if (localHost == null) {
         // create local host
         hostsMissingOnLocal++;
-        await _hostService.insert(details: {
-          Keys.name: remoteHost.name,
-          Keys.address: remoteHost.address,
-          Keys.port: remoteHost.port,
-          Keys.username: remoteHost.username,
-          Keys.tagId: remoteHost.tag.id,
-          Keys.remoteId: remoteHost.id,
-          Keys.remoteUpdatedOn: remoteHost.updatedAt?.toLocal().toIso8601String()
-        });
+        final data = await _buildHostPayload(host: remoteHost);
+        await _hostService.insert(details: data);
       } else if (localHost.localUpdatedOn != null) {
         if (localHost.localUpdatedOn!.isBefore(remoteHost.updatedAt!)) {
           // update local
           remoteHostUpdatedOnLocal++;
-          await _hostService.update(id: localHost.id, details: {
-            Keys.name: remoteHost.name,
-            Keys.address: remoteHost.address,
-            Keys.port: remoteHost.port,
-            Keys.username: remoteHost.username,
-            Keys.tagId: remoteHost.tag.id,
-            Keys.localUpdatedOn: null,
-            Keys.remoteUpdatedOn: remoteHost.updatedAt?.toLocal().toIso8601String()
-          });
+          final data = await _buildHostPayload(host: remoteHost, localExists: true);
+          await _hostService.update(id: localHost.id, details: data);
         } else {
           // update remote
           localHostUpdatedOnRemote++;
-          final updatedRemoteHost = await _hostService.update(
-              id: remoteHost.id,
-              details: {
-                Keys.name: remoteHost.name,
-                Keys.address: remoteHost.address,
-                Keys.port: remoteHost.port,
-                Keys.username: remoteHost.username,
-                Keys.tagId: remoteHost.tag.id
-              },
-              onRemote: true);
+          final data = await _buildHostPayload(host: localHost, onRemote: true);
+          final updatedRemoteHost = await _hostService.update(id: remoteHost.id, details: data, onRemote: true);
           await _hostService
               .update(id: localHost.id, details: {Keys.localUpdatedOn: null, Keys.remoteUpdatedOn: updatedRemoteHost.updatedAt?.toLocal().toIso8601String()});
         }
       } else if (localHost.remoteUpdatedOn != null && (localHost.remoteUpdatedOn?.isBefore(remoteHost.updatedAt!) ?? false)) {
         remoteHostUpdatedOnLocal++;
-        await _hostService.update(id: localHost.id, details: {
-          Keys.name: remoteHost.name,
-          Keys.address: remoteHost.address,
-          Keys.port: remoteHost.port,
-          Keys.username: remoteHost.username,
-          Keys.tagId: remoteHost.tag.id,
-          Keys.localUpdatedOn: null,
-          Keys.remoteUpdatedOn: remoteHost.updatedAt?.toLocal().toIso8601String()
-        });
+        final data = await _buildHostPayload(host: remoteHost, localExists: true);
+        await _hostService.update(id: localHost.id, details: data);
       }
     }
 
-    print('New tags created on remote: ${hostsMissingOnRemote.length}');
-    print('New tags created on local: $hostsMissingOnLocal');
-    print('Local tags updated on remote: $localHostUpdatedOnRemote');
-    print('Remote tags updated on local: $remoteHostUpdatedOnLocal');
+    debugPrint('*************************************************');
+    debugPrint('New hosts created on remote: ${hostsMissingOnRemote.length}');
+    debugPrint('New hosts created on local: $hostsMissingOnLocal');
+    debugPrint('Local hosts updated on remote: $localHostUpdatedOnRemote');
+    debugPrint('Remote hosts updated on local: $remoteHostUpdatedOnLocal');
+    debugPrint('*************************************************');
+  }
+
+  static Future<Map<String, dynamic>> _buildHostPayload({required Host host, bool onRemote = false, bool localExists = false}) async {
+    final data = <String, dynamic>{
+      Keys.name: host.name,
+      Keys.address: host.address,
+      Keys.port: host.port,
+      Keys.username: host.username,
+    };
+    Tag? tag;
+    if (!onRemote) {
+      // 'host' is remoteHost
+      if (host.tag != null) {
+        tag = await _tagService.getByRemoteId(remoteId: host.tag!.id);
+      }
+      data.addAll({Keys.remoteId: host.id, Keys.remoteUpdatedOn: host.updatedAt?.toLocal().toIso8601String(), Keys.tagId: tag?.id});
+      if (localExists) {
+        data.addAll({Keys.localUpdatedOn: null});
+      }
+    } else {
+      // 'host' is localHost
+      if (host.tag != null) {
+        tag = await _tagService.getById(id: host.tag!.id);
+      }
+      data.addAll({Keys.tagId: tag?.remoteId});
+    }
+    return data;
   }
 }

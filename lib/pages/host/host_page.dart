@@ -49,7 +49,7 @@ class _HostPageState extends State<HostPage> {
                           margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
                           child: ActionTile(
                               title: host.name,
-                              subTitle: '#${host.tag.name}',
+                              subTitle: host.tag != null ? '#${host.tag!.name}' : '',
                               leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
                               actions: [
                                 IconButton(
