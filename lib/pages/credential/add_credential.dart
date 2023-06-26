@@ -72,12 +72,12 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                 : _addCredentialsView,
         persistentFooterButtons: [
           if (widget.credential != null)
-            TextButton(
+            IconButton(
                 onPressed: () {
                   _deleteCredential();
                 },
-                child: const Text('Delete Credential')),
-          ElevatedButton(
+                icon: const Icon(Icons.delete)),
+          FilledButton(
               onPressed: () {
                 if (_tabController.index == 0 || (widget.credential!.type == CredentialType.pemKey)) {
                   _addKey();
@@ -103,9 +103,6 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                 validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
               ),
               SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(
-                  name: Keys.privateKey, maxLines: 6, controller: _privateKeyTextController, decoration: const InputDecoration(label: Text('Private Key'))),
-              SizedBox(height: Device.margin(context)),
               TextButton(
                   onPressed: () async {
                     final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pem']);
@@ -121,7 +118,10 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                       }
                     }
                   },
-                  child: const Text('Select Private Key'))
+                  child: const Text('Select Private Key')),
+              SizedBox(height: Device.margin(context)),
+              FormBuilderTextField(
+                  name: Keys.privateKey, maxLines: 6, controller: _privateKeyTextController, decoration: const InputDecoration(label: Text('Private Key')))
             ],
           ),
         ),

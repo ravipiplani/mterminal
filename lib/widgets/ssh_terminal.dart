@@ -4,15 +4,18 @@ import 'dart:io';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
+import '../config/color_schemes_2.g.dart';
+import '../config/lottie_files.dart';
 import '../layout/device.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
 import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
-  if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
-  if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
+    if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
+    if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
 
 enum SSHConnectionState { connecting, connected, disconnected, failed }
 
@@ -185,13 +188,21 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
     }
   }
 
-  Widget get _inProgressIndicator => const Center(child: CircularProgressIndicator());
+  Widget get _inProgressIndicator => Center(
+          child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Lottie.asset(LottieFiles.connectingDots),
+          Text('Connecting', style: Theme.of(context).textTheme.displaySmall),
+          if (widget.host != null) Text(widget.host!.name, style: Theme.of(context).textTheme.titleLarge)
+        ],
+      ));
 
   Widget get _terminalView => TerminalView(
         terminal,
         controller: _terminalController,
         autofocus: true,
-        theme: TerminalThemes.whiteOnBlack,
+        theme: terminalWhiteOnBlack,
         padding: EdgeInsets.all(Device.margin(context) / 2),
         shortcuts: <LogicalKeySet, Intent>{
           LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyW): const CloseTerminalIntent(),

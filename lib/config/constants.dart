@@ -1,4 +1,4 @@
-const kOrgName = 'Melon';
+const kOrgName = 'Mayavi';
 const kAppName = 'mTerminal';
 const kDesktopConstrainedWidth = 540.0;
 const kDesktopColumns = 12;

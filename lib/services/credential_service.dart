@@ -11,7 +11,7 @@ class CredentialService {
   final _table = 'credentials';
 
   Future<List<Credential>> get({bool includeDeleted = false}) async {
-    final credentials = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+    final credentials = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
     return credentials.map((e) => Credential.fromJson(e)).toList();
   }
 

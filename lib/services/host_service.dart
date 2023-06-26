@@ -26,7 +26,7 @@ class HostService {
       if (includeDeleted) {
         hosts = await _database.query(_table);
       } else {
-        hosts = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+        hosts = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
       }
       hosts = await _enrichHosts(hosts as List<Map<String, dynamic>>);
     }

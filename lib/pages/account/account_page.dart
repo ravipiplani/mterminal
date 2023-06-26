@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -18,6 +19,8 @@ import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../services/credential_service.dart';
+import '../../services/tag_service.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
@@ -37,6 +40,7 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
+  final _credentialService = CredentialService();
 
   @override
   void initState() {
@@ -105,8 +109,8 @@ class _AccountPageState extends State<AccountPage> {
           if (!kIsWeb) ...[
             SizedBox(height: Device.margin(context)),
             _syncCard,
-            // SizedBox(height: Device.margin(context)),
-            // _exportCard,
+            SizedBox(height: Device.margin(context)),
+            _manageCredentials,
             // SizedBox(height: Device.margin(context)),
             // _importCard
           ]
@@ -160,46 +164,40 @@ class _AccountPageState extends State<AccountPage> {
             );
           }));
 
-  Widget get _exportCard => TitleCard(
-      title: 'Export',
+  Widget get _manageCredentials => TitleCard(
+      title: 'Export/Import Credentials',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Export all the hosts and credentials to share with your team.'),
+          const Text('As a security measure, we do not save your credentials on our servers. You can share them with your team by exporting.'),
           SizedBox(height: Device.margin(context)),
-          FilledButton.tonal(
-              onPressed: () async {
-                final result = await FilePicker.platform.getDirectoryPath();
-                if (result != null) {
-                  final databasePath = await Helper.getDatabasePath();
-                  final file = File(databasePath);
-                  final exportFileName = join(result, '${kAppName.toLowerCase()}.${kOrgName.toLowerCase()}');
-                  await file.copy(exportFileName);
-                  Get.snackbar('Exported successfully.', exportFileName, snackPosition: SnackPosition.BOTTOM);
-                }
-              },
-              child: const Text('Export')),
-        ],
-      ));
-
-  Widget get _importCard => TitleCard(
-      title: 'Import',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Import all the hosts and credentials.'),
-          SizedBox(height: Device.margin(context)),
-          FilledButton.tonal(
-              onPressed: () async {
-                final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['melon']);
-                if (result != null) {
-                  final file = File(result.files.single.path!);
-                  final databasePath = await Helper.getDatabasePath();
-                  await file.copy(databasePath);
-                  Get.snackbar('Imported successfully.', file.path, snackPosition: SnackPosition.BOTTOM);
-                }
-              },
-              child: const Text('Import')),
+          Row(
+            children: [
+              FilledButton.tonal(
+                  onPressed: () async {
+                    final result = await FilePicker.platform.getDirectoryPath();
+                    if (result != null) {
+                      final credentials = await _credentialService.get();
+                      final exportFileName = join(result, 'credentials.${kAppName.toLowerCase()}');
+                      final file = await File(exportFileName).create(exclusive: false);
+                      var content = [];
+                      for (final credential in credentials) {
+                        content.add(jsonEncode(credential.toJson()));
+                      }
+                      file.writeAsString(jsonEncode(content), mode: FileMode.write);
+                      Get.showSnackbar(const GetSnackBar(
+                        message: 'Exported successfully.',
+                        icon: Icon(Icons.done),
+                        duration: Duration(seconds: 5),
+                      ));
+                      Get.snackbar('Exported successfully.', exportFileName, snackPosition: SnackPosition.BOTTOM);
+                    }
+                  },
+                  child: const Text('Export Credentials')),
+              const Spacer(),
+              TextButton.icon(onPressed: () {}, icon: const Icon(Icons.upload), label: const Text('Import Credentials')),
+            ],
+          ),
         ],
       ));
 

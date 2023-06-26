@@ -25,7 +25,7 @@ class TagService {
         tags = await _database.query(_table);
       }
       else {
-        tags = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+        tags = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
       }
     }
     return tags.map((e) => Tag.fromJson(e)).toList();
