@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
 import '../../app_router.dart';
+import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
@@ -13,6 +14,7 @@ import '../account/account_page.dart';
 import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
 import '../host/host_page.dart';
+import '../shortcut/shortcut_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -34,7 +36,7 @@ class _HomePageState extends State<HomePage> {
     const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
   ];
   final _destinations = <Widget>[
-    if (!kIsWeb) ...[const HostPage(), const Placeholder(), const CredentialPage()],
+    if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const CredentialPage()],
     const AccountPage(),
     const BillingPage()
   ];
@@ -102,51 +104,65 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget get _navigationRail {
-    return NavigationRail(
-      extended: Device.isDesktop(context),
-      useIndicator: true,
-      leading: Column(
-        children: [
-          SizedBox(height: Device.margin(context)),
-          Logo(onlyIcon: Device.isMobile(context)),
-          Padding(
-            padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
-            child: Divider(
-              color: Theme.of(context).colorScheme.secondaryContainer,
-            ),
-          )
+    return Container(
+      decoration: const BoxDecoration(
+          gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        stops: [0.5, 0.9],
+        colors: [
+          kPrimaryDark,
+          kTertiaryDark,
         ],
-      ),
-      destinations: _navigationRailDestinations,
-      selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
-      onDestinationSelected: (index) {
-        _readAppProvider.selectedNavigationRailIndex = index;
-        _readAppProvider.selectedTerminal = null;
-      },
-      trailing: ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.only(top: Device.margin(context)),
-        children: _readAppProvider.activeTerminals.map((sshTerminal) {
-          final index = (sshTerminal.key as ValueKey<int>).value;
-          return ListTile(
-            selectedTileColor: Colors.black,
-            dense: true,
-            selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
-            selected: _watchAppProvider.selectedTerminal == index,
-            title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-            onTap: () {
-              _readAppProvider.selectedNavigationRailIndex = null;
-              _readAppProvider.selectedTerminal = index;
-            },
-            trailing: IconButton(
-                icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-                onPressed: () {
-                  _readAppProvider.selectedTerminal = null;
-                  _readAppProvider.selectedNavigationRailIndex = 0;
-                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                }),
-          );
-        }).toList(),
+      )),
+      child: NavigationRail(
+        extended: Device.isDesktop(context),
+        useIndicator: true,
+        backgroundColor: Colors.transparent,
+        selectedLabelTextStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+        leading: Column(
+          children: [
+            SizedBox(height: Device.margin(context)),
+            Logo(onlyIcon: Device.isMobile(context)),
+            Padding(
+              padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
+              child: Divider(
+                color: Theme.of(context).colorScheme.secondaryContainer,
+              ),
+            )
+          ],
+        ),
+        destinations: _navigationRailDestinations,
+        selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
+        onDestinationSelected: (index) {
+          _readAppProvider.selectedNavigationRailIndex = index;
+          _readAppProvider.selectedTerminal = null;
+        },
+        trailing: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.only(top: Device.margin(context)),
+          children: _readAppProvider.activeTerminals.map((sshTerminal) {
+            final index = (sshTerminal.key as ValueKey<int>).value;
+            return ListTile(
+              selectedTileColor: Colors.black,
+              dense: true,
+              selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+              selected: _watchAppProvider.selectedTerminal == index,
+              title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+              onTap: () {
+                _readAppProvider.selectedNavigationRailIndex = null;
+                _readAppProvider.selectedTerminal = index;
+              },
+              trailing: IconButton(
+                  icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+                  onPressed: () {
+                    _readAppProvider.selectedTerminal = null;
+                    _readAppProvider.selectedNavigationRailIndex = 0;
+                    _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                  }),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

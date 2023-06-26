@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/images.dart';
 import '../../layout/device.dart';
 import '../../models/host.dart';
 import '../../reactive/providers/app_provider.dart';
@@ -40,7 +41,7 @@ class _HostPageState extends State<HostPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                return const Center(child: Text('No hosts found.'));
+                return Center(child: Image(image: const AssetImage(Images.addTask), width: Device.grid(context) * 2,));
               }
               return Wrap(
                 children: snapshot.data!

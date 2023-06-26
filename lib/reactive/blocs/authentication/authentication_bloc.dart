@@ -21,7 +21,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   Future<void> _onSignUpEvent(SignUpEvent event, Emitter<AuthenticationState> emit) async {
     emit(SigningUpState());
     try {
-      await _authService.signUp(email: event.email, password: event.password);
+      await _authService.signUp(data: event.data);
       emit(SignedUpState());
     } on Exception catch (e) {
       emit(SigningUpErrorState(message: e.toString()));

@@ -13,9 +13,9 @@ import 'user_service.dart';
 class AuthenticationService {
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
 
-  Future<bool> signUp({required String email, required String password}) async {
+  Future<bool> signUp({required Map<String, dynamic> data}) async {
     try {
-      await _client.post(Endpoint.authSignUp, data: {Keys.email: email, Keys.password: password});
+      await _client.post(Endpoint.authSignUp, data: data);
       return true;
     } on DioException catch (e) {
       throw ApiException(e.message);

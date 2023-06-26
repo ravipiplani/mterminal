@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
+import '../../config/images.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../services/credential_service.dart';
@@ -35,7 +36,7 @@ class _CredentialPageState extends State<CredentialPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                return const Center(child: Text('No credentials found.'));
+                return Center(child: Image(image: const AssetImage(Images.secureFiles), width: Device.grid(context) * 2,));
               }
               return Wrap(
                 children: snapshot.data!

@@ -3,12 +3,11 @@ part of 'authentication_bloc.dart';
 abstract class AuthenticationEvent {}
 
 class SignUpEvent extends AuthenticationEvent {
-  SignUpEvent({required this.email, required this.password});
+  SignUpEvent({required this.data});
 
-  final String email;
-  final String password;
+  final Map<String, dynamic> data;
 
-  List<Object> get props => [email];
+  List<Object> get props => [data];
 }
 
 class LogInEvent extends AuthenticationEvent {

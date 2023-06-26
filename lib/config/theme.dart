@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'color_schemes.g.dart';
+import 'color_schemes_2.g.dart';
 import 'colors.dart';
 import 'constants.dart';
 
@@ -15,6 +15,7 @@ ThemeData _buildLightTheme() {
     tabBarTheme: base.tabBarTheme.copyWith(
       labelPadding: const EdgeInsets.symmetric(vertical: kPadding * 2),
     ),
+    scaffoldBackgroundColor: Colors.white,
     inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
     filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
@@ -22,7 +23,6 @@ ThemeData _buildLightTheme() {
             shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius)))))),
     floatingActionButtonTheme:
         base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0),
-    cardTheme: base.cardTheme.copyWith(color: Colors.white, surfaceTintColor: Colors.white),
   );
 }
 

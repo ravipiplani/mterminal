@@ -100,6 +100,28 @@ class _SignupPageState extends State<SignupPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             FormBuilderTextField(
+              name: Keys.firstName,
+              decoration: const InputDecoration(label: Text('FIRST NAME')),
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+              ]),
+              onSubmitted: (value) {
+                _validateEmailStage();
+              },
+            ),
+            SizedBox(height: Device.margin(context)),
+            FormBuilderTextField(
+              name: Keys.lastName,
+              decoration: const InputDecoration(label: Text('LAST NAME')),
+              validator: FormBuilderValidators.compose([
+                FormBuilderValidators.required(),
+              ]),
+              onSubmitted: (value) {
+                _validateEmailStage();
+              },
+            ),
+            SizedBox(height: Device.margin(context)),
+            FormBuilderTextField(
               name: Keys.email,
               decoration: const InputDecoration(label: Text('EMAIL')),
               validator: FormBuilderValidators.compose([
@@ -107,7 +129,7 @@ class _SignupPageState extends State<SignupPage> {
                 FormBuilderValidators.email(errorText: 'Please enter a valid email address.'),
               ]),
               onSubmitted: (value) {
-                _validateEmail();
+                _validateEmailStage();
               },
             ),
             if (_currentStep == SignUpStep.password)
@@ -137,7 +159,7 @@ class _SignupPageState extends State<SignupPage> {
                       ? null
                       : () {
                           if (_currentStep == SignUpStep.email) {
-                            _validateEmail();
+                            _validateEmailStage();
                           } else if (_currentStep == SignUpStep.password) {
                             _trySignUp();
                           }
@@ -162,8 +184,8 @@ class _SignupPageState extends State<SignupPage> {
     });
   }
 
-  void _validateEmail() {
-    if (_fbKeySignUp.currentState!.fields[Keys.email]?.validate() ?? false) {
+  void _validateEmailStage() {
+    if (_fbKeySignUp.currentState!.saveAndValidate()) {
       setState(() {
         _currentStep = SignUpStep.password;
       });
@@ -173,7 +195,7 @@ class _SignupPageState extends State<SignupPage> {
   void _trySignUp() {
     if (_fbKeySignUp.currentState!.saveAndValidate()) {
       final values = _fbKeySignUp.currentState!.value;
-      BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(email: values[Keys.email], password: values[Keys.password]));
+      BlocProvider.of<AuthenticationBloc>(context).add(SignUpEvent(data: values));
     }
   }
 
