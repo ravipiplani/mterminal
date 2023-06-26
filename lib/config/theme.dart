@@ -20,9 +20,7 @@ ThemeData _buildLightTheme() {
     filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
             padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonVerticalPadding, horizontal: 16.0)),
-            shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius)))))),
-    floatingActionButtonTheme:
-        base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0),
+            shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius))))))
   );
 }
 

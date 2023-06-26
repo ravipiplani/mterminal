@@ -110,9 +110,7 @@ class _AccountPageState extends State<AccountPage> {
             SizedBox(height: Device.margin(context)),
             _syncCard,
             SizedBox(height: Device.margin(context)),
-            _manageCredentials,
-            // SizedBox(height: Device.margin(context)),
-            // _importCard
+            _manageCredentials
           ]
         ],
       ),
@@ -187,15 +185,31 @@ class _AccountPageState extends State<AccountPage> {
                       file.writeAsString(jsonEncode(content), mode: FileMode.write);
                       Get.showSnackbar(const GetSnackBar(
                         message: 'Exported successfully.',
-                        icon: Icon(Icons.done),
+                        icon: Icon(Icons.done, color: Colors.green,),
                         duration: Duration(seconds: 5),
                       ));
-                      Get.snackbar('Exported successfully.', exportFileName, snackPosition: SnackPosition.BOTTOM);
                     }
                   },
                   child: const Text('Export Credentials')),
               const Spacer(),
-              TextButton.icon(onPressed: () {}, icon: const Icon(Icons.upload), label: const Text('Import Credentials')),
+              TextButton.icon(onPressed: () async {
+                final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
+                if (result != null) {
+                  final file = File(result.files.single.path!);
+                  final content = await file.readAsString();
+                  final credentials = jsonDecode(content);
+                  for (final credential in credentials) {
+                    final data = jsonDecode(credential);
+                    data.remove('id');
+                    await _credentialService.insert(details: data);
+                  }
+                  Get.showSnackbar(const GetSnackBar(
+                    message: 'Imported successfully.',
+                    icon: Icon(Icons.done, color: Colors.green,),
+                    duration: Duration(seconds: 5),
+                  ));
+                }
+              }, icon: const Icon(Icons.upload), label: const Text('Import Credentials')),
             ],
           ),
         ],

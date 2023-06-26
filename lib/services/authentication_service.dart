@@ -6,6 +6,7 @@ import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/api_exception.dart';
 import '../utilities/helper.dart';
+import '../utilities/mterminal_sync.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';
 import 'user_service.dart';
@@ -29,6 +30,7 @@ class AuthenticationService {
       await Preferences.setString(Keys.accessToken, data[Keys.access]);
       await Preferences.setString(Keys.refreshToken, data[Keys.refresh]);
       await UserService().me();
+      await MTerminalSync.start;
       return true;
     } on DioException catch (e) {
       if (e.response != null && e.response!.statusCode == 401) {
@@ -40,6 +42,7 @@ class AuthenticationService {
 
   Future<bool> logOut() async {
     try {
+      await MTerminalSync.start;
       await _client.post(Endpoint.authLogOut, data: {Keys.refresh: Preferences.getString(Keys.refreshToken)});
       Helper.logOut();
       return true;

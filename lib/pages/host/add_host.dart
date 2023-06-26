@@ -13,6 +13,7 @@ import '../../models/tag.dart';
 import '../../services/credential_service.dart';
 import '../../services/host_service.dart';
 import '../../services/tag_service.dart';
+import '../../utilities/mterminal_sync.dart';
 import '../credential/add_credential.dart';
 import '../tag/add_tag.dart';
 
@@ -58,15 +59,14 @@ class _AddHostState extends State<AddHost> {
         actions: [const Icon(Icons.computer), SizedBox(width: Device.margin(context))],
       ),
       body: _body,
-      persistentFooterAlignment: AlignmentDirectional.center,
       persistentFooterButtons: [
         if (widget.host != null)
-          TextButton(
+          IconButton(
               onPressed: () {
                 _deleteHost();
               },
-              child: const Text('Delete Host')),
-        TextButton(
+              icon: const Icon(Icons.delete)),
+        FilledButton(
             onPressed: () async {
               if (_addHostForm.currentState!.saveAndValidate()) {
                 final data = <String, dynamic>{};
@@ -77,6 +77,7 @@ class _AddHostState extends State<AddHost> {
                   } else {
                     await _hostService.insert(details: data);
                   }
+                  MTerminalSync.start;
                   _goBack();
                   Get.snackbar('Host ${widget.host != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
                 } on DatabaseException catch (e) {
@@ -200,6 +201,7 @@ class _AddHostState extends State<AddHost> {
               ElevatedButton(
                   onPressed: () async {
                     await _hostService.delete(id: widget.host!.id);
+                    MTerminalSync.start;
                     Get.back();
                     _goBack();
                     Get.snackbar('Host deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);

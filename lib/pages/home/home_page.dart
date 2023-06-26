@@ -9,11 +9,13 @@ import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/preferences.dart';
 import '../../widgets/logo.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
 import '../host/host_page.dart';
+import '../sftp/sftp_page.dart';
 import '../shortcut/shortcut_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -30,13 +32,14 @@ class _HomePageState extends State<HomePage> {
     if (!kIsWeb) ...[
       const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
       const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
+      const NavigationRailDestination(icon: Icon(Icons.file_open), label: Text('SFTP')),
       const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
     ],
     const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
     const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
   ];
   final _destinations = <Widget>[
-    if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const CredentialPage()],
+    if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const SFTPPage(), const CredentialPage()],
     const AccountPage(),
     const BillingPage()
   ];

@@ -9,7 +9,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/constants.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
+import '../services/host_service.dart';
+import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
+import 'mterminal_sync.dart';
 import 'preferences.dart';
 
 class Helper {
@@ -140,6 +143,8 @@ class Helper {
 
   static Future<void> logOut() async {
     await Preferences.clear();
+    await HostService().deleteAll();
+    await TagService().deleteAll();
   }
 }
 

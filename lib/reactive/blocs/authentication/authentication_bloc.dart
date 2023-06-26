@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import '../../../services/authentication_service.dart';
+import '../../../utilities/mterminal_sync.dart';
 
 part 'authentication_event.dart';
 part 'authentication_state.dart';

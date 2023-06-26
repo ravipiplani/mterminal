@@ -8,6 +8,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/tag.dart';
 import '../../services/tag_service.dart';
+import '../../utilities/mterminal_sync.dart';
 
 class AddTag extends StatefulWidget {
   const AddTag({super.key, this.tag, this.callback});
@@ -46,15 +47,14 @@ class _AddTagState extends State<AddTag> {
         actions: [const Icon(Icons.tag), SizedBox(width: Device.margin(context))],
       ),
       body: _body,
-      persistentFooterAlignment: AlignmentDirectional.center,
       persistentFooterButtons: [
         if (widget.tag != null)
-          TextButton(
+          IconButton(
               onPressed: () {
                 _deleteTag();
               },
-              child: const Text('Delete Tag')),
-        TextButton(
+              icon: const Icon(Icons.delete)),
+        FilledButton(
             onPressed: () async {
               if (_addTagFormKey.currentState!.saveAndValidate()) {
                 final data = <String, dynamic>{};
@@ -65,6 +65,7 @@ class _AddTagState extends State<AddTag> {
                   } else {
                     await _tagService.insert(details: data);
                   }
+                  MTerminalSync.start;
                   _goBack();
                   Get.snackbar('Tag ${widget.tag != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
                 } on DatabaseException catch (e) {
@@ -121,6 +122,7 @@ class _AddTagState extends State<AddTag> {
               ElevatedButton(
                   onPressed: () async {
                     await _tagService.delete(id: widget.tag!.id);
+                    MTerminalSync.start;
                     Get.back();
                     _goBack();
                     Get.snackbar('Tag deleted successfully.', widget.tag!.name, snackPosition: SnackPosition.BOTTOM);

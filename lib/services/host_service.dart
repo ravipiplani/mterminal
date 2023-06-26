@@ -1,4 +1,3 @@
-import 'package:intl/intl.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
@@ -58,7 +57,9 @@ class HostService {
           await _client.patch(Endpoint.host.replaceAll(':id', id.toString()), data: details, queryParameters: {if (includeDeleted) Keys.includeDeleted: true});
       hostData = response.data as Map<String, dynamic>;
     } else {
-      await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
+      final data = Map<String, dynamic>.from(details);
+      data.addAll({Keys.localUpdatedOn: DateTime.now().toLocal().toIso8601String()});
+      await _database.update(_table, data, where: 'id = ?', whereArgs: [id]);
       final hosts = await _database.query(_table, where: 'id = ?', whereArgs: [id]);
       hostData = hosts.first;
     }
@@ -67,7 +68,8 @@ class HostService {
 
   Future<void> delete({required int id}) async {
     const uuid = Uuid();
-    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedAt: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
+    await _database.update(
+        _table, {Keys.name: uuid.v4(), Keys.localUpdatedOn: DateTime.now().toLocal().toIso8601String(), Keys.deletedAt: DateTime.now().toLocal().toIso8601String()},
         where: 'id = ?', whereArgs: [id]);
   }
 
@@ -91,5 +93,9 @@ class HostService {
       enrichedHosts.add(tempHost);
     }
     return enrichedHosts;
+  }
+
+  Future<void> deleteAll() async {
+    await _database.delete(_table);
   }
 }
