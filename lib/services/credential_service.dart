@@ -36,7 +36,7 @@ class CredentialService {
 
   Future<void> delete({required int id}) async {
     const uuid = Uuid();
-    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedOn: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
+    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedAt: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
         where: 'id = ?', whereArgs: [id]);
   }
 }

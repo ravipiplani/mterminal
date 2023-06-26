@@ -20,7 +20,7 @@ class Host {
       required this.id,
       required this.name,
       this.tag,
-      this.deletedOn});
+      this.deletedAt});
 
   factory Host.fromJson(Map<String, dynamic> json) => _$HostFromJson(json);
 
@@ -31,8 +31,8 @@ class Host {
   final String username;
   final Credential? credential;
   final Tag? tag;
-  @JsonKey(name: Keys.deletedOn)
-  final DateTime? deletedOn;
+  @JsonKey(name: Keys.deletedAt)
+  final DateTime? deletedAt;
   @JsonKey(name: Keys.remoteId)
   final int? remoteId;
   @JsonKey(name: Keys.localUpdatedOn)
@@ -53,7 +53,7 @@ class Host {
         username: username,
         credential: credential,
         tag: tag,
-        deletedOn: deletedOn,
+        deletedAt: deletedAt,
         remoteId: remoteId,
         localUpdatedOn: localUpdatedOn,
         remoteUpdatedOn: remoteUpdatedOn,
@@ -62,6 +62,6 @@ class Host {
 
   @override
   String toString() {
-    return 'Host{id: $id, name: $name, address: $address, port: $port, username: $username, credential: $credential, tag: $tag, deletedOn: $deletedOn, remoteId: $remoteId, localUpdatedOn: $localUpdatedOn, remoteUpdatedOn: $remoteUpdatedOn, updatedAt: $updatedAt}';
+    return 'Host{id: $id, name: $name, address: $address, port: $port, username: $username, credential: $credential, tag: $tag, deletedAt: $deletedAt, remoteId: $remoteId, localUpdatedOn: $localUpdatedOn, remoteUpdatedOn: $remoteUpdatedOn, updatedAt: $updatedAt}';
   }
 }

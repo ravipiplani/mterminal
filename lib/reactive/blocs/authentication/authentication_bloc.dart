@@ -43,8 +43,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     try {
       await _authService.logOut();
       emit(LoggedOutState());
-    } on Exception catch (e) {
-      emit(LoggingOutErrorState(message: e.toString()));
+    } on Exception {
+      emit(LoggedOutState());
     }
   }
 }

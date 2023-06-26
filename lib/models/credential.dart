@@ -13,7 +13,7 @@ enum CredentialType {
 
 @JsonSerializable()
 class Credential {
-  Credential({required this.id, required this.name, required this.type, this.password, this.privateKey, this.deletedOn});
+  Credential({required this.id, required this.name, required this.type, this.password, this.privateKey, this.deletedAt});
 
   factory Credential.fromJson(Map<String, dynamic> json) => _$CredentialFromJson(json);
 
@@ -23,13 +23,13 @@ class Credential {
   final String? password;
   @JsonKey(name: Keys.privateKey)
   final String? privateKey;
-  @JsonKey(name: Keys.deletedOn)
-  final DateTime? deletedOn;
+  @JsonKey(name: Keys.deletedAt)
+  final DateTime? deletedAt;
 
   Map<String, dynamic> toJson() => _$CredentialToJson(this);
 
   @override
   String toString() {
-    return 'Credential{id: $id, name: $name, type: $type, deletedOn: $deletedOn}';
+    return 'Credential{id: $id, name: $name, type: $type, deletedAt: $deletedAt}';
   }
 }

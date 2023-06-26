@@ -42,7 +42,7 @@ class ActionTile extends StatelessWidget {
               )),
               if (actions.isNotEmpty) ...[...actions, SizedBox(width: Device.margin(context))],
               Container(
-                color: Theme.of(context).primaryColor,
+                color: Theme.of(context).colorScheme.primary,
                 padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                 child: IconButton(icon: Icon(trailingIcon, color: Colors.white), onPressed: onIconPressed),
               )

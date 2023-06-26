@@ -8,7 +8,6 @@ import '../../app_router.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/mterminal_sync.dart';
 import '../../widgets/logo.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';

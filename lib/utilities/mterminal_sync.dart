@@ -47,14 +47,18 @@ mixin MTerminalSync {
         Create on remote where remote_id is null
         Update local or remote based on updated_on timestamp
      */
-    final remoteTags = await _tagService.get(onRemote: true);
-    final localTags = await _tagService.get();
+    final remoteTags = await _tagService.get(onRemote: true, includeDeleted: true);
+    final localTags = await _tagService.get(includeDeleted: true);
 
     // create new local tags on remote
     final tagsMissingOnRemote = localTags.where((element) => element.remoteId == null).toList();
-    for (final tag in tagsMissingOnRemote) {
-      final remoteTag = await _tagService.insert(details: {Keys.name: tag.name}, onRemote: true);
-      await _tagService.update(id: tag.id, details: {Keys.remoteId: remoteTag.id, Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String()});
+    for (final localTag in tagsMissingOnRemote) {
+      final remoteTag = await _tagService.insert(details: {Keys.name: localTag.name, Keys.deletedAt: localTag.deletedAt?.toIso8601String()}, onRemote: true);
+      await _tagService.update(id: localTag.id, details: {
+        Keys.remoteId: remoteTag.id,
+        Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String(),
+        Keys.deletedAt: remoteTag.deletedAt?.toLocal().toIso8601String()
+      });
     }
 
     var tagsMissingOnLocal = 0;
@@ -65,27 +69,41 @@ mixin MTerminalSync {
       if (localTag == null) {
         // create local tag
         tagsMissingOnLocal++;
-        await _tagService
-            .insert(details: {Keys.name: remoteTag.name, Keys.remoteId: remoteTag.id, Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String()});
+        await _tagService.insert(details: {
+          Keys.name: remoteTag.name,
+          Keys.remoteId: remoteTag.id,
+          Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String(),
+          Keys.deletedAt: remoteTag.deletedAt?.toLocal().toIso8601String()
+        });
       } else if (localTag.localUpdatedOn != null) {
         if (localTag.localUpdatedOn!.isBefore(remoteTag.updatedAt!)) {
           // update local
           remoteTagUpdatedOnLocal++;
-          await _tagService.update(
-              id: localTag.id,
-              details: {Keys.name: remoteTag.name, Keys.localUpdatedOn: null, Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String()});
+          await _tagService.update(id: localTag.id, details: {
+            Keys.name: remoteTag.name,
+            Keys.localUpdatedOn: null,
+            Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String(),
+            Keys.deletedAt: remoteTag.deletedAt?.toLocal().toIso8601String()
+          });
         } else {
           // update remote
           localTagUpdatedOnRemote++;
-          final updatedRemoteTag = await _tagService.update(id: remoteTag.id, details: {Keys.name: localTag.name}, onRemote: true);
-          await _tagService
-              .update(id: localTag.id, details: {Keys.localUpdatedOn: null, Keys.remoteUpdatedOn: updatedRemoteTag.updatedAt?.toLocal().toIso8601String()});
+          final updatedRemoteTag = await _tagService.update(
+              id: remoteTag.id, details: {Keys.name: localTag.name, Keys.deletedAt: localTag.deletedAt?.toIso8601String()}, includeDeleted: true, onRemote: true);
+          await _tagService.update(id: localTag.id, details: {
+            Keys.localUpdatedOn: null,
+            Keys.remoteUpdatedOn: updatedRemoteTag.updatedAt?.toLocal().toIso8601String(),
+            Keys.deletedAt: updatedRemoteTag.deletedAt?.toLocal().toIso8601String()
+          });
         }
       } else if (localTag.remoteUpdatedOn != null && (localTag.remoteUpdatedOn?.isBefore(remoteTag.updatedAt!) ?? false)) {
         remoteTagUpdatedOnLocal++;
-        await _tagService.update(
-            id: localTag.id,
-            details: {Keys.name: remoteTag.name, Keys.localUpdatedOn: null, Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String()});
+        await _tagService.update(id: localTag.id, details: {
+          Keys.name: remoteTag.name,
+          Keys.localUpdatedOn: null,
+          Keys.remoteUpdatedOn: remoteTag.updatedAt?.toLocal().toIso8601String(),
+          Keys.deletedAt: remoteTag.deletedAt?.toLocal().toIso8601String()
+        });
       }
     }
 
@@ -105,8 +123,8 @@ mixin MTerminalSync {
         Create on remote where remote_id is null
         Update local or remote based on updated_on timestamp
      */
-    final remoteHosts = await _hostService.get(onRemote: true);
-    final localHosts = await _hostService.get();
+    final remoteHosts = await _hostService.get(onRemote: true, includeDeleted: true);
+    final localHosts = await _hostService.get(includeDeleted: true);
 
     // create new local hosts on remote
     final hostsMissingOnRemote = localHosts.where((element) => element.remoteId == null).toList();
@@ -137,7 +155,7 @@ mixin MTerminalSync {
           // update remote
           localHostUpdatedOnRemote++;
           final data = await _buildHostPayload(host: localHost, onRemote: true);
-          final updatedRemoteHost = await _hostService.update(id: remoteHost.id, details: data, onRemote: true);
+          final updatedRemoteHost = await _hostService.update(id: remoteHost.id, details: data, includeDeleted: true, onRemote: true);
           await _hostService
               .update(id: localHost.id, details: {Keys.localUpdatedOn: null, Keys.remoteUpdatedOn: updatedRemoteHost.updatedAt?.toLocal().toIso8601String()});
         }
@@ -162,6 +180,7 @@ mixin MTerminalSync {
       Keys.address: host.address,
       Keys.port: host.port,
       Keys.username: host.username,
+      Keys.deletedAt: host.deletedAt?.toLocal().toIso8601String()
     };
     Tag? tag;
     if (!onRemote) {

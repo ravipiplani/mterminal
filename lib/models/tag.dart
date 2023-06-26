@@ -6,14 +6,14 @@ part 'tag.g.dart';
 
 @JsonSerializable()
 class Tag {
-  Tag({this.updatedAt, this.remoteId, this.localUpdatedOn, this.remoteUpdatedOn, required this.id, required this.name, this.deletedOn});
+  Tag({this.updatedAt, this.remoteId, this.localUpdatedOn, this.remoteUpdatedOn, required this.id, required this.name, this.deletedAt});
 
   factory Tag.fromJson(Map<String, dynamic> json) => _$TagFromJson(json);
 
   final int id;
   final String name;
-  @JsonKey(name: Keys.deletedOn)
-  final DateTime? deletedOn;
+  @JsonKey(name: Keys.deletedAt)
+  final DateTime? deletedAt;
   @JsonKey(name: Keys.remoteId)
   final int? remoteId;
   @JsonKey(name: Keys.localUpdatedOn)
@@ -27,6 +27,6 @@ class Tag {
 
   @override
   String toString() {
-    return 'Tag{id: $id, name: $name, deletedOn: $deletedOn, $remoteId, localUpdatedOn: $localUpdatedOn, remoteUpdatedOn: $remoteUpdatedOn, updatedAt: $updatedAt}';
+    return 'Tag{id: $id, name: $name, deletedAt: $deletedAt, $remoteId, localUpdatedOn: $localUpdatedOn, remoteUpdatedOn: $remoteUpdatedOn, updatedAt: $updatedAt}';
   }
 }

@@ -28,9 +28,9 @@ Host _$HostFromJson(Map<String, dynamic> json) => Host(
       tag: json['tag'] == null
           ? null
           : Tag.fromJson(json['tag'] as Map<String, dynamic>),
-      deletedOn: json['deleted_on'] == null
+      deletedAt: json['deleted_at'] == null
           ? null
-          : DateTime.parse(json['deleted_on'] as String),
+          : DateTime.parse(json['deleted_at'] as String),
     );
 
 Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
@@ -41,7 +41,7 @@ Map<String, dynamic> _$HostToJson(Host instance) => <String, dynamic>{
       'username': instance.username,
       'credential': instance.credential,
       'tag': instance.tag,
-      'deleted_on': instance.deletedOn?.toIso8601String(),
+      'deleted_at': instance.deletedAt?.toIso8601String(),
       'remote_id': instance.remoteId,
       'local_updated_on': instance.localUpdatedOn?.toIso8601String(),
       'remote_updated_on': instance.remoteUpdatedOn?.toIso8601String(),

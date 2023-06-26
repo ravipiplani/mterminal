@@ -43,8 +43,9 @@ class AuthenticationService {
       await _client.post(Endpoint.authLogOut, data: {Keys.refresh: Preferences.getString(Keys.refreshToken)});
       Helper.logOut();
       return true;
-    } on DioException catch (e) {
-      throw ApiException(e.message);
+    } on DioException {
+      Helper.logOut();
+      return true;
     }
   }
 }

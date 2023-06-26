@@ -17,6 +17,7 @@ import '../../models/app_device.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
@@ -34,22 +35,38 @@ class AccountPage extends StatefulWidget {
 }
 
 class _AccountPageState extends State<AccountPage> {
-  late User _user;
+  User? _user;
+  late AppProvider _watchAppProvider;
 
   @override
   void initState() {
-    _user = GetMterminal.user();
-    BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
+    try {
+      _user = GetMterminal.user();
+      BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
+    } on Exception {
+      _user = null;
+    }
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    _watchAppProvider = context.watch<AppProvider>();
+    if (!_watchAppProvider.isLoggedIn) {
+      return Center(
+        child: FilledButton(
+          onPressed: () {
+            Get.toNamed(AppRouter.authLoginPageRoute);
+          },
+          child: const Text('Get Started'),
+        ),
+      );
+    }
     return Container(
       padding: EdgeInsets.all(Device.margin(context)),
       child: Column(
         children: [
-          TitleCard(title: 'Ravi Piplani', child: _licenseView),
+          TitleCard(title: '${_user!.firstName} ${_user!.lastName}', child: _licenseView),
           SizedBox(height: Device.margin(context)),
           TitleCard(
               title: 'Account',
@@ -58,8 +75,8 @@ class _AccountPageState extends State<AccountPage> {
                 children: [
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(child: Text(_user.email.substring(0, 1).toUpperCase())),
-                    title: Text(_user.email),
+                    leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
+                    title: Text(_user!.email),
                     trailing: SizedBox(width: Device.column(context), child: FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))),
                   ),
                   TextButton(onPressed: _changePassword, child: const Text('Change Password'))

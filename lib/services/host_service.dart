@@ -20,10 +20,14 @@ class HostService {
   Future<List<Host>> get({bool includeDeleted = false, bool onRemote = false}) async {
     var hosts = [];
     if (onRemote) {
-      final response = await _client.get(Endpoint.hosts);
+      final response = await _client.get(Endpoint.hosts, queryParameters: {if (includeDeleted) Keys.includeDeleted: Keys.yes});
       hosts = response.data[Keys.results] as List;
     } else {
-      hosts = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+      if (includeDeleted) {
+        hosts = await _database.query(_table);
+      } else {
+        hosts = await _database.query(_table, where: 'deleted_on is ?', whereArgs: [null]);
+      }
       hosts = await _enrichHosts(hosts as List<Map<String, dynamic>>);
     }
     return hosts.map((e) => Host.fromJson(e)).toList();
@@ -47,10 +51,11 @@ class HostService {
     return Host.fromJson(hostData);
   }
 
-  Future<Host> update({required int id, required Map<String, dynamic> details, bool onRemote = false}) async {
+  Future<Host> update({required int id, required Map<String, dynamic> details, bool includeDeleted = false, bool onRemote = false}) async {
     late Map<String, dynamic> hostData;
     if (onRemote) {
-      final response = await _client.patch(Endpoint.host.replaceAll(':id', id.toString()), data: details);
+      final response =
+          await _client.patch(Endpoint.host.replaceAll(':id', id.toString()), data: details, queryParameters: {if (includeDeleted) Keys.includeDeleted: true});
       hostData = response.data as Map<String, dynamic>;
     } else {
       await _database.update(_table, details, where: 'id = ?', whereArgs: [id]);
@@ -62,7 +67,7 @@ class HostService {
 
   Future<void> delete({required int id}) async {
     const uuid = Uuid();
-    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedOn: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
+    await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedAt: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
         where: 'id = ?', whereArgs: [id]);
   }
 

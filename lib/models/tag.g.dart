@@ -19,15 +19,15 @@ Tag _$TagFromJson(Map<String, dynamic> json) => Tag(
           : DateTime.parse(json['remote_updated_on'] as String),
       id: json['id'] as int,
       name: json['name'] as String,
-      deletedOn: json['deleted_on'] == null
+      deletedAt: json['deleted_at'] == null
           ? null
-          : DateTime.parse(json['deleted_on'] as String),
+          : DateTime.parse(json['deleted_at'] as String),
     );
 
 Map<String, dynamic> _$TagToJson(Tag instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'deleted_on': instance.deletedOn?.toIso8601String(),
+      'deleted_at': instance.deletedAt?.toIso8601String(),
       'remote_id': instance.remoteId,
       'local_updated_on': instance.localUpdatedOn?.toIso8601String(),
       'remote_updated_on': instance.remoteUpdatedOn?.toIso8601String(),

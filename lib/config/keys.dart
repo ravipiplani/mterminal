@@ -8,7 +8,7 @@ class Keys {
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';
-  static const deletedOn = 'deleted_on';
+  static const deletedAt = 'deleted_at';
   static const address = 'address';
   static const port = 'port';
   static const username = 'username';
@@ -51,4 +51,6 @@ class Keys {
   static const localUpdatedOn = 'local_updated_on';
   static const remoteUpdatedOn = 'remote_updated_on';
   static const updatedAt = 'updated_at';
+  static const includeDeleted = 'include_deleted';
+  static const yes = 'yes';
 }
