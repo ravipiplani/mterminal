@@ -51,8 +51,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       }
       if (state is PaymentCapturedState) {
         await UserService().me();
-        Get.offAllNamed(AppRouter.homePageRoute);
-        Get.snackbar('Payment successful.', '', snackPosition: SnackPosition.BOTTOM);
+        Get.offAllNamed(AppRouter.paymentSuccessPageRoute);
       }
     }, builder: (context, state) {
       return Scaffold(body: Center(child: _body(state)));

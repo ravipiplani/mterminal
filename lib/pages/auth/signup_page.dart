@@ -16,6 +16,7 @@ import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/mterminal_bottom_app_bar.dart';
 import '../../widgets/widget_helper.dart';
 
 enum SignUpStep { email, password }
@@ -76,6 +77,7 @@ class _SignupPageState extends State<SignupPage> {
               ),
             )),
       ),
+      bottomNavigationBar: const MTerminalBottomAppBar(),
     );
   }
 
@@ -83,11 +85,7 @@ class _SignupPageState extends State<SignupPage> {
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
       if (state is SignedUpState) {
         _fbKeySignUp.currentState!.reset();
-        Get.showSnackbar(const GetSnackBar(
-          message: 'Account created successfully.',
-          icon: Icon(Icons.done),
-          duration: Duration(seconds: 5),
-        ));
+        Get.toNamed(AppRouter.authSignupSuccessPageRoute);
       }
       if (state is SigningUpErrorState) {
         GetMterminal.snackBar(context, content: state.message);

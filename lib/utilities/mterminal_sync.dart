@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../config/keys.dart';
@@ -6,6 +6,7 @@ import '../models/host.dart';
 import '../models/tag.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
+import 'get_mterminal.dart';
 
 enum SyncStatus { notSynced, inProgress, completed, failed }
 
@@ -27,6 +28,10 @@ mixin MTerminalSync {
   static final syncInfo = ValueNotifier<SyncInfo>(SyncInfo(status: SyncStatus.notSynced));
 
   static Future<void> get start async {
+    final license = GetMterminal.activeLicense();
+    if (license.subscriptionPlan.costPerMonth == 0 || kIsWeb) {
+      return;
+    }
     syncInfo.value = syncInfo.value.copyWith(status: SyncStatus.inProgress);
     try {
       await _syncTags();

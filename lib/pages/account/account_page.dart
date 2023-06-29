@@ -12,18 +12,21 @@ import 'package:path/path.dart' show join;
 
 import '../../app_router.dart';
 import '../../config/constants.dart';
+import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/app_device.dart';
+import '../../models/license.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/credential_service.dart';
-import '../../services/tag_service.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
+import '../../utilities/preferences.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
@@ -40,12 +43,13 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
-  final _credentialService = CredentialService();
+  late License _license;
 
   @override
   void initState() {
     try {
       _user = GetMterminal.user();
+      _license = GetMterminal.activeLicense();
       BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
     } on Exception {
       _user = null;
@@ -107,8 +111,7 @@ class _AccountPageState extends State<AccountPage> {
                         .toList());
               })),
           if (!kIsWeb) ...[
-            SizedBox(height: Device.margin(context)),
-            _syncCard,
+            if (_license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard],
             SizedBox(height: Device.margin(context)),
             _manageCredentials
           ]
@@ -162,7 +165,9 @@ class _AccountPageState extends State<AccountPage> {
             );
           }));
 
-  Widget get _manageCredentials => TitleCard(
+  Widget get _manageCredentials {
+    final _credentialService = CredentialService();
+    return TitleCard(
       title: 'Export/Import Credentials',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,38 +190,47 @@ class _AccountPageState extends State<AccountPage> {
                       file.writeAsString(jsonEncode(content), mode: FileMode.write);
                       Get.showSnackbar(const GetSnackBar(
                         message: 'Exported successfully.',
-                        icon: Icon(Icons.done, color: Colors.green,),
+                        icon: Icon(
+                          Icons.done,
+                          color: Colors.green,
+                        ),
                         duration: Duration(seconds: 5),
                       ));
                     }
                   },
                   child: const Text('Export Credentials')),
               const Spacer(),
-              TextButton.icon(onPressed: () async {
-                final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
-                if (result != null) {
-                  final file = File(result.files.single.path!);
-                  final content = await file.readAsString();
-                  final credentials = jsonDecode(content);
-                  for (final credential in credentials) {
-                    final data = jsonDecode(credential);
-                    data.remove('id');
-                    await _credentialService.insert(details: data);
-                  }
-                  Get.showSnackbar(const GetSnackBar(
-                    message: 'Imported successfully.',
-                    icon: Icon(Icons.done, color: Colors.green,),
-                    duration: Duration(seconds: 5),
-                  ));
-                }
-              }, icon: const Icon(Icons.upload), label: const Text('Import Credentials')),
+              TextButton.icon(
+                  onPressed: () async {
+                    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
+                    if (result != null) {
+                      final file = File(result.files.single.path!);
+                      final content = await file.readAsString();
+                      final credentials = jsonDecode(content);
+                      for (final credential in credentials) {
+                        final data = jsonDecode(credential);
+                        data.remove('id');
+                        await _credentialService.insert(details: data);
+                      }
+                      Get.showSnackbar(const GetSnackBar(
+                        message: 'Imported successfully.',
+                        icon: Icon(
+                          Icons.done,
+                          color: Colors.green,
+                        ),
+                        duration: Duration(seconds: 5),
+                      ));
+                    }
+                  },
+                  icon: const Icon(Icons.upload),
+                  label: const Text('Import Credentials')),
             ],
           ),
         ],
       ));
+  }
 
   Widget get _licenseView {
-    final license = GetMterminal.activeLicense();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -233,13 +247,13 @@ class _AccountPageState extends State<AccountPage> {
                         children: [
                           PricingCard(
                               showPrice: false,
-                              planName: license.subscriptionPlan.name,
-                              planCostDisplay: license.subscriptionPlan.planCostDisplay,
-                              helpText1: license.subscriptionPlan.helpText1,
-                              helpText2: license.subscriptionPlan.helpText2,
+                              planName: _license.subscriptionPlan.name,
+                              planCostDisplay: _license.subscriptionPlan.planCostDisplay,
+                              helpText1: _license.subscriptionPlan.helpText1,
+                              helpText2: _license.subscriptionPlan.helpText2,
                               buttonText: 'Active',
-                              description: license.subscriptionPlan.description,
-                              features: license.subscriptionPlan.features),
+                              description: _license.subscriptionPlan.description,
+                              features: _license.subscriptionPlan.features),
                           Padding(
                             padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
                             child: FilledButton(onPressed: Get.back, child: const Text('OK')),
@@ -248,11 +262,12 @@ class _AccountPageState extends State<AccountPage> {
                       ));
                     });
               },
-              label: Text(license.subscriptionPlan.name),
+              label: Text(_license.subscriptionPlan.name),
             ),
             const Spacer(),
             BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
               if (state is LoggedOutState) {
+                context.read<AppProvider>().selectedNavigationRailIndex = 0;
                 Get.offAllNamed(AppRouter.homePageRoute);
               }
             }, builder: (context, state) {
@@ -271,14 +286,21 @@ class _AccountPageState extends State<AccountPage> {
           ],
         ),
         SizedBox(height: Device.margin(context)),
-        if (license.subscriptionPlan.costPerMonth == 0)
+        if (_license.subscriptionPlan.costPerMonth == 0)
           FilledButton(
               onPressed: () {
-                Get.toNamed(AppRouter.pricingPageRoute);
+                if (kIsWeb) {
+                  Get.toNamed(AppRouter.pricingPageRoute);
+                } else {
+                  _showPricingRedirectionDialog;
+                  final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+                      {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+                  Helper.openUrl(url: uri.toString());
+                }
               },
               child: const Text('Upgrade'))
         else
-          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(license.endDate)}'),
+          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate)}'),
       ],
     );
   }
@@ -299,5 +321,34 @@ class _AccountPageState extends State<AccountPage> {
   void _onEmailChanged() async {
     GetMterminal.snackBar(context, content: 'Email changed successfully. Please login again.');
     BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
+  }
+
+  void get _showPricingRedirectionDialog {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return BlocConsumer<UserBloc, UserState>(listener: (context, state) {
+            if (state is UserRetrievedState) {
+              Get.offAllNamed(AppRouter.homePageRoute);
+            }
+          }, builder: (context, state) {
+            return AlertDialog(
+              icon: const Icon(Icons.payment),
+              title: const Text('COMPLETE PAYMENT'),
+              content: const Text(
+                  'After completing the payment in browser, return here and refresh. If you have completed the payment, clock on Refresh button now.'),
+              actionsAlignment: MainAxisAlignment.center,
+              actions: [
+                FilledButton(
+                    onPressed: state is RetrievingUserState
+                        ? null
+                        : () {
+                            BlocProvider.of<UserBloc>(context).add(GetUserEvent());
+                          },
+                    child: Text(state is RetrievingUserState ? 'REFRESHING...' : 'REFRESH'))
+              ],
+            );
+          });
+        });
   }
 }

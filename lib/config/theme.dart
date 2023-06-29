@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'color_schemes_2.g.dart';
+import 'color_schemes.g.dart';
 import 'colors.dart';
 import 'constants.dart';
 

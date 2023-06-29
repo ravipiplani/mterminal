@@ -12,7 +12,7 @@ import '../reactive/providers/app_provider.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
-import 'mterminal_sync.dart';
+import 'get_mterminal.dart';
 import 'preferences.dart';
 
 class Helper {
@@ -45,62 +45,84 @@ class Helper {
     final deviceInfo = DeviceInfoPlugin();
     Map<String, dynamic>? device;
     if (kIsWeb) {
-      final webDeviceData = await deviceInfo.webBrowserInfo;
+      final webBrowserInfo = await deviceInfo.webBrowserInfo;
       device = {
-        'browserName': describeEnum(webDeviceData.browserName),
-        'appCodeName': webDeviceData.appCodeName,
-        'appName': webDeviceData.appName,
-        'appVersion': webDeviceData.appVersion,
-        'deviceMemory': webDeviceData.deviceMemory,
-        'language': webDeviceData.language,
-        'languages': webDeviceData.languages,
-        'platform': webDeviceData.platform,
-        'product': webDeviceData.product,
-        'productSub': webDeviceData.productSub,
-        'userAgent': webDeviceData.userAgent,
-        'vendor': webDeviceData.vendor,
-        'vendorSub': webDeviceData.vendorSub,
-        'hardwareConcurrency': webDeviceData.hardwareConcurrency,
-        'maxTouchPoints': webDeviceData.maxTouchPoints,
+        'browserName': describeEnum(webBrowserInfo.browserName),
+        'appCodeName': webBrowserInfo.appCodeName,
+        'appName': webBrowserInfo.appName,
+        'appVersion': webBrowserInfo.appVersion,
+        'deviceMemory': webBrowserInfo.deviceMemory,
+        'language': webBrowserInfo.language,
+        'languages': webBrowserInfo.languages,
+        'platform': webBrowserInfo.platform,
+        'product': webBrowserInfo.product,
+        'productSub': webBrowserInfo.productSub,
+        'userAgent': webBrowserInfo.userAgent,
+        'vendor': webBrowserInfo.vendor,
+        'vendorSub': webBrowserInfo.vendorSub,
+        'hardwareConcurrency': webBrowserInfo.hardwareConcurrency,
+        'maxTouchPoints': webBrowserInfo.maxTouchPoints,
+        'data': webBrowserInfo.data,
       };
     } else if (Platform.isAndroid) {
-      final androidDeviceInfo = await deviceInfo.androidInfo;
+      final androidInfo = await deviceInfo.androidInfo;
       device = {
-        'isPhysicalDevice': androidDeviceInfo.isPhysicalDevice,
-        'device': androidDeviceInfo.device,
-        'androidId': androidDeviceInfo.id,
-        'board': androidDeviceInfo.board,
-        'bootloader': androidDeviceInfo.bootloader,
-        'brand': androidDeviceInfo.brand,
-        'display': androidDeviceInfo.display,
-        'fingerprint': androidDeviceInfo.fingerprint,
-        'hardware': androidDeviceInfo.hardware,
-        'host': androidDeviceInfo.host,
-        'id': androidDeviceInfo.id,
-        'manufacturer': androidDeviceInfo.manufacturer,
-        'model': androidDeviceInfo.model,
-        'product': androidDeviceInfo.product,
-        'type': androidDeviceInfo.type,
-        'release': androidDeviceInfo.version.release,
-        'baseOS': androidDeviceInfo.version.baseOS,
-        'codename': androidDeviceInfo.version.codename,
-        'incremental': androidDeviceInfo.version.incremental
+        'isPhysicalDevice': androidInfo.isPhysicalDevice,
+        'device': androidInfo.device,
+        'androidId': androidInfo.id,
+        'board': androidInfo.board,
+        'bootloader': androidInfo.bootloader,
+        'brand': androidInfo.brand,
+        'display': androidInfo.display,
+        'fingerprint': androidInfo.fingerprint,
+        'hardware': androidInfo.hardware,
+        'host': androidInfo.host,
+        'id': androidInfo.id,
+        'manufacturer': androidInfo.manufacturer,
+        'model': androidInfo.model,
+        'product': androidInfo.product,
+        'type': androidInfo.type,
+        'release': androidInfo.version.release,
+        'baseOS': androidInfo.version.baseOS,
+        'codename': androidInfo.version.codename,
+        'incremental': androidInfo.version.incremental,
+        'data': androidInfo.data
       };
     } else if (Platform.isIOS) {
-      final iosDeviceInfo = await deviceInfo.iosInfo;
+      final iosInfo = await deviceInfo.iosInfo;
       device = {
-        'model': iosDeviceInfo.model,
-        'isPhysicalDevice': iosDeviceInfo.isPhysicalDevice,
-        'systemVersion': iosDeviceInfo.systemVersion,
-        'systemName': iosDeviceInfo.systemName,
-        'identifierForVendor': iosDeviceInfo.identifierForVendor,
-        'name': iosDeviceInfo.name,
-        'localizedModel': iosDeviceInfo.localizedModel,
-        'version': iosDeviceInfo.utsname.version,
-        'release': iosDeviceInfo.utsname.release,
-        'nodename': iosDeviceInfo.utsname.nodename,
-        'machine': iosDeviceInfo.utsname.machine,
-        'sysname': iosDeviceInfo.utsname.sysname,
+        'model': iosInfo.model,
+        'isPhysicalDevice': iosInfo.isPhysicalDevice,
+        'systemVersion': iosInfo.systemVersion,
+        'systemName': iosInfo.systemName,
+        'identifierForVendor': iosInfo.identifierForVendor,
+        'name': iosInfo.name,
+        'localizedModel': iosInfo.localizedModel,
+        'version': iosInfo.utsname.version,
+        'release': iosInfo.utsname.release,
+        'nodename': iosInfo.utsname.nodename,
+        'machine': iosInfo.utsname.machine,
+        'sysname': iosInfo.utsname.sysname,
+        'data': iosInfo.data
+      };
+    } else if (Platform.isMacOS) {
+      final macOsInfo = await deviceInfo.macOsInfo;
+      device = {
+        'name': macOsInfo.computerName,
+        'model': macOsInfo.model,
+        'data': macOsInfo.data,
+      };
+    } else if (Platform.isWindows) {
+      final windowsInfo = await deviceInfo.windowsInfo;
+      device = {
+        'name': windowsInfo.computerName,
+        'data': windowsInfo.data,
+      };
+    } else if (Platform.isLinux) {
+      final linuxInfo = await deviceInfo.linuxInfo;
+      device = {
+        'name': linuxInfo.name,
+        'data': linuxInfo.data,
       };
     }
     return device;
@@ -115,7 +137,19 @@ class Helper {
     appProvider.activeTerminals.removeAt(index);
   }
 
-  static void activateTerminal({required AppProvider appProvider, Host? host, String? terminalName}) {
+  static bool _canConnectToHost({required AppProvider appProvider}) {
+    final noOfRemoteActiveTerminals = appProvider.activeTerminals.where((sshTerminal) => sshTerminal.host != null).length;
+    if (!appProvider.isLoggedIn) {
+      return noOfRemoteActiveTerminals < 2;
+    }
+    final license = GetMterminal.activeLicense();
+    return license.subscriptionPlan.costPerMonth > 0 || noOfRemoteActiveTerminals < 2;
+  }
+
+  static bool activateTerminal({required AppProvider appProvider, Host? host, String? terminalName}) {
+    if (!_canConnectToHost(appProvider: appProvider)) {
+      return false;
+    }
     final key = appProvider.activeTerminals.length;
     int noOfActiveTerminalsOfSelectedHost = 0;
     String? name;
@@ -139,6 +173,7 @@ class Helper {
     ));
     appProvider.selectedTerminal = key;
     appProvider.selectedNavigationRailIndex = null;
+    return true;
   }
 
   static Future<void> logOut() async {

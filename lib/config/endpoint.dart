@@ -2,7 +2,7 @@ class Endpoint {
   Endpoint._();
 
   static const website = 'https://mterminal.app';
-  static const app = 'https://me.mterminal.app';
+  static const app = 'localhost:62555';
 
   static const baseUrl = 'http://localhost:8000';
   // static const baseUrl = 'https://api.mterminal.app';

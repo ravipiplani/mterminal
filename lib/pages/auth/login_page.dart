@@ -12,6 +12,7 @@ import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/mterminal_bottom_app_bar.dart';
 import '../../widgets/widget_helper.dart';
 
 enum LoginStep { email, password }
@@ -70,6 +71,7 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
       ),
+      bottomNavigationBar: const MTerminalBottomAppBar(),
     );
   }
 

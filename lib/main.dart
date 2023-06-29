@@ -114,6 +114,7 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
           theme: kLightTheme,
           darkTheme: kDarkTheme,
           debugShowCheckedModeBanner: false,
+          // home: const SignupSuccessPage(),
           onGenerateRoute: generateRoute,
           onUnknownRoute: generateRoute,
           // shortcuts: ,

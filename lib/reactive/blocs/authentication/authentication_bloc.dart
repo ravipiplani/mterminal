@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import '../../../services/authentication_service.dart';
-import '../../../utilities/mterminal_sync.dart';
 
 part 'authentication_event.dart';
 part 'authentication_state.dart';
@@ -13,6 +12,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     on<SignUpEvent>(_onSignUpEvent);
     on<LogInEvent>(_onLogInEvent);
     on<LogOutEvent>(_onLogOutEvent);
+    on<RefreshTokenEvent>(_onRefreshTokenEvent);
   }
 
   final _authService = AuthenticationService();
@@ -46,6 +46,16 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       emit(LoggedOutState());
     } on Exception {
       emit(LoggedOutState());
+    }
+  }
+
+  Future<void> _onRefreshTokenEvent(RefreshTokenEvent event, Emitter<AuthenticationState> emit) async {
+    emit(RefreshingTokenState());
+    try {
+      await _authService.refresh(refresh: event.refresh);
+      emit(TokenRefreshedState());
+    } on Exception catch (e) {
+      emit(RefreshingTokenErrorState(message: e.toString()));
     }
   }
 }

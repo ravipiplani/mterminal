@@ -41,3 +41,15 @@ class LoggingOutErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
+
+class RefreshingTokenState extends AuthenticationState {}
+
+class TokenRefreshedState extends AuthenticationState {}
+
+class RefreshingTokenErrorState extends AuthenticationState {
+  const RefreshingTokenErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

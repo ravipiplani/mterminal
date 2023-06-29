@@ -41,31 +41,27 @@ class _BillingPageState extends State<BillingPage> {
                 }
                 return ListView(
                     shrinkWrap: true,
-                    children: invoices
-                        .map((invoice) => Card(
-                              child: ListTile(
-                                title: Text('Invoice #${invoice.id}'),
-                                subtitle: invoice.isPaid
-                                    ? Text('Paid on ${DateFormat(Keys.ddMMMMyHma).format(invoice.paidAt!.toLocal())}')
-                                    : Text('Due on ${DateFormat(Keys.ddMMMMyHma).format(invoice.dueOn.toLocal())}'),
-                                trailing: invoice.isPaid
-                                    ? TextButton(onPressed: () {}, child: const Text('View Invoice'))
-                                    : TextButton(
-                                        onPressed: () {
-                                          if (kIsWeb) {
-                                            Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
-                                              Keys.subscriptionPlanId: invoice.subscriptionPlanId.toString(),
-                                              Keys.invoiceId: invoice.id.toString()
-                                            });
-                                          } else {
-                                            Helper.openUrl(url: 'https://google.com');
-                                            // Helper.openUrl(url: '${Endpoint.app}/${AppRouter.paymentInitiatePageRoute}');
-                                          }
-                                        },
-                                        child: const Text('Pay Now')),
-                              ),
-                            ))
-                        .toList());
+                    children: invoices.map((invoice) {
+                      return ListTile(
+                        title: Text('Invoice #${invoice.id}'),
+                        subtitle: invoice.isPaid
+                            ? Text('Paid on ${DateFormat(Keys.ddMMMMyHma).format(invoice.paidAt!.toLocal())}')
+                            : Text('Due on ${DateFormat(Keys.ddMMMMyHma).format(invoice.dueOn.toLocal())}'),
+                        trailing: invoice.isPaid
+                            ? TextButton(onPressed: () {}, child: const Text('View Invoice'))
+                            : TextButton(
+                                onPressed: () {
+                                  if (kIsWeb) {
+                                    Get.toNamed(AppRouter.paymentInitiatePageRoute,
+                                        parameters: {Keys.subscriptionPlanId: invoice.subscriptionPlanId.toString(), Keys.invoiceId: invoice.id.toString()});
+                                  } else {
+                                    Helper.openUrl(url: 'https://google.com');
+                                    // Helper.openUrl(url: '${Endpoint.app}/${AppRouter.paymentInitiatePageRoute}');
+                                  }
+                                },
+                                child: const Text('Pay Now')),
+                      );
+                    }).toList());
               })),
         ],
       ),

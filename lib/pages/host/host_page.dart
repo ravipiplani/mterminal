@@ -41,7 +41,11 @@ class _HostPageState extends State<HostPage> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                return Center(child: Image(image: const AssetImage(Images.addTask), width: Device.grid(context) * 2,));
+                return Center(
+                    child: Image(
+                  image: const AssetImage(Images.addTask),
+                  width: Device.grid(context) * 2,
+                ));
               }
               return Wrap(
                 children: snapshot.data!
@@ -64,7 +68,10 @@ class _HostPageState extends State<HostPage> {
                               ],
                               trailingIcon: Icons.arrow_forward,
                               onIconPressed: () {
-                                Helper.activateTerminal(appProvider: _readAppProvider, host: host);
+                                final hostConnected = Helper.activateTerminal(appProvider: _readAppProvider, host: host);
+                                if (!hostConnected) {
+                                  _showConnectionLimitError;
+                                }
                               }),
                         ))
                     .toList(),
@@ -73,7 +80,7 @@ class _HostPageState extends State<HostPage> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
+        onPressed: () async {
           showModalSideSheet(context: context, withCloseControll: false, body: AddHost(callback: _refresh));
         },
         label: const Text('Add Host'),
@@ -93,4 +100,16 @@ class _HostPageState extends State<HostPage> {
       _futureHosts = _getHosts();
     });
   }
+
+  void get _showConnectionLimitError => showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          icon: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
+          title: Text('Connection Limit'.toUpperCase()),
+          content: const Text('On free plan, you can only connect to 2 remote servers at a time.'),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [FilledButton(onPressed: () {}, child: const Text('UPGRADE'))],
+        );
+      });
 }

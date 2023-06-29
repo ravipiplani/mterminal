@@ -51,4 +51,17 @@ class AuthenticationService {
       return true;
     }
   }
+
+  Future<bool> refresh({required String refresh}) async {
+    try {
+      final response = await _client.post(Endpoint.authRefresh, data: {Keys.refresh: refresh});
+      final data = response.data as Map<String, dynamic>;
+      await Preferences.setString(Keys.accessToken, data[Keys.access]);
+      await UserService().me();
+      await MTerminalSync.start;
+      return true;
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

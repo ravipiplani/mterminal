@@ -1,19 +1,16 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_router.dart';
-import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/license.dart';
 import '../../reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/helper.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/mterminal_bottom_app_bar.dart';
 import '../../widgets/pricing_card.dart';
 
 class PricingPage extends StatefulWidget {
@@ -56,21 +53,7 @@ class _PricingPageState extends State<PricingPage> {
               label: const Text('Sign Up'),
               icon: const Icon(Icons.arrow_forward)),
       floatingActionButtonLocation: FloatingActionButtonLocation.endContained,
-      bottomNavigationBar: BottomAppBar(
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                launchUrl(
-                  Uri.parse(Endpoint.website),
-                  webOnlyWindowName: '_self',
-                );
-              },
-              icon: const Icon(Icons.home),
-            )
-          ],
-        ),
-      ),
+      bottomNavigationBar: const MTerminalBottomAppBar(),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(Device.margin(context)),
@@ -111,15 +94,9 @@ class _PricingPageState extends State<PricingPage> {
                                     ? null
                                     : () {
                                         if (subscriptionPlan.costPerMonth > 0.0) {
-                                          if (kIsWeb) {
-                                            Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
-                                              Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
-                                            });
-                                          }
-                                          else {
-                                            Helper.openUrl(url: 'https://google.com');
-                                            // Helper.openUrl(url: '${Endpoint.app}/${AppRouter.paymentInitiatePageRoute}');
-                                          }
+                                          Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
+                                            Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
+                                          });
                                         }
                                       },
                                 description: subscriptionPlan.description,

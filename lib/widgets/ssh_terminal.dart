@@ -8,7 +8,7 @@ import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
-import '../config/color_schemes_2.g.dart';
+import '../config/color_schemes.g.dart';
 import '../config/lottie_files.dart';
 import '../layout/device.dart';
 import '../models/host.dart';

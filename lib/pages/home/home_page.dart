@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -9,8 +10,8 @@ import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/preferences.dart';
 import '../../widgets/logo.dart';
+import '../../widgets/title_card.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
@@ -28,25 +29,34 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   late AppProvider _watchAppProvider;
-  final _navigationRailDestinations = <NavigationRailDestination>[
-    if (!kIsWeb) ...[
-      const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-      const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
-      const NavigationRailDestination(icon: Icon(Icons.file_open), label: Text('SFTP')),
-      const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
-    ],
-    const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
-    const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing')),
-  ];
-  final _destinations = <Widget>[
-    if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const SFTPPage(), const CredentialPage()],
-    const AccountPage(),
-    const BillingPage()
-  ];
+  late List<NavigationRailDestination> _navigationRailDestinations;
+  late List<Widget> _destinations;
+
+  @override
+  void initState() {
+    _readAppProvider = context.read<AppProvider>();
+    final isLoggedIn = _readAppProvider.isLoggedIn;
+    _navigationRailDestinations = <NavigationRailDestination>[
+      if (!kIsWeb) ...[
+        const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
+        const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
+        const NavigationRailDestination(icon: Icon(Icons.file_open), label: Text('SFTP')),
+        const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
+      ],
+      if (isLoggedIn) ...[
+        const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
+        const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing'))
+      ],
+    ];
+    _destinations = <Widget>[
+      if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const SFTPPage(), const CredentialPage()],
+      if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
+    ];
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    _readAppProvider = context.read<AppProvider>();
     _watchAppProvider = context.watch<AppProvider>();
     return Row(
       children: [
@@ -66,7 +76,7 @@ class _HomePageState extends State<HomePage> {
                             children: [
                               TextButton.icon(
                                 icon: const Icon(Icons.verified_user),
-                                label: const Text('Hola Ravi'),
+                                label: const Text('Hello Ravi'),
                                 onPressed: () {
                                   _readAppProvider.selectedNavigationRailIndex = 2;
                                 },
@@ -122,7 +132,7 @@ class _HomePageState extends State<HomePage> {
         extended: Device.isDesktop(context),
         useIndicator: true,
         backgroundColor: Colors.transparent,
-        selectedLabelTextStyle: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+        selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
         leading: Column(
           children: [
             SizedBox(height: Device.margin(context)),
@@ -141,32 +151,91 @@ class _HomePageState extends State<HomePage> {
           _readAppProvider.selectedNavigationRailIndex = index;
           _readAppProvider.selectedTerminal = null;
         },
-        trailing: ListView(
-          shrinkWrap: true,
-          padding: EdgeInsets.only(top: Device.margin(context)),
-          children: _readAppProvider.activeTerminals.map((sshTerminal) {
-            final index = (sshTerminal.key as ValueKey<int>).value;
-            return ListTile(
-              selectedTileColor: Colors.black,
-              dense: true,
-              selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
-              selected: _watchAppProvider.selectedTerminal == index,
-              title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-              onTap: () {
-                _readAppProvider.selectedNavigationRailIndex = null;
-                _readAppProvider.selectedTerminal = index;
-              },
-              trailing: IconButton(
-                  icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-                  onPressed: () {
-                    _readAppProvider.selectedTerminal = null;
-                    _readAppProvider.selectedNavigationRailIndex = 0;
-                    _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                  }),
-            );
-          }).toList(),
-        ),
+        trailing: _watchAppProvider.isLoggedIn
+            ? Column(
+                children: [
+                  if (GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0) _upgradeCard,
+                  ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.only(top: Device.margin(context)),
+                    children: _readAppProvider.activeTerminals.map((sshTerminal) {
+                      final index = (sshTerminal.key as ValueKey<int>).value;
+                      return ListTile(
+                        selectedTileColor: Colors.black,
+                        dense: true,
+                        selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+                        selected: _watchAppProvider.selectedTerminal == index,
+                        title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+                        onTap: () {
+                          _readAppProvider.selectedNavigationRailIndex = null;
+                          _readAppProvider.selectedTerminal = index;
+                        },
+                        trailing: IconButton(
+                            icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+                            onPressed: () {
+                              _readAppProvider.selectedTerminal = null;
+                              _readAppProvider.selectedNavigationRailIndex = 0;
+                              _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                            }),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              )
+            : _loginCard,
       ),
+    );
+  }
+
+  Widget get _loginCard {
+    final loginOnTapRecognizer = TapGestureRecognizer()
+      ..onTap = () {
+        Get.toNamed(AppRouter.authLoginPageRoute);
+      };
+    return Padding(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: TitleCard(
+          color: Colors.transparent,
+          title: 'GET STARTED',
+          desc: 'Start using mTerminal with your team.',
+          isDark: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ElevatedButton(
+                onPressed: () {
+                  Get.toNamed(AppRouter.authSignupPageRoute);
+                },
+                child: const Text('SIGN UP'),
+              ),
+              SizedBox(height: Device.margin(context)),
+              RichText(
+                  text: TextSpan(text: 'Already have an account? ', children: [
+                TextSpan(
+                    mouseCursor: SystemMouseCursors.click,
+                    recognizer: loginOnTapRecognizer,
+                    text: 'Login',
+                    style: TextStyle(color: Theme.of(context).colorScheme.secondaryContainer, fontWeight: FontWeight.bold))
+              ]))
+            ],
+          )),
+    );
+  }
+
+  Widget get _upgradeCard {
+    return Padding(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: TitleCard(
+          color: Colors.transparent,
+          title: 'UPGRADE',
+          desc: 'For professionals responsible for keeping the infrastructure up and running 24/7.',
+          isDark: true,
+          child: ElevatedButton(
+            onPressed: () {
+              Get.toNamed(AppRouter.pricingPageRoute);
+            },
+            child: const Text('UPGRADE'),
+          )),
     );
   }
 }

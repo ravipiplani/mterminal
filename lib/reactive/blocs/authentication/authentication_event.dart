@@ -20,3 +20,11 @@ class LogInEvent extends AuthenticationEvent {
 }
 
 class LogOutEvent extends AuthenticationEvent {}
+
+class RefreshTokenEvent extends AuthenticationEvent {
+  RefreshTokenEvent({required this.refresh});
+
+  final String refresh;
+
+  List<Object> get props => [refresh];
+}

@@ -53,4 +53,5 @@ class Keys {
   static const updatedAt = 'updated_at';
   static const includeDeleted = 'include_deleted';
   static const yes = 'yes';
+  static const redirectTo = 'redirect_to';
 }
