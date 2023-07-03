@@ -41,9 +41,9 @@ class Helper {
     return null;
   }
 
-  static Future<Map<String, dynamic>?> deviceInfo() async {
+  static Future<Map<String, dynamic>> deviceInfo() async {
     final deviceInfo = DeviceInfoPlugin();
-    Map<String, dynamic>? device;
+    Map<String, dynamic> device = {};
     if (kIsWeb) {
       final webBrowserInfo = await deviceInfo.webBrowserInfo;
       device = {
@@ -110,6 +110,7 @@ class Helper {
       device = {
         'name': macOsInfo.computerName,
         'model': macOsInfo.model,
+        'identifier': macOsInfo.systemGUID,
         'data': macOsInfo.data,
       };
     } else if (Platform.isWindows) {

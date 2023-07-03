@@ -101,13 +101,10 @@ class _AccountPageState extends State<AccountPage> {
                 return ListView(
                     shrinkWrap: true,
                     children: devices
-                        .map((device) => Card(
-                              child: ListTile(
-                                title: Text(device.name),
-                                subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                                trailing: TextButton(onPressed: () {}, child: const Text('Log Out')),
-                              ),
-                            ))
+                        .map((device) => ListTile(
+                          title: Text(device.name),
+                          subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                        ))
                         .toList());
               })),
           if (!kIsWeb) ...[

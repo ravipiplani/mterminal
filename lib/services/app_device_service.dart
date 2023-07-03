@@ -20,4 +20,14 @@ class AppDeviceService {
       throw ApiException(e.message);
     }
   }
+
+  Future<AppDevice> update({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _client.post(Endpoint.devicesUpdate, data: data);
+      final deviceData = response.data as Map<String, dynamic>;
+      return AppDevice.fromJson(deviceData);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

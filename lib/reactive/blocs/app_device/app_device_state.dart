@@ -6,7 +6,7 @@ abstract class AppDeviceState {
 
 class UninitializedState extends AppDeviceState {}
 
-//Retrieving App Devices
+//Retrieve App Devices
 class RetrievingAppDevicesState extends AppDeviceState {}
 
 class AppDevicesRetrievedState extends AppDeviceState {
@@ -19,6 +19,25 @@ class AppDevicesRetrievedState extends AppDeviceState {
 
 class RetrievingAppDevicesErrorState extends AppDeviceState {
   RetrievingAppDevicesErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+//Update App Device
+class UpdatingAppDeviceState extends AppDeviceState {}
+
+class AppDeviceUpdatedState extends AppDeviceState {
+  AppDeviceUpdatedState({required this.appDevice});
+
+  final AppDevice appDevice;
+
+  List<Object> get props => [appDevice];
+}
+
+class UpdatingAppDeviceErrorState extends AppDeviceState {
+  UpdatingAppDeviceErrorState({required this.message});
 
   final String message;
 

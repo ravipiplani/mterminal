@@ -7,6 +7,7 @@ part of 'payment_order.dart';
 // **************************************************************************
 
 PaymentOrder _$PaymentOrderFromJson(Map<String, dynamic> json) => PaymentOrder(
+      json['currency'] as String,
       id: json['id'] as int,
       orderId: json['order_id'] as String,
       amount: json['amount'] as int,
@@ -18,5 +19,6 @@ Map<String, dynamic> _$PaymentOrderToJson(PaymentOrder instance) =>
       'id': instance.id,
       'order_id': instance.orderId,
       'amount': instance.amount,
+      'currency': instance.currency,
       'key': instance.key,
     };

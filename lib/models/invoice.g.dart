@@ -16,7 +16,7 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
       paidAt: json['paid_at'] == null
           ? null
           : DateTime.parse(json['paid_at'] as String),
-      pdf: json['pdf'] as String?,
+      url: json['url'] as String?,
       id: json['id'] as int,
     );
 
@@ -29,5 +29,5 @@ Map<String, dynamic> _$InvoiceToJson(Invoice instance) => <String, dynamic>{
       'is_attempted': instance.isAttempted,
       'is_paid': instance.isPaid,
       'paid_at': instance.paidAt?.toIso8601String(),
-      'pdf': instance.pdf,
+      'url': instance.url,
     };

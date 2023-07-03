@@ -24,6 +24,7 @@ class Endpoint {
   static const subscriptionPlans = '/subscription_plans/';
 
   static const devices = '/devices/';
+  static const devicesUpdate = '/devices/create_or_update/';
 
   static const invoices = '/invoices/';
 

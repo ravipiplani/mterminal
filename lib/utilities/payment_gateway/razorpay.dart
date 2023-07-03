@@ -8,7 +8,7 @@ import 'platform_impl/razorpay/open_pg_stub.dart'
     if (dart.library.js) 'platform_impl/razorpay/open_pg_web.dart';
 
 class Razorpay implements PaymentGateway {
-  Razorpay({required this.amount, required this.context, required this.gatewayKey, required this.onSuccess}) {
+  Razorpay({required this.amount, required this.currency, required this.context, required this.gatewayKey, required this.onSuccess}) {
     _razorpay.on(rp.Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
     _razorpay.on(rp.Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
   }
@@ -16,6 +16,7 @@ class Razorpay implements PaymentGateway {
   final String gatewayKey;
   final BuildContext context;
   final int amount;
+  final String currency;
   final Function(String, String, String) onSuccess;
 
   final _razorpay = rp.Razorpay();
@@ -26,7 +27,7 @@ class Razorpay implements PaymentGateway {
     final options = {
       'key': gatewayKey,
       'amount': amount,
-      'currency': 'USD',
+      'currency': currency,
       'order_id': token,
       'prefill': {'name': user.firstName, 'email': user.email},
       'modal': {}

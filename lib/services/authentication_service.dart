@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
@@ -9,6 +10,7 @@ import '../utilities/helper.dart';
 import '../utilities/mterminal_sync.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';
+import 'app_device_service.dart';
 import 'user_service.dart';
 
 class AuthenticationService {
@@ -26,10 +28,26 @@ class AuthenticationService {
   Future<bool> logIn({required String email, required String password}) async {
     try {
       final response = await _client.post(Endpoint.authLogIn, data: {Keys.email: email, Keys.password: password});
+
+      // set access tokens
       final data = response.data as Map<String, dynamic>;
       await Preferences.setString(Keys.accessToken, data[Keys.access]);
       await Preferences.setString(Keys.refreshToken, data[Keys.refresh]);
+
+      // update device info
+      if (!kIsWeb) {
+        final deviceData = await Helper.deviceInfo();
+        deviceData.addAll({
+          Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(),
+          Keys.refresh: data[Keys.refresh]
+        });
+        await AppDeviceService().update(data: deviceData);
+      }
+
+      // get user
       await UserService().me();
+
+      // sync user data
       await MTerminalSync.start;
       return true;
     } on DioException catch (e) {

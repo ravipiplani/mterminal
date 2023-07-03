@@ -39,9 +39,10 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
             type: PaymentGatewayType.razorpay,
             gatewayKey: state.paymentOrder.key,
             amount: state.paymentOrder.amount,
+            currency: state.paymentOrder.currency,
             onSuccess: (orderId, paymentId, signature) {
               BlocProvider.of<PaymentBloc>(context)
-                  .add(CapturePaymentEvent(data: {Keys.orderId: orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
+                  .add(CapturePaymentEvent(data: {Keys.orderId: state.paymentOrder.orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
             });
         paymentGateway.openGateway(token: state.paymentOrder.orderId);
       }

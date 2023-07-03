@@ -7,6 +7,8 @@ part of 'app_device.dart';
 // **************************************************************************
 
 AppDevice _$AppDeviceFromJson(Map<String, dynamic> json) => AppDevice(
+      model: json['model'] as String,
+      identifier: json['identifier'] as String,
       id: json['id'] as int,
       name: json['name'] as String,
       lastActiveAt: DateTime.parse(json['last_active_at'] as String),
@@ -15,5 +17,7 @@ AppDevice _$AppDeviceFromJson(Map<String, dynamic> json) => AppDevice(
 Map<String, dynamic> _$AppDeviceToJson(AppDevice instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
+      'model': instance.model,
+      'identifier': instance.identifier,
       'last_active_at': instance.lastActiveAt.toIso8601String(),
     };

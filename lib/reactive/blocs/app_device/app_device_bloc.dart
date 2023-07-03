@@ -11,6 +11,7 @@ part 'app_device_state.dart';
 class AppDeviceBloc extends Bloc<AppDeviceEvent, AppDeviceState> {
   AppDeviceBloc() : super(UninitializedState()) {
     on<GetAppDevicesEvent>(_onGetAppDevicesEvent);
+    on<UpdateAppDeviceEvent>(_onUpdateAppDeviceEvent);
   }
 
   final _appDeviceService = AppDeviceService();
@@ -24,6 +25,16 @@ class AppDeviceBloc extends Bloc<AppDeviceEvent, AppDeviceState> {
       emit(AppDevicesRetrievedState(appDevices: appDevices));
     } on Exception catch (e) {
       emit(RetrievingAppDevicesErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateAppDeviceEvent(UpdateAppDeviceEvent event, Emitter<AppDeviceState> emit) async {
+    emit(UpdatingAppDeviceState());
+    try {
+      final appDevice = await _appDeviceService.update(data: event.data);
+      emit(AppDeviceUpdatedState(appDevice: appDevice));
+    } on Exception catch (e) {
+      emit(UpdatingAppDeviceErrorState(message: e.toString()));
     }
   }
 }
