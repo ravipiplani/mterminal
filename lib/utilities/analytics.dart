@@ -2,7 +2,6 @@ import 'dart:async' show Future;
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/keys.dart';
 import '../models/user.dart';
