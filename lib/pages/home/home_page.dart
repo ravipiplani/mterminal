@@ -79,15 +79,12 @@ class _HomePageState extends State<HomePage> {
                                 icon: const Icon(Icons.verified_user),
                                 label: const Text('Hello Ravi'),
                                 onPressed: () {
-                                  _readAppProvider.selectedNavigationRailIndex = 2;
+                                  _readAppProvider.selectedNavigationRailIndex = 4;
                                 },
                               ),
                               SizedBox(width: Device.margin(context)),
-                              FilterChip(
+                              Chip(
                                 label: Text(GetMterminal.activeLicense().subscriptionPlan.name),
-                                selected: true,
-                                showCheckmark: false,
-                                onSelected: (v) {},
                               )
                             ],
                           )
@@ -118,6 +115,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget get _navigationRail {
+    final updateNowOnTapRecognizer = TapGestureRecognizer()..onTap = _updateApp;
     return Container(
       decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -138,6 +136,8 @@ class _HomePageState extends State<HomePage> {
           children: [
             SizedBox(height: Device.margin(context)),
             Logo(onlyIcon: Device.isMobile(context)),
+            SizedBox(height: Device.margin(context)),
+            TextButton(onPressed: () {}, child: Text('New app update available'.toUpperCase())),
             Padding(
               padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
               child: Divider(
@@ -188,6 +188,8 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
+  void _updateApp() {}
 
   Widget get _loginCard {
     final loginOnTapRecognizer = TapGestureRecognizer()

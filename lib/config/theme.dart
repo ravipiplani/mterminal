@@ -17,10 +17,10 @@ ThemeData _buildLightTheme() {
     ),
     scaffoldBackgroundColor: Colors.white,
     inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
-    filledButtonTheme: FilledButtonThemeData(
-        style: ButtonStyle(
-            padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonVerticalPadding, horizontal: 16.0)),
-            shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius))))))
+    // filledButtonTheme: FilledButtonThemeData(
+    //     style: ButtonStyle(
+    //         padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonVerticalPadding, horizontal: 16.0)),
+    //         shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius))))))
   );
 }
 

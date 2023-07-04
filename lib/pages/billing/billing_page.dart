@@ -43,6 +43,9 @@ class _BillingPageState extends State<BillingPage> {
       child: BlocBuilder<BillingBloc, BillingState>(builder: (context, state) {
         final invoices = <Invoice>[];
         if (state is InvoicesRetrievedState) {
+          if (state.invoices.isEmpty) {
+            return Text('No new invoice available.', style: Theme.of(context).textTheme.titleMedium,);
+          }
           invoices.addAll(state.invoices);
         }
         return ListView(
