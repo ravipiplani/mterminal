@@ -29,6 +29,13 @@
             {
               "client_id": "166361355273-i2023cpkkj4hn0ig98tlm2ua74i901fi.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "166361355273-jnd81d24q1trdfibg77ohom436613h04.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.mayavi.mterminal"
+              }
             }
           ]
         }

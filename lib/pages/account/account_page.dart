@@ -23,6 +23,7 @@ import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/credential_service.dart';
+import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
@@ -286,6 +287,7 @@ class _AccountPageState extends State<AccountPage> {
         if (_license.subscriptionPlan.costPerMonth == 0)
           FilledButton(
               onPressed: () {
+                Analytics.logButton(name: 'Upgrade');
                 if (kIsWeb) {
                   Get.toNamed(AppRouter.pricingPageRoute);
                 } else {

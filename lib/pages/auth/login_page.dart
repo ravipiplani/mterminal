@@ -9,6 +9,7 @@ import '../../app_router.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
@@ -78,6 +79,8 @@ class _LoginPageState extends State<LoginPage> {
   Widget _loginForm() {
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
       if (state is LoggedInState) {
+        Analytics.logLogin();
+        Analytics.setUser(user: GetMterminal.user());
         Get.offAllNamed(AppRouter.homePageRoute);
       }
       if (state is LoggingInErrorState) {

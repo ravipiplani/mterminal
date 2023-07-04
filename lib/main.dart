@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:firebase_analytics/firebase_analytics.dart' as firebase_analytics;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
@@ -12,6 +15,7 @@ import 'package:window_manager/window_manager.dart';
 import 'app_router.dart';
 import 'config/constants.dart';
 import 'config/theme.dart';
+import 'firebase_options.dart';
 import 'reactive/blocs/app_device/app_device_bloc.dart';
 import 'reactive/blocs/authentication/authentication_bloc.dart';
 import 'reactive/blocs/billing/billing_bloc.dart';
@@ -19,6 +23,7 @@ import 'reactive/blocs/payment/payment_bloc.dart';
 import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/blocs/user/user_bloc.dart';
 import 'reactive/providers/app_provider.dart';
+import 'utilities/analytics.dart';
 import 'utilities/db.dart';
 import 'utilities/preferences.dart';
 import 'widgets/platform_impl/url_strategy/url_strategy.dart';
@@ -27,6 +32,21 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   Preferences.instance;
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await Analytics.initialize();
+
+  FlutterError.onError = (errorDetails) {
+    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  };
+  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 
   if (!kIsWeb) {
     await DB.initialize;
@@ -82,6 +102,8 @@ class MTerminalApp extends StatefulWidget {
 }
 
 class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
+  static final observer = firebase_analytics.FirebaseAnalyticsObserver(analytics: Analytics.instance);
+
   @override
   void initState() {
     windowManager.addListener(this);
@@ -114,6 +136,7 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
           theme: kLightTheme,
           darkTheme: kDarkTheme,
           debugShowCheckedModeBanner: false,
+          navigatorObservers: <NavigatorObserver>[observer],
           // home: const SignupSuccessPage(),
           onGenerateRoute: generateRoute,
           onUnknownRoute: generateRoute,

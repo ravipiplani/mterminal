@@ -54,4 +54,7 @@ class Keys {
   static const includeDeleted = 'include_deleted';
   static const yes = 'yes';
   static const redirectTo = 'redirect_to';
+  static const version = 'version';
+  static const buildNumber = 'build_number';
+  static const teams = 'teams';
 }

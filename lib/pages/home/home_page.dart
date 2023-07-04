@@ -9,6 +9,7 @@ import '../../app_router.dart';
 import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/title_card.dart';
@@ -148,6 +149,7 @@ class _HomePageState extends State<HomePage> {
         destinations: _navigationRailDestinations,
         selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
         onDestinationSelected: (index) {
+          Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
           _readAppProvider.selectedNavigationRailIndex = index;
           _readAppProvider.selectedTerminal = null;
         },
@@ -232,6 +234,7 @@ class _HomePageState extends State<HomePage> {
           isDark: true,
           child: ElevatedButton(
             onPressed: () {
+              Analytics.logButton(name: 'Upgrade');
               Get.toNamed(AppRouter.pricingPageRoute);
             },
             child: const Text('UPGRADE'),

@@ -12,6 +12,7 @@ import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/button_loader.dart';
@@ -84,6 +85,7 @@ class _SignupPageState extends State<SignupPage> {
   Widget _signUpForm() {
     return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
       if (state is SignedUpState) {
+        Analytics.logSignUp();
         _fbKeySignUp.currentState!.reset();
         Get.toNamed(AppRouter.authSignupSuccessPageRoute);
       }
