@@ -34,7 +34,7 @@ void main() async {
 
   Preferences.instance;
 
-  _setupFirebase();
+  await _setupFirebase();
 
   if (!kIsWeb) {
     await DB.initialize;
@@ -98,9 +98,11 @@ Future<void> _setupFirebase() async {
     minimumFetchInterval: const Duration(hours: 1),
   ));
   await remoteConfig.fetchAndActivate();
-  remoteConfig.onConfigUpdated.listen((event) async {
-    await remoteConfig.activate();
-  });
+  if (!kIsWeb) {
+    remoteConfig.onConfigUpdated.listen((event) async {
+      await remoteConfig.activate();
+    });
+  }
 
   // setup crashlytics
   FlutterError.onError = (errorDetails) {

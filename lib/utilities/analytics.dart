@@ -1,6 +1,7 @@
 import 'dart:async' show Future;
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/keys.dart';
@@ -11,10 +12,12 @@ mixin Analytics {
 
   static Future<void> initialize() async {
     final packageInfo = await PackageInfo.fromPlatform();
-    instance.setDefaultEventParameters({
-      Keys.version: packageInfo.version,
-      Keys.buildNumber: packageInfo.buildNumber,
-    });
+    if (!kIsWeb) {
+      instance.setDefaultEventParameters({
+        Keys.version: packageInfo.version,
+        Keys.buildNumber: packageInfo.buildNumber,
+      });
+    }
     await instance.logAppOpen();
   }
 
