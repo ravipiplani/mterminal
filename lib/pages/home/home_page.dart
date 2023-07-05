@@ -136,8 +136,8 @@ class _HomePageState extends State<HomePage> {
           children: [
             SizedBox(height: Device.margin(context)),
             Logo(onlyIcon: Device.isMobile(context)),
-            SizedBox(height: Device.margin(context)),
-            TextButton(onPressed: () {}, child: Text('New app update available'.toUpperCase())),
+            // SizedBox(height: Device.margin(context)),
+            // TextButton(onPressed: () {}, child: Text('New app update available'.toUpperCase())),
             Padding(
               padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
               child: Divider(
