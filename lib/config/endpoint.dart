@@ -4,8 +4,8 @@ class Endpoint {
   static const website = 'https://mterminal.app';
   static const app = 'localhost:62555';
 
-  static const baseUrl = 'http://localhost:8000';
-  // static const baseUrl = 'https://api.mterminal.app';
+  // static const baseUrl = 'http://localhost:8000';
+  static const baseUrl = 'https://api.mterminal.app';
 
   //Auth
   static const authSignUp = '/auth/signup/';
