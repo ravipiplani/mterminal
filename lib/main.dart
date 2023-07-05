@@ -92,17 +92,17 @@ Future<void> _setupFirebase() async {
   await Analytics.initialize();
 
   // setup remote config
-  final remoteConfig = FirebaseRemoteConfig.instance;
-  await remoteConfig.setConfigSettings(RemoteConfigSettings(
-    fetchTimeout: const Duration(minutes: 1),
-    minimumFetchInterval: const Duration(hours: 1),
-  ));
-  await remoteConfig.fetchAndActivate();
-  if (!kIsWeb) {
-    remoteConfig.onConfigUpdated.listen((event) async {
-      await remoteConfig.activate();
-    });
-  }
+  // final remoteConfig = FirebaseRemoteConfig.instance;
+  // await remoteConfig.setConfigSettings(RemoteConfigSettings(
+  //   fetchTimeout: const Duration(minutes: 1),
+  //   minimumFetchInterval: const Duration(hours: 1),
+  // ));
+  // await remoteConfig.fetchAndActivate();
+  // if (!kIsWeb) {
+  //   remoteConfig.onConfigUpdated.listen((event) async {
+  //     await remoteConfig.activate();
+  //   });
+  // }
 
   // setup crashlytics
   if (!kIsWeb) {
