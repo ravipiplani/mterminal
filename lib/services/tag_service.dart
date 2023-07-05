@@ -62,7 +62,6 @@ class TagService {
       tagData = response.data as Map<String, dynamic>;
     } else {
       final data = Map<String, dynamic>.from(details);
-      data.addAll({Keys.updatedAt: DateTime.now().toLocal().toIso8601String()});
       await _database.update(_table, data, where: 'id = ?', whereArgs: [id]);
       final tags = await _database.query(_table, where: 'id = ?', whereArgs: [id]);
       tagData = tags.first;
