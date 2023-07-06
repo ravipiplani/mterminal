@@ -47,34 +47,59 @@ class _HostPageState extends State<HostPage> {
                   width: Device.grid(context) * 2,
                 ));
               }
-              return Wrap(
-                children: snapshot.data!
-                    .map((host) => Container(
-                          width: 360,
-                          margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
-                          child: ActionTile(
-                              title: host.name,
-                              subTitle: host.tag != null ? '#${host.tag!.name}' : '',
-                              leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
-                              actions: [
-                                IconButton(
-                                    onPressed: () {
-                                      showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
-                                    },
-                                    icon: Icon(
-                                      Icons.edit,
-                                      color: Theme.of(context).disabledColor,
-                                    ))
-                              ],
-                              trailingIcon: Icons.arrow_forward,
-                              onIconPressed: () {
-                                final hostConnected = Helper.activateTerminal(appProvider: _readAppProvider, host: host);
-                                if (!hostConnected) {
-                                  _showConnectionLimitError;
-                                }
-                              }),
-                        ))
-                    .toList(),
+              final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: groupedHosts.keys.map((tagName) {
+                  final hosts = groupedHosts[tagName];
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            tagName != null ? '#$tagName' : 'Uncategorized',
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          if (tagName != null)
+                            Text(
+                              ' (Tag)',
+                              style: Theme.of(context).textTheme.titleSmall!.copyWith(color: Colors.grey[500]),
+                            ),
+                        ],
+                      ),
+                      Wrap(
+                        children: hosts!
+                            .map((host) => Container(
+                                  width: 360,
+                                  margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                                  child: ActionTile(
+                                      title: host.name,
+                                      subTitle: host.tag != null ? '#${host.tag!.name}' : '',
+                                      leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
+                                      actions: [
+                                        IconButton(
+                                            onPressed: () {
+                                              showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
+                                            },
+                                            icon: Icon(
+                                              Icons.edit,
+                                              color: Theme.of(context).disabledColor,
+                                            ))
+                                      ],
+                                      trailingIcon: Icons.arrow_forward,
+                                      onIconPressed: () {
+                                        final hostConnected = Helper.activateTerminal(appProvider: _readAppProvider, host: host);
+                                        if (!hostConnected) {
+                                          _showConnectionLimitError;
+                                        }
+                                      }),
+                                ))
+                            .toList(),
+                      )
+                    ],
+                  );
+                }).toList(),
               );
             }),
       ),
