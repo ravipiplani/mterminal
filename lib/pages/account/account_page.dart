@@ -20,7 +20,6 @@ import '../../models/license.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
-import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/credential_service.dart';
 import '../../utilities/analytics.dart';
@@ -29,6 +28,7 @@ import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
 import '../../utilities/preferences.dart';
 import '../../widgets/button_loader.dart';
+import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
 import 'change_email.dart';
@@ -103,9 +103,9 @@ class _AccountPageState extends State<AccountPage> {
                     shrinkWrap: true,
                     children: devices
                         .map((device) => ListTile(
-                          title: Text(device.name),
-                          subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                        ))
+                              title: Text(device.name),
+                              subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                            ))
                         .toList());
               })),
           if (!kIsWeb) ...[
@@ -164,68 +164,68 @@ class _AccountPageState extends State<AccountPage> {
           }));
 
   Widget get _manageCredentials {
-    final _credentialService = CredentialService();
+    final credentialService = CredentialService();
     return TitleCard(
-      title: 'Export/Import Credentials',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('As a security measure, we do not save your credentials on our servers. You can share them with your team by exporting.'),
-          SizedBox(height: Device.margin(context)),
-          Row(
-            children: [
-              FilledButton.tonal(
-                  onPressed: () async {
-                    final result = await FilePicker.platform.getDirectoryPath();
-                    if (result != null) {
-                      final credentials = await _credentialService.get();
-                      final exportFileName = join(result, 'credentials.${kAppName.toLowerCase()}');
-                      final file = await File(exportFileName).create(exclusive: false);
-                      var content = [];
-                      for (final credential in credentials) {
-                        content.add(jsonEncode(credential.toJson()));
+        title: 'Export/Import Credentials',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('As a security measure, we do not save your credentials on our servers. You can share them with your team by exporting.'),
+            SizedBox(height: Device.margin(context)),
+            Row(
+              children: [
+                TextButton.icon(
+                    onPressed: () async {
+                      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
+                      if (result != null) {
+                        final file = File(result.files.single.path!);
+                        final content = await file.readAsString();
+                        final credentials = jsonDecode(content);
+                        for (final credential in credentials) {
+                          final data = jsonDecode(credential);
+                          data.remove('id');
+                          await credentialService.insert(details: data);
+                        }
+                        Get.showSnackbar(const GetSnackBar(
+                          message: 'Imported successfully.',
+                          icon: Icon(
+                            Icons.done,
+                            color: Colors.green,
+                          ),
+                          duration: Duration(seconds: 5),
+                        ));
                       }
-                      file.writeAsString(jsonEncode(content), mode: FileMode.write);
-                      Get.showSnackbar(const GetSnackBar(
-                        message: 'Exported successfully.',
-                        icon: Icon(
-                          Icons.done,
-                          color: Colors.green,
-                        ),
-                        duration: Duration(seconds: 5),
-                      ));
-                    }
-                  },
-                  child: const Text('Export Credentials')),
-              const Spacer(),
-              TextButton.icon(
-                  onPressed: () async {
-                    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
-                    if (result != null) {
-                      final file = File(result.files.single.path!);
-                      final content = await file.readAsString();
-                      final credentials = jsonDecode(content);
-                      for (final credential in credentials) {
-                        final data = jsonDecode(credential);
-                        data.remove('id');
-                        await _credentialService.insert(details: data);
+                    },
+                    icon: const Icon(Icons.upload),
+                    label: const Text('Import Credentials')),
+                const Spacer(),
+                FilledButton.tonal(
+                    onPressed: () async {
+                      final result = await FilePicker.platform.getDirectoryPath();
+                      if (result != null) {
+                        final credentials = await credentialService.get();
+                        final exportFileName = join(result, 'credentials.${kAppName.toLowerCase()}');
+                        final file = await File(exportFileName).create(exclusive: false);
+                        var content = [];
+                        for (final credential in credentials) {
+                          content.add(jsonEncode(credential.toJson()));
+                        }
+                        file.writeAsString(jsonEncode(content), mode: FileMode.write);
+                        Get.showSnackbar(const GetSnackBar(
+                          message: 'Exported successfully.',
+                          icon: Icon(
+                            Icons.done,
+                            color: Colors.green,
+                          ),
+                          duration: Duration(seconds: 5),
+                        ));
                       }
-                      Get.showSnackbar(const GetSnackBar(
-                        message: 'Imported successfully.',
-                        icon: Icon(
-                          Icons.done,
-                          color: Colors.green,
-                        ),
-                        duration: Duration(seconds: 5),
-                      ));
-                    }
-                  },
-                  icon: const Icon(Icons.upload),
-                  label: const Text('Import Credentials')),
-            ],
-          ),
-        ],
-      ));
+                    },
+                    child: const Text('Export Credentials')),
+              ],
+            ),
+          ],
+        ));
   }
 
   Widget get _licenseView {
@@ -291,7 +291,7 @@ class _AccountPageState extends State<AccountPage> {
                 if (kIsWeb) {
                   Get.toNamed(AppRouter.pricingPageRoute);
                 } else {
-                  _showPricingRedirectionDialog;
+                  showPricingRedirectionDialog(context);
                   final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
                       {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
                   Helper.openUrl(url: uri.toString());
@@ -320,34 +320,5 @@ class _AccountPageState extends State<AccountPage> {
   void _onEmailChanged() async {
     GetMterminal.snackBar(context, content: 'Email changed successfully. Please login again.');
     BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
-  }
-
-  void get _showPricingRedirectionDialog {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return BlocConsumer<UserBloc, UserState>(listener: (context, state) {
-            if (state is UserRetrievedState) {
-              Get.offAllNamed(AppRouter.homePageRoute);
-            }
-          }, builder: (context, state) {
-            return AlertDialog(
-              icon: const Icon(Icons.payment),
-              title: const Text('COMPLETE PAYMENT'),
-              content: const Text(
-                  'After completing the payment in browser, return here and refresh. If you have completed the payment, clock on Refresh button now.'),
-              actionsAlignment: MainAxisAlignment.center,
-              actions: [
-                FilledButton(
-                    onPressed: state is RetrievingUserState
-                        ? null
-                        : () {
-                            BlocProvider.of<UserBloc>(context).add(GetUserEvent());
-                          },
-                    child: Text(state is RetrievingUserState ? 'REFRESHING...' : 'REFRESH'))
-              ],
-            );
-          });
-        });
   }
 }

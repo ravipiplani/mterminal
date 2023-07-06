@@ -14,14 +14,18 @@ class Invoice {
       required this.isAttempted,
       required this.isPaid,
       required this.paidAt,
-      this.url,
-      required this.id});
+      required this.url,
+      required this.id,
+      required this.amount,
+      required this.number});
 
   factory Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);
 
   final int id;
   @JsonKey(name: Keys.subscriptionPlanId)
   final int subscriptionPlanId;
+  final int amount;
+  final String number;
   @JsonKey(name: Keys.dueOn)
   final DateTime dueOn;
   @JsonKey(name: Keys.startDate)
@@ -34,12 +38,12 @@ class Invoice {
   final bool isPaid;
   @JsonKey(name: Keys.paidAt)
   final DateTime? paidAt;
-  final String? url;
+  final String url;
 
   Map<String, dynamic> toJson() => _$InvoiceToJson(this);
 
   @override
   String toString() {
-    return 'Invoice{id: $id, subscriptionPlanId: $subscriptionPlanId, dueOn: $dueOn startDate: $startDate, endDate: $endDate, isAttempted: $isAttempted, isPaid: $isPaid, paidAt: $paidAt, url: $url}';
+    return 'Invoice{id: $id, amount: $amount, number: $number, subscriptionPlanId: $subscriptionPlanId, dueOn: $dueOn startDate: $startDate, endDate: $endDate, isAttempted: $isAttempted, isPaid: $isPaid, paidAt: $paidAt, url: $url}';
   }
 }

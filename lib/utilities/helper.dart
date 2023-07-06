@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -175,6 +176,11 @@ class Helper {
     appProvider.selectedTerminal = key;
     appProvider.selectedNavigationRailIndex = null;
     return true;
+  }
+
+  static String displayAmount(int amount, {String? symbol = '₹', int decimalDigits = 2}) {
+    final displayAmount = amount / 100;
+    return NumberFormat.currency(locale: 'en_IN', decimalDigits: decimalDigits, symbol: symbol).format(displayAmount);
   }
 
   static Future<void> logOut() async {

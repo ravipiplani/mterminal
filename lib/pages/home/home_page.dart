@@ -7,10 +7,15 @@ import 'package:xterm/ui.dart';
 
 import '../../app_router.dart';
 import '../../config/colors.dart';
+import '../../config/endpoint.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/helper.dart';
+import '../../utilities/preferences.dart';
+import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/title_card.dart';
 import '../account/account_page.dart';
@@ -237,7 +242,14 @@ class _HomePageState extends State<HomePage> {
           child: ElevatedButton(
             onPressed: () {
               Analytics.logButton(name: 'Upgrade');
-              Get.toNamed(AppRouter.pricingPageRoute);
+              if (kIsWeb) {
+                Get.toNamed(AppRouter.pricingPageRoute);
+              } else {
+                showPricingRedirectionDialog(context);
+                final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+                    {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+                Helper.openUrl(url: uri.toString());
+              }
             },
             child: const Text('UPGRADE'),
           )),

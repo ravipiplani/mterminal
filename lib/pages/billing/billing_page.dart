@@ -44,7 +44,10 @@ class _BillingPageState extends State<BillingPage> {
         final invoices = <Invoice>[];
         if (state is InvoicesRetrievedState) {
           if (state.invoices.isEmpty) {
-            return Text('No new invoice available.', style: Theme.of(context).textTheme.titleMedium,);
+            return Text(
+              'No new invoice available.',
+              style: Theme.of(context).textTheme.titleMedium,
+            );
           }
           invoices.addAll(state.invoices);
         }
@@ -52,23 +55,36 @@ class _BillingPageState extends State<BillingPage> {
             shrinkWrap: true,
             children: invoices.map((invoice) {
               return ListTile(
-                title: Text('Invoice #${invoice.id}'),
-                subtitle: invoice.isPaid
-                    ? Text('Paid on ${DateFormat(Keys.ddMMMMyHma).format(invoice.paidAt!.toLocal())}')
-                    : Text('Due on ${DateFormat(Keys.ddMMMMyHma).format(invoice.dueOn.toLocal())}'),
+                title: GestureDetector(
+                    onTap: () {
+                      Helper.openUrl(url: invoice.url);
+                    },
+                    child: Text(
+                      'Invoice #${invoice.number}',
+                      style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
+                    )),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(Helper.displayAmount(invoice.amount)),
+                    invoice.isPaid
+                        ? Text('Paid on ${DateFormat(Keys.ddMMMMyHma).format(invoice.paidAt!.toLocal())}')
+                        : Text('Due on ${DateFormat(Keys.ddMMMMyHma).format(invoice.dueOn.toLocal())}'),
+                  ],
+                ),
+                isThreeLine: true,
                 trailing: invoice.isPaid
                     ? TextButton(
                         onPressed: () {
-                          Helper.openUrl(url: invoice.url!);
+                          Helper.openUrl(url: invoice.url);
                         },
                         child: const Text('View Invoice'))
-                    : TextButton(
+                    : FilledButton.tonal(
                         onPressed: () {
                           if (kIsWeb) {
                             Get.toNamed(AppRouter.paymentInitiatePageRoute,
                                 parameters: {Keys.subscriptionPlanId: invoice.subscriptionPlanId.toString(), Keys.invoiceId: invoice.id.toString()});
                           } else {
-                            Helper.openUrl(url: 'https://google.com');
                             final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
                                 {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.homePageRoute});
                             Helper.openUrl(url: uri.toString());

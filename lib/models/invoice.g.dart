@@ -16,13 +16,17 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
       paidAt: json['paid_at'] == null
           ? null
           : DateTime.parse(json['paid_at'] as String),
-      url: json['url'] as String?,
+      url: json['url'] as String,
       id: json['id'] as int,
+      amount: json['amount'] as int,
+      number: json['number'] as String,
     );
 
 Map<String, dynamic> _$InvoiceToJson(Invoice instance) => <String, dynamic>{
       'id': instance.id,
       'subscription_plan_id': instance.subscriptionPlanId,
+      'amount': instance.amount,
+      'number': instance.number,
       'due_on': instance.dueOn.toIso8601String(),
       'start_date': instance.startDate.toIso8601String(),
       'end_date': instance.endDate.toIso8601String(),
