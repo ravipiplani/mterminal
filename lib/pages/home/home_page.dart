@@ -25,6 +25,13 @@ import '../host/host_page.dart';
 import '../sftp/sftp_page.dart';
 import '../shortcut/shortcut_page.dart';
 
+class NavigationItem {
+  NavigationItem({required this.icon, required this.label});
+
+  final Icon icon;
+  final String label;
+}
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -35,6 +42,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   late AppProvider _watchAppProvider;
+  late List<NavigationItem> _navigationMenu;
   late List<NavigationRailDestination> _navigationRailDestinations;
   late List<Widget> _destinations;
 
@@ -42,6 +50,18 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     _readAppProvider = context.read<AppProvider>();
     final isLoggedIn = _readAppProvider.isLoggedIn;
+    _navigationMenu = <NavigationItem>[
+      if (!kIsWeb) ...[
+        NavigationItem(icon: const Icon(Icons.computer), label: 'Hosts'),
+        NavigationItem(icon: const Icon(Icons.switch_access_shortcut), label: 'Shortcuts'),
+        NavigationItem(icon: const Icon(Icons.file_open), label: 'SFTP'),
+        NavigationItem(icon: const Icon(Icons.key), label: 'Credentials'),
+      ],
+      if (isLoggedIn) ...[
+        NavigationItem(icon: const Icon(Icons.verified_user), label: 'Account'),
+        NavigationItem(icon: const Icon(Icons.credit_card), label: 'Billing')
+      ],
+    ];
     _navigationRailDestinations = <NavigationRailDestination>[
       if (!kIsWeb) ...[
         const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
@@ -64,56 +84,67 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     _watchAppProvider = context.watch<AppProvider>();
-    return Row(
+    return Column(
       children: [
-        SizedBox(
-          width: Device.isDesktop(context) ? 280 : 80,
-          child: _navigationRail,
-        ),
+        if (Device.isMobile(context) && _watchAppProvider.activeTerminals.isNotEmpty) _terminalPicker,
         Expanded(
-          flex: 4,
-          child: Scaffold(
-            appBar: _watchAppProvider.selectedTerminal == null
-                ? AppBar(
-                    automaticallyImplyLeading: false,
-                    title: _watchAppProvider.isLoggedIn
-                        ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              TextButton.icon(
-                                icon: const Icon(Icons.verified_user),
-                                label: const Text('Hello Ravi'),
-                                onPressed: () {
-                                  _readAppProvider.selectedNavigationRailIndex = 4;
-                                },
-                              ),
-                              SizedBox(width: Device.margin(context)),
-                              Chip(
-                                label: Text(GetMterminal.activeLicense().subscriptionPlan.name),
-                              )
-                            ],
-                          )
-                        : TextButton.icon(
-                            icon: const Icon(Icons.verified_user),
-                            label: const Text('My Account'),
-                            onPressed: () {
-                              Get.toNamed(AppRouter.authLoginPageRoute);
-                            },
-                          ))
-                : null,
-            body: Stack(
-              children: [
-                if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
-                IndexedStack(
-                    index: _readAppProvider.selectedTerminal != null
-                        ? _readAppProvider.activeTerminals
-                            .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
-                        : null,
-                    children: _watchAppProvider.activeTerminals)
-              ],
-            ),
+          child: Row(
+            children: [
+              if (Device.isDesktop(context))
+                SizedBox(
+                  width: Device.isDesktop(context) ? 280 : 80,
+                  child: _navigationRail,
+                ),
+              Expanded(
+                flex: 4,
+                child: Scaffold(
+                  appBar: _watchAppProvider.selectedTerminal == null
+                      ? AppBar(
+                          automaticallyImplyLeading: false,
+                          title: _watchAppProvider.isLoggedIn
+                              ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    TextButton.icon(
+                                      icon: const Icon(Icons.verified_user),
+                                      label: const Text('Hello Ravi'),
+                                      onPressed: () {
+                                        _readAppProvider.selectedNavigationRailIndex = 4;
+                                      },
+                                    ),
+                                    SizedBox(width: Device.margin(context)),
+                                    Chip(
+                                      label: Text(GetMterminal.activeLicense().subscriptionPlan.name),
+                                    )
+                                  ],
+                                )
+                              : TextButton.icon(
+                                  icon: const Icon(Icons.verified_user),
+                                  label: const Text('My Account'),
+                                  onPressed: () {
+                                    Get.toNamed(AppRouter.authLoginPageRoute);
+                                  },
+                                ))
+                      : null,
+                  body: Stack(
+                    children: [
+                      if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
+                      IndexedStack(
+                          index: _readAppProvider.selectedTerminal != null
+                              ? _readAppProvider.activeTerminals
+                                  .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
+                              : null,
+                          children: _watchAppProvider.activeTerminals),
+                    ],
+                  ),
+                  bottomNavigationBar: Device.isDesktop(context)
+                      ? null
+                      : _bottomNavigationBar,
+                ),
+              )
+            ],
           ),
-        )
+        ),
       ],
     );
     // child: _selectedNavigationRailIndex != null
@@ -194,6 +225,42 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget get _bottomNavigationBar => Container(
+    decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          stops: [0.5, 0.9],
+          colors: [
+            kPrimaryLight,
+            kTertiaryLight,
+          ],
+        )),
+    child: BottomNavigationBar(
+      currentIndex: _watchAppProvider.selectedNavigationRailIndex ?? 0,
+      type: BottomNavigationBarType.fixed,
+      onTap: (index) {
+        Analytics.logButton(name: _navigationMenu[index].label);
+        _readAppProvider.selectedNavigationRailIndex = index;
+        _readAppProvider.selectedTerminal = null;
+      },
+      backgroundColor: Colors.transparent,
+      selectedItemColor: Colors.white,
+      unselectedItemColor: Theme.of(context).colorScheme.outlineVariant,
+      selectedIconTheme: IconThemeData(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+      ),
+      unselectedIconTheme: IconThemeData(
+        color: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      showUnselectedLabels: true,
+      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+      items: _navigationMenu
+          .map((menuItem) => BottomNavigationBarItem(icon: menuItem.icon, label: menuItem.label, backgroundColor: Colors.transparent))
+          .toList(),
+    ),
+  );
+
   void _updateApp() {}
 
   Widget get _loginCard {
@@ -253,6 +320,46 @@ class _HomePageState extends State<HomePage> {
             },
             child: const Text('UPGRADE'),
           )),
+    );
+  }
+
+  Widget get _terminalPicker {
+    return SizedBox(
+      width: Device.width(context),
+      height: 34,
+      child: Material(
+        child: ListView(
+          reverse: true,
+          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+          shrinkWrap: true,
+          scrollDirection: Axis.horizontal,
+          children: _readAppProvider.activeTerminals.map((sshTerminal) {
+            final index = (sshTerminal.key as ValueKey<int>).value;
+            return Container(
+              margin: EdgeInsets.only(left: Device.margin(context)),
+              child: InputChip(
+                selected: _watchAppProvider.selectedTerminal == index,
+                label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+                onSelected: (bool value) {
+                  if (value) {
+                    _readAppProvider.selectedNavigationRailIndex = null;
+                    _readAppProvider.selectedTerminal = index;
+                  }
+                },
+                showCheckmark: false,
+                deleteButtonTooltipMessage: 'Disconnect',
+                onDeleted: () {
+                  _readAppProvider.selectedTerminal = null;
+                  _readAppProvider.selectedNavigationRailIndex = 0;
+                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                },
+                shape: const RoundedRectangleBorder(side: BorderSide.none),
+                side: BorderSide.none,
+              ),
+            );
+          }).toList(),
+        ),
+      ),
     );
   }
 }

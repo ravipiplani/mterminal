@@ -53,30 +53,32 @@ class _SignupPageState extends State<SignupPage> {
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
-      body: Padding(
-        padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),
-        child: Center(
-            heightFactor: 1.0,
-            child: SizedBox(
-              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: Device.column(context)),
-                  Text('Welcome to mTerminal', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
-                  SizedBox(height: Device.margin(context) * 2),
-                  _signUpForm(),
-                  Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
-                  const Text('Already have an account?'),
-                  SizedBox(height: Device.margin(context)),
-                  ElevatedButton(
-                      onPressed: () {
-                        Get.toNamed(AppRouter.authLoginPageRoute);
-                      },
-                      child: const Text('SIGN IN'))
-                ],
-              ),
-            )),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),
+          child: Center(
+              heightFactor: 1.0,
+              child: SizedBox(
+                width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(height: Device.column(context)),
+                    Text('Welcome to mTerminal', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
+                    SizedBox(height: Device.margin(context) * 2),
+                    _signUpForm(),
+                    Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
+                    const Text('Already have an account?'),
+                    SizedBox(height: Device.margin(context)),
+                    ElevatedButton(
+                        onPressed: () {
+                          Get.toNamed(AppRouter.authLoginPageRoute);
+                        },
+                        child: const Text('SIGN IN'))
+                  ],
+                ),
+              )),
+        ),
       ),
       bottomNavigationBar: const MTerminalBottomAppBar(),
     );

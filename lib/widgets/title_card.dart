@@ -17,7 +17,7 @@ class TitleCard extends StatelessWidget {
     return Card(
       color: color,
       child: Padding(
-        padding: EdgeInsets.all(Device.margin(context)),
+        padding: EdgeInsets.all(Device.isTab(context) ? Device.margin(context) / 2 : Device.margin(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

@@ -30,10 +30,12 @@ class _BillingPageState extends State<BillingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(Device.margin(context)),
-      child: Column(
-        children: [_invoices],
+    return SingleChildScrollView(
+      child: Container(
+        padding: EdgeInsets.all(Device.margin(context)),
+        child: Column(
+          children: [_invoices],
+        ),
       ),
     );
   }
@@ -55,6 +57,7 @@ class _BillingPageState extends State<BillingPage> {
             shrinkWrap: true,
             children: invoices.map((invoice) {
               return ListTile(
+                contentPadding: EdgeInsets.zero,
                 title: GestureDetector(
                     onTap: () {
                       Helper.openUrl(url: invoice.url);

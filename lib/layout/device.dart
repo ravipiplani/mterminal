@@ -25,7 +25,8 @@ class Device extends StatelessWidget {
   final bool addContainer;
   final bool isBottomNavigationVisible;
 
-  static const mobileWidth = 1008.0;
+  static const mobileWidth = 600.0;
+  static const tabWidth = 1008.0;
   static const desktopWidth = 1200;
   static const kDesktopConstrainedWidth = 540.0;
   static const kMaxDesktopWidth = 1440.0;
@@ -47,7 +48,11 @@ class Device extends StatelessWidget {
   static double grid(BuildContext context) => width(context) / layout(context);
 
   static bool isMobile(BuildContext context) {
-    return MediaQuery.of(context).size.width < mobileWidth;
+    return MediaQuery.of(context).size.width < mobileWidth || MediaQuery.of(context).size.width < tabWidth;
+  }
+
+  static bool isTab(BuildContext context) {
+    return MediaQuery.of(context).size.width >= mobileWidth && MediaQuery.of(context).size.width < tabWidth;
   }
 
   static bool isDesktop(BuildContext context) {

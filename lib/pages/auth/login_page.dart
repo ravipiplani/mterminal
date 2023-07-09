@@ -44,30 +44,32 @@ class _LoginPageState extends State<LoginPage> {
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
-      body: Padding(
-        padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),
-        child: Center(
-          heightFactor: 1.0,
-          child: SizedBox(
-            width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(height: Device.column(context)),
-                Text('Sign In to mTerminal', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
-                SizedBox(height: Device.margin(context) * 2),
-                _loginForm(),
-                SizedBox(height: Device.margin(context) * 2),
-                TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
-                Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
-                const Text('Are you a new user?'),
-                SizedBox(height: Device.margin(context)),
-                ElevatedButton(
-                    onPressed: () {
-                      Get.toNamed(AppRouter.authSignupPageRoute);
-                    },
-                    child: const Text('CREATE ACCOUNT'))
-              ],
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),
+          child: Center(
+            heightFactor: 1.0,
+            child: SizedBox(
+              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(height: Device.column(context)),
+                  Text('Sign In to mTerminal', style: Theme.of(context).textTheme.headlineMedium!.copyWith(color: Colors.black)),
+                  SizedBox(height: Device.margin(context) * 2),
+                  _loginForm(),
+                  SizedBox(height: Device.margin(context) * 2),
+                  TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
+                  Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
+                  const Text('Are you a new user?'),
+                  SizedBox(height: Device.margin(context)),
+                  ElevatedButton(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.authSignupPageRoute);
+                      },
+                      child: const Text('CREATE ACCOUNT'))
+                ],
+              ),
             ),
           ),
         ),

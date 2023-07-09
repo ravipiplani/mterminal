@@ -71,49 +71,60 @@ class _AccountPageState extends State<AccountPage> {
         ),
       );
     }
-    return Container(
-      padding: EdgeInsets.all(Device.margin(context)),
-      child: Column(
-        children: [
-          TitleCard(title: '${_user!.firstName} ${_user!.lastName}', child: _licenseView),
-          SizedBox(height: Device.margin(context)),
-          TitleCard(
-              title: 'Account',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
-                    title: Text(_user!.email),
-                    trailing: SizedBox(width: Device.column(context), child: FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))),
-                  ),
-                  TextButton(onPressed: _changePassword, child: const Text('Change Password'))
-                ],
-              )),
-          SizedBox(height: Device.margin(context)),
-          TitleCard(
-              title: 'Devices',
-              child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
-                final devices = <AppDevice>[];
-                if (state is AppDevicesRetrievedState) {
-                  devices.addAll(state.appDevices);
-                }
-                return ListView(
-                    shrinkWrap: true,
-                    children: devices
-                        .map((device) => ListTile(
-                              title: Text(device.name),
-                              subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                            ))
-                        .toList());
-              })),
-          if (!kIsWeb) ...[
-            if (_license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard],
+    return SingleChildScrollView(
+      child: Container(
+        padding: EdgeInsets.all(Device.margin(context)),
+        child: Column(
+          children: [
+            TitleCard(title: '${_user!.firstName} ${_user!.lastName}', child: _licenseView),
             SizedBox(height: Device.margin(context)),
-            _manageCredentials
-          ]
-        ],
+            TitleCard(
+                title: 'Account',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
+                      title: Text(_user!.email),
+                      trailing: SizedBox(
+                          width: Device.column(context),
+                          child: Device.isDesktop(context)
+                              ? FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))
+                              : IconButton.filledTonal(
+                                  onPressed: _changeEmail,
+                                  icon: const Icon(Icons.change_circle),
+                                  tooltip: 'Change Email',
+                                )),
+                    ),
+                    TextButton(onPressed: _changePassword, child: const Text('Change Password'))
+                  ],
+                )),
+            SizedBox(height: Device.margin(context)),
+            TitleCard(
+                title: 'Devices',
+                child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
+                  final devices = <AppDevice>[];
+                  if (state is AppDevicesRetrievedState) {
+                    devices.addAll(state.appDevices);
+                  }
+                  return ListView(
+                      shrinkWrap: true,
+                      children: devices
+                          .map((device) => ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(device.name),
+                                subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                              ))
+                          .toList());
+                })),
+            if (!kIsWeb) ...[
+              if (_license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard],
+              SizedBox(height: Device.margin(context)),
+              _manageCredentials
+            ]
+          ],
+        ),
       ),
     );
   }
@@ -221,7 +232,7 @@ class _AccountPageState extends State<AccountPage> {
                         ));
                       }
                     },
-                    child: const Text('Export Credentials')),
+                    child: const Text('Export')),
               ],
             ),
           ],
@@ -272,13 +283,9 @@ class _AccountPageState extends State<AccountPage> {
               return ButtonLoader(
                 isLoading: state is LoggingOutState,
                 width: Device.column(context),
-                child: FilledButton.tonal(
-                    onPressed: state is LoggingOutState
-                        ? null
-                        : () async {
-                            BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
-                          },
-                    child: const Text('Log Out')),
+                child: Device.isDesktop(context)
+                    ? FilledButton.tonal(onPressed: state is LoggingOutState ? null : _logOut, child: const Text('Log Out'))
+                    : IconButton.filledTonal(onPressed: _logOut, icon: const Icon(Icons.logout)),
               );
             })
           ],
@@ -302,6 +309,10 @@ class _AccountPageState extends State<AccountPage> {
           Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate)}'),
       ],
     );
+  }
+
+  void _logOut() {
+    BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
   }
 
   void _changePassword() {
