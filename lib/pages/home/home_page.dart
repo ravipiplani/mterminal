@@ -45,6 +45,7 @@ class _HomePageState extends State<HomePage> {
   late List<NavigationItem> _navigationMenu;
   late List<NavigationRailDestination> _navigationRailDestinations;
   late List<Widget> _destinations;
+  late bool _isUpgradeAvailable;
 
   @override
   void initState() {
@@ -78,6 +79,7 @@ class _HomePageState extends State<HomePage> {
       if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const SFTPPage(), const CredentialPage()],
       if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
     ];
+    _isUpgradeAvailable = _readAppProvider.isLoggedIn && GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0;
     super.initState();
   }
 
@@ -112,18 +114,27 @@ class _HomePageState extends State<HomePage> {
                                         _readAppProvider.selectedNavigationRailIndex = 4;
                                       },
                                     ),
-                                    SizedBox(width: Device.margin(context)),
-                                    Chip(
-                                      label: Text(GetMterminal.activeLicense().subscriptionPlan.name),
-                                    )
+                                    if (_isUpgradeAvailable) ...[
+                                      SizedBox(width: Device.margin(context)),
+                                      FilledButton.tonal(
+                                        onPressed: _upgrade,
+                                        child: const Text('Upgrade'),
+                                      )
+                                    ]
                                   ],
                                 )
-                              : TextButton.icon(
-                                  icon: const Icon(Icons.verified_user),
-                                  label: const Text('My Account'),
-                                  onPressed: () {
-                                    Get.toNamed(AppRouter.authLoginPageRoute);
-                                  },
+                              : Row(
+                                  mainAxisAlignment: Device.isDesktop(context) ? MainAxisAlignment.center : MainAxisAlignment.start,
+                                  children: [
+                                    if (Device.isMobile(context)) ...[const Logo(), const Spacer()],
+                                    TextButton.icon(
+                                      icon: const Icon(Icons.verified_user),
+                                      label: const Text('My Account'),
+                                      onPressed: () {
+                                        Get.toNamed(AppRouter.authLoginPageRoute);
+                                      },
+                                    ),
+                                  ],
                                 ))
                       : null,
                   body: Stack(
@@ -137,9 +148,7 @@ class _HomePageState extends State<HomePage> {
                           children: _watchAppProvider.activeTerminals),
                     ],
                   ),
-                  bottomNavigationBar: Device.isDesktop(context)
-                      ? null
-                      : _bottomNavigationBar,
+                  bottomNavigationBar: Device.isDesktop(context) ? null : _bottomNavigationBar,
                 ),
               )
             ],
@@ -192,7 +201,7 @@ class _HomePageState extends State<HomePage> {
         trailing: _watchAppProvider.isLoggedIn
             ? Column(
                 children: [
-                  if (GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0) _upgradeCard,
+                  if (_isUpgradeAvailable) _upgradeCard,
                   ListView(
                     shrinkWrap: true,
                     padding: EdgeInsets.only(top: Device.margin(context)),
@@ -226,8 +235,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget get _bottomNavigationBar => Container(
-    decoration: const BoxDecoration(
-        gradient: LinearGradient(
+        decoration: const BoxDecoration(
+            gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           stops: [0.5, 0.9],
@@ -236,30 +245,30 @@ class _HomePageState extends State<HomePage> {
             kTertiaryLight,
           ],
         )),
-    child: BottomNavigationBar(
-      currentIndex: _watchAppProvider.selectedNavigationRailIndex ?? 0,
-      type: BottomNavigationBarType.fixed,
-      onTap: (index) {
-        Analytics.logButton(name: _navigationMenu[index].label);
-        _readAppProvider.selectedNavigationRailIndex = index;
-        _readAppProvider.selectedTerminal = null;
-      },
-      backgroundColor: Colors.transparent,
-      selectedItemColor: Colors.white,
-      unselectedItemColor: Theme.of(context).colorScheme.outlineVariant,
-      selectedIconTheme: IconThemeData(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-      ),
-      unselectedIconTheme: IconThemeData(
-        color: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      showUnselectedLabels: true,
-      selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-      items: _navigationMenu
-          .map((menuItem) => BottomNavigationBarItem(icon: menuItem.icon, label: menuItem.label, backgroundColor: Colors.transparent))
-          .toList(),
-    ),
-  );
+        child: BottomNavigationBar(
+          currentIndex: _watchAppProvider.selectedNavigationRailIndex ?? 0,
+          type: BottomNavigationBarType.fixed,
+          onTap: (index) {
+            Analytics.logButton(name: _navigationMenu[index].label);
+            _readAppProvider.selectedNavigationRailIndex = index;
+            _readAppProvider.selectedTerminal = null;
+          },
+          backgroundColor: Colors.transparent,
+          selectedItemColor: Colors.white,
+          unselectedItemColor: Theme.of(context).colorScheme.outlineVariant,
+          selectedIconTheme: IconThemeData(
+            color: Theme.of(context).colorScheme.secondaryContainer,
+          ),
+          unselectedIconTheme: IconThemeData(
+            color: Theme.of(context).colorScheme.inversePrimary,
+          ),
+          showUnselectedLabels: true,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+          items: _navigationMenu
+              .map((menuItem) => BottomNavigationBarItem(icon: menuItem.icon, label: menuItem.label, backgroundColor: Colors.transparent))
+              .toList(),
+        ),
+      );
 
   void _updateApp() {}
 
@@ -307,20 +316,22 @@ class _HomePageState extends State<HomePage> {
           desc: 'For professionals responsible for keeping the infrastructure up and running 24/7.',
           isDark: true,
           child: ElevatedButton(
-            onPressed: () {
-              Analytics.logButton(name: 'Upgrade');
-              if (kIsWeb) {
-                Get.toNamed(AppRouter.pricingPageRoute);
-              } else {
-                showPricingRedirectionDialog(context);
-                final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                    {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                Helper.openUrl(url: uri.toString());
-              }
-            },
+            onPressed: _upgrade,
             child: const Text('UPGRADE'),
           )),
     );
+  }
+
+  void _upgrade() {
+    Analytics.logButton(name: 'Upgrade');
+    if (kIsWeb) {
+      Get.toNamed(AppRouter.pricingPageRoute);
+    } else {
+      showPricingRedirectionDialog(context);
+      final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+          {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+      Helper.openUrl(url: uri.toString());
+    }
   }
 
   Widget get _terminalPicker {

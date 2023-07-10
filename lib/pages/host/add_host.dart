@@ -94,73 +94,83 @@ class _AddHostState extends State<AddHost> {
     );
   }
 
-  Widget get _body => FormBuilder(
-        key: _addHostForm,
-        initialValue: _initialValue,
-        child: Container(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FormBuilderTextField(
-                name: Keys.name,
-                decoration: const InputDecoration(label: Text('Name')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(
-                name: Keys.address,
-                decoration: const InputDecoration(label: Text('Address')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(
-                name: Keys.port,
-                initialValue: '22',
-                decoration: const InputDecoration(label: Text('Port')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(
-                name: Keys.username,
-                decoration: const InputDecoration(label: Text('Username')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-              SizedBox(height: Device.margin(context)),
-              FutureBuilder<List<Credential>>(
-                  future: _futureCredentials,
-                  builder: (context, snapshot) {
-                    return FormBuilderDropdown<int>(
-                        name: Keys.credentialId,
-                        enabled: snapshot.connectionState == ConnectionState.done,
-                        decoration: const InputDecoration(label: Text('Credential')),
-                        items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                            ? snapshot.data!.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
-                            : []);
-                  }),
-              TextButton(
-                  onPressed: () {
-                    showModalSideSheet(context: context, withCloseControll: false, body: AddCredential(callback: _refresh));
-                  },
-                  child: const Text('Add Credential')),
-              SizedBox(height: Device.margin(context)),
-              FutureBuilder<List<Tag>>(
-                  future: _futureTags,
-                  builder: (context, snapshot) {
-                    return FormBuilderDropdown<int>(
-                        name: Keys.tagId,
-                        enabled: snapshot.connectionState == ConnectionState.done,
-                        decoration: const InputDecoration(label: Text('Tag')),
-                        items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                            ? snapshot.data!.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList()
-                            : []);
-                  }),
-              TextButton(
-                  onPressed: () {
-                    showModalSideSheet(context: context, withCloseControll: false, body: AddTag(callback: _refresh));
-                  },
-                  child: const Text('Add Tag')),
-            ],
+  Widget get _body => SingleChildScrollView(
+        child: FormBuilder(
+          key: _addHostForm,
+          initialValue: _initialValue,
+          child: Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FormBuilderTextField(
+                  name: Keys.name,
+                  decoration: const InputDecoration(label: Text('Name')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+                SizedBox(height: Device.margin(context)),
+                FormBuilderTextField(
+                  name: Keys.address,
+                  decoration: const InputDecoration(label: Text('Address')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+                SizedBox(height: Device.margin(context)),
+                FormBuilderTextField(
+                  name: Keys.port,
+                  initialValue: '22',
+                  decoration: const InputDecoration(label: Text('Port')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+                SizedBox(height: Device.margin(context)),
+                FormBuilderTextField(
+                  name: Keys.username,
+                  decoration: const InputDecoration(label: Text('Username')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+                SizedBox(height: Device.margin(context)),
+                FutureBuilder<List<Credential>>(
+                    future: _futureCredentials,
+                    builder: (context, snapshot) {
+                      return FormBuilderDropdown<int>(
+                          name: Keys.credentialId,
+                          enabled: snapshot.connectionState == ConnectionState.done,
+                          decoration: const InputDecoration(label: Text('Credential')),
+                          items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
+                              ? snapshot.data!.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
+                              : []);
+                    }),
+                TextButton(
+                    onPressed: () {
+                      showModalSideSheet(
+                          context: context,
+                          width: Device.isMobile(context) ? Device.width(context) : null,
+                          withCloseControll: false,
+                          body: AddCredential(callback: _refresh));
+                    },
+                    child: const Text('Add Credential')),
+                SizedBox(height: Device.margin(context)),
+                FutureBuilder<List<Tag>>(
+                    future: _futureTags,
+                    builder: (context, snapshot) {
+                      return FormBuilderDropdown<int>(
+                          name: Keys.tagId,
+                          enabled: snapshot.connectionState == ConnectionState.done,
+                          decoration: const InputDecoration(label: Text('Tag')),
+                          items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
+                              ? snapshot.data!.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList()
+                              : []);
+                    }),
+                TextButton(
+                    onPressed: () {
+                      showModalSideSheet(
+                          context: context,
+                          width: Device.isMobile(context) ? Device.width(context) : null,
+                          withCloseControll: false,
+                          body: AddTag(callback: _refresh));
+                    },
+                    child: const Text('Add Tag')),
+              ],
+            ),
           ),
         ),
       );

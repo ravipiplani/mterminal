@@ -89,43 +89,45 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
     );
   }
 
-  Widget get _addKeyView => FormBuilder(
-        key: _addKeyForm,
-        child: Container(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FormBuilderTextField(
-                name: Keys.name,
-                controller: _keyNameTextController,
-                decoration: const InputDecoration(label: Text('Name')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-              SizedBox(height: Device.margin(context)),
-              TextButton(
-                  onPressed: () async {
-                    final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pem']);
-                    if (result != null) {
-                      final file = File(result.files.single.path!);
-                      try {
-                        final key = (await file.readAsString()).replaceAll('\r\n', '\n');
-                        SSHKeyPair.fromPem(key);
-                        _privateKeyTextController.value = TextEditingValue(text: key);
-                        _keyNameTextController.value = TextEditingValue(text: file.path.split('/').last.split('.').first);
-                      } on FormatException {
-                        _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Invalid private key.')));
+  Widget get _addKeyView => SingleChildScrollView(
+    child: FormBuilder(
+          key: _addKeyForm,
+          child: Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FormBuilderTextField(
+                  name: Keys.name,
+                  controller: _keyNameTextController,
+                  decoration: const InputDecoration(label: Text('Name')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+                SizedBox(height: Device.margin(context)),
+                TextButton(
+                    onPressed: () async {
+                      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pem']);
+                      if (result != null) {
+                        final file = File(result.files.single.path!);
+                        try {
+                          final key = (await file.readAsString()).replaceAll('\r\n', '\n');
+                          SSHKeyPair.fromPem(key);
+                          _privateKeyTextController.value = TextEditingValue(text: key);
+                          _keyNameTextController.value = TextEditingValue(text: file.path.split('/').last.split('.').first);
+                        } on FormatException {
+                          _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Invalid private key.')));
+                        }
                       }
-                    }
-                  },
-                  child: const Text('Select Private Key')),
-              SizedBox(height: Device.margin(context)),
-              FormBuilderTextField(
-                  name: Keys.privateKey, maxLines: 6, controller: _privateKeyTextController, decoration: const InputDecoration(label: Text('Private Key')))
-            ],
+                    },
+                    child: const Text('Select Private Key')),
+                SizedBox(height: Device.margin(context)),
+                FormBuilderTextField(
+                    name: Keys.privateKey, maxLines: 6, controller: _privateKeyTextController, decoration: const InputDecoration(label: Text('Private Key')))
+              ],
+            ),
           ),
         ),
-      );
+  );
 
   Future<void> _addKey() async {
     if (_addKeyForm.currentState!.saveAndValidate()) {
@@ -147,25 +149,27 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
     }
   }
 
-  Widget get _addCredentialsView => Container(
-        padding: EdgeInsets.all(Device.margin(context)),
-        child: Column(
-          children: [
-            TextFormField(
-              decoration: const InputDecoration(label: Text('Name')),
-            ),
-            SizedBox(height: Device.margin(context)),
-            TextFormField(
-              decoration: const InputDecoration(label: Text('Username')),
-            ),
-            SizedBox(height: Device.margin(context)),
-            TextFormField(
-              obscureText: true,
-              decoration: const InputDecoration(label: Text('Password')),
-            ),
-          ],
+  Widget get _addCredentialsView => SingleChildScrollView(
+    child: Container(
+          padding: EdgeInsets.all(Device.margin(context)),
+          child: Column(
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(label: Text('Name')),
+              ),
+              SizedBox(height: Device.margin(context)),
+              TextFormField(
+                decoration: const InputDecoration(label: Text('Username')),
+              ),
+              SizedBox(height: Device.margin(context)),
+              TextFormField(
+                obscureText: true,
+                decoration: const InputDecoration(label: Text('Password')),
+              ),
+            ],
+          ),
         ),
-      );
+  );
 
   Future<void> _deleteCredential() async {
     showDialog(

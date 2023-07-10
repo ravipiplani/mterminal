@@ -1,4 +1,5 @@
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -28,6 +29,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _fbKeyLogIn = GlobalKey<FormBuilderState>();
   late LoginStep _currentStep;
+  final _passwordFocusNode = FocusNode(debugLabel: 'password');
 
   @override
   void initState() {
@@ -40,7 +42,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
-        title: const Logo(redirectToWebsite: true),
+        title: const Logo(redirectToWebsite: kIsWeb),
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
@@ -118,6 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                     decoration: const InputDecoration(
                       label: Text('PASSWORD'),
                     ),
+                    focusNode: _passwordFocusNode,
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(),
                     ]),
@@ -155,6 +158,7 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         _currentStep = LoginStep.password;
       });
+      _passwordFocusNode.requestFocus();
     }
   }
 

@@ -13,6 +13,7 @@ import '../reactive/providers/app_provider.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
+import 'app_identifier.dart';
 import 'get_mterminal.dart';
 import 'preferences.dart';
 
@@ -26,9 +27,9 @@ class Helper {
     return join(databaseDirectory.path, databaseFileName);
   }
 
-  static Future<void> openUrl({required String url}) async {
+  static Future<void> openUrl({required String url, LaunchMode mode = LaunchMode.externalApplication}) async {
     if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
+      await launchUrl(Uri.parse(url), mode: mode);
     } else {
       throw 'Could not launch $url';
     }
@@ -63,30 +64,15 @@ class Helper {
         'vendorSub': webBrowserInfo.vendorSub,
         'hardwareConcurrency': webBrowserInfo.hardwareConcurrency,
         'maxTouchPoints': webBrowserInfo.maxTouchPoints,
+        'identifier': AppIdentifier.id,
         'data': webBrowserInfo.data,
       };
     } else if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
       device = {
-        'isPhysicalDevice': androidInfo.isPhysicalDevice,
-        'device': androidInfo.device,
-        'androidId': androidInfo.id,
-        'board': androidInfo.board,
-        'bootloader': androidInfo.bootloader,
-        'brand': androidInfo.brand,
-        'display': androidInfo.display,
-        'fingerprint': androidInfo.fingerprint,
-        'hardware': androidInfo.hardware,
-        'host': androidInfo.host,
-        'id': androidInfo.id,
-        'manufacturer': androidInfo.manufacturer,
+        'name': androidInfo.device,
         'model': androidInfo.model,
-        'product': androidInfo.product,
-        'type': androidInfo.type,
-        'release': androidInfo.version.release,
-        'baseOS': androidInfo.version.baseOS,
-        'codename': androidInfo.version.codename,
-        'incremental': androidInfo.version.incremental,
+        'identifier': AppIdentifier.id,
         'data': androidInfo.data
       };
     } else if (Platform.isIOS) {
@@ -104,6 +90,7 @@ class Helper {
         'nodename': iosInfo.utsname.nodename,
         'machine': iosInfo.utsname.machine,
         'sysname': iosInfo.utsname.sysname,
+        'identifier': AppIdentifier.id,
         'data': iosInfo.data
       };
     } else if (Platform.isMacOS) {
@@ -111,19 +98,21 @@ class Helper {
       device = {
         'name': macOsInfo.computerName,
         'model': macOsInfo.model,
-        'identifier': macOsInfo.systemGUID,
+        'identifier': AppIdentifier.id,
         'data': macOsInfo.data,
       };
     } else if (Platform.isWindows) {
       final windowsInfo = await deviceInfo.windowsInfo;
       device = {
         'name': windowsInfo.computerName,
+        'identifier': AppIdentifier.id,
         'data': windowsInfo.data,
       };
     } else if (Platform.isLinux) {
       final linuxInfo = await deviceInfo.linuxInfo;
       device = {
         'name': linuxInfo.name,
+        'identifier': AppIdentifier.id,
         'data': linuxInfo.data,
       };
     }

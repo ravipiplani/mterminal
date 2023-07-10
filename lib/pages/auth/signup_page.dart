@@ -1,4 +1,5 @@
 import 'package:animate_do/animate_do.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -49,7 +50,7 @@ class _SignupPageState extends State<SignupPage> {
     return Scaffold(
       appBar: AppBar(
         elevation: 1,
-        title: const Logo(redirectToWebsite: true),
+        title: const Logo(redirectToWebsite: kIsWeb),
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),

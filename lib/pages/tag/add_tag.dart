@@ -80,23 +80,25 @@ class _AddTagState extends State<AddTag> {
     );
   }
 
-  Widget get _body => FormBuilder(
-        key: _addTagFormKey,
-        initialValue: _initialValue,
-        child: Container(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FormBuilderTextField(
-                name: Keys.name,
-                decoration: const InputDecoration(label: Text('Name')),
-                validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-              ),
-            ],
+  Widget get _body => SingleChildScrollView(
+    child: FormBuilder(
+          key: _addTagFormKey,
+          initialValue: _initialValue,
+          child: Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FormBuilderTextField(
+                  name: Keys.name,
+                  decoration: const InputDecoration(label: Text('Name')),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                ),
+              ],
+            ),
           ),
         ),
-      );
+  );
 
   void _goBack() {
     Get.back();

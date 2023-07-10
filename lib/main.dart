@@ -24,12 +24,15 @@ import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/blocs/user/user_bloc.dart';
 import 'reactive/providers/app_provider.dart';
 import 'utilities/analytics.dart';
+import 'utilities/app_identifier.dart';
 import 'utilities/db.dart';
 import 'utilities/preferences.dart';
 import 'widgets/platform_impl/url_strategy/url_strategy.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  AppIdentifier.initialize;
 
   Preferences.instance;
 

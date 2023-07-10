@@ -49,7 +49,7 @@ class _HostPageState extends State<HostPage> {
               return Center(
                   child: Image(
                 image: const AssetImage(Images.addTask),
-                width: Device.grid(context) * 2,
+                width: Device.grid(context) * (Device.isDesktop(context) ? 2 : 4),
               ));
             }
             final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
@@ -88,7 +88,12 @@ class _HostPageState extends State<HostPage> {
                                         actions: [
                                           IconButton(
                                               onPressed: () {
-                                                showModalSideSheet(context: context, withCloseControll: false, body: AddHost(host: host, callback: _refresh));
+                                                showModalSideSheet(
+                                                    context: context,
+                                                    width: Device.isMobile(context) ? Device.width(context) : null,
+                                                    barrierDismissible: true,
+                                                    withCloseControll: false,
+                                                    body: AddHost(host: host, callback: _refresh));
                                               },
                                               icon: Icon(
                                                 Icons.edit,
@@ -115,7 +120,12 @@ class _HostPageState extends State<HostPage> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
-          showModalSideSheet(context: context, withCloseControll: false, body: AddHost(callback: _refresh));
+          showModalSideSheet(
+              context: context,
+              width: Device.isMobile(context) ? Device.width(context) : null,
+              barrierDismissible: true,
+              withCloseControll: false,
+              body: AddHost(callback: _refresh));
         },
         label: const Text('Add Host'),
         icon: const Icon(Icons.add),

@@ -118,11 +118,7 @@ class _AccountPageState extends State<AccountPage> {
                               ))
                           .toList());
                 })),
-            if (!kIsWeb) ...[
-              if (_license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard],
-              SizedBox(height: Device.margin(context)),
-              _manageCredentials
-            ]
+            if (!kIsWeb && _license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard]
           ],
         ),
       ),
@@ -173,71 +169,6 @@ class _AccountPageState extends State<AccountPage> {
               ],
             );
           }));
-
-  Widget get _manageCredentials {
-    final credentialService = CredentialService();
-    return TitleCard(
-        title: 'Export/Import Credentials',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('As a security measure, we do not save your credentials on our servers. You can share them with your team by exporting.'),
-            SizedBox(height: Device.margin(context)),
-            Row(
-              children: [
-                TextButton.icon(
-                    onPressed: () async {
-                      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: [kAppName.toLowerCase()]);
-                      if (result != null) {
-                        final file = File(result.files.single.path!);
-                        final content = await file.readAsString();
-                        final credentials = jsonDecode(content);
-                        for (final credential in credentials) {
-                          final data = jsonDecode(credential);
-                          data.remove('id');
-                          await credentialService.insert(details: data);
-                        }
-                        Get.showSnackbar(const GetSnackBar(
-                          message: 'Imported successfully.',
-                          icon: Icon(
-                            Icons.done,
-                            color: Colors.green,
-                          ),
-                          duration: Duration(seconds: 5),
-                        ));
-                      }
-                    },
-                    icon: const Icon(Icons.upload),
-                    label: const Text('Import Credentials')),
-                const Spacer(),
-                FilledButton.tonal(
-                    onPressed: () async {
-                      final result = await FilePicker.platform.getDirectoryPath();
-                      if (result != null) {
-                        final credentials = await credentialService.get();
-                        final exportFileName = join(result, 'credentials.${kAppName.toLowerCase()}');
-                        final file = await File(exportFileName).create(exclusive: false);
-                        var content = [];
-                        for (final credential in credentials) {
-                          content.add(jsonEncode(credential.toJson()));
-                        }
-                        file.writeAsString(jsonEncode(content), mode: FileMode.write);
-                        Get.showSnackbar(const GetSnackBar(
-                          message: 'Exported successfully.',
-                          icon: Icon(
-                            Icons.done,
-                            color: Colors.green,
-                          ),
-                          duration: Duration(seconds: 5),
-                        ));
-                      }
-                    },
-                    child: const Text('Export')),
-              ],
-            ),
-          ],
-        ));
-  }
 
   Widget get _licenseView {
     return Column(
@@ -316,7 +247,11 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _changePassword() {
-    showModalSideSheet(context: context, withCloseControll: false, body: ChangePassword(onSuccess: _onPasswordChanged));
+    showModalSideSheet(
+        context: context,
+        width: Device.isMobile(context) ? Device.width(context) : null,
+        withCloseControll: false,
+        body: ChangePassword(onSuccess: _onPasswordChanged));
   }
 
   void _onPasswordChanged() async {
@@ -325,7 +260,11 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _changeEmail() {
-    showModalSideSheet(context: context, withCloseControll: false, body: ChangeEmail(email: GetMterminal.user().email, onSuccess: _onEmailChanged));
+    showModalSideSheet(
+        context: context,
+        width: Device.isMobile(context) ? Device.width(context) : null,
+        withCloseControll: false,
+        body: ChangeEmail(email: GetMterminal.user().email, onSuccess: _onEmailChanged));
   }
 
   void _onEmailChanged() async {
