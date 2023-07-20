@@ -1,21 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:encrypt/encrypt.dart' as crypto;
+import 'package:encrypt/encrypt.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:path/path.dart' as path;
 
 import '../../config/constants.dart';
 import '../../config/images.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../services/credential_service.dart';
-import '../../utilities/encryption.dart';
+import '../../utilities/crypto.dart';
 import '../../widgets/action_tile.dart';
+import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/title_card.dart';
 import 'add_credential.dart';
 
@@ -28,8 +31,9 @@ class CredentialPage extends StatefulWidget {
 
 class _CredentialPageState extends State<CredentialPage> {
   late Future<List<Credential>> _futureCredentials;
-  late List<Credential> _crdentials = [];
+  late List<Credential> _credentials = [];
   final credentialService = CredentialService();
+  final _secureShareFormKey = GlobalKey<FormBuilderState>();
 
   @override
   void initState() {
@@ -53,7 +57,7 @@ class _CredentialPageState extends State<CredentialPage> {
                 width: Device.grid(context) * (Device.isDesktop(context) ? 2 : 4),
               ));
             }
-            _crdentials = snapshot.data!;
+            _credentials = snapshot.data!;
             return Padding(
               padding: EdgeInsets.all(Device.margin(context)),
               child: Column(
@@ -63,7 +67,7 @@ class _CredentialPageState extends State<CredentialPage> {
                   SizedBox(height: Device.margin(context)),
                   SingleChildScrollView(
                     child: Wrap(
-                      children: _crdentials
+                      children: _credentials
                           .map((credential) => Container(
                                 width: 360,
                                 margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
@@ -121,7 +125,7 @@ class _CredentialPageState extends State<CredentialPage> {
 
   Widget get _manageCredentials {
     return TitleCard(
-        title: 'Export/Import Credentials',
+        title: 'Share Credentials',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -205,58 +209,97 @@ class _CredentialPageState extends State<CredentialPage> {
     showDialog(
         context: context,
         builder: (context) {
-          return AlertDialog(
-            icon: const Icon(Icons.security),
-            title: const Text('Secure Share your Credentials'),
-            content: SizedBox(
-              width: Device.isDesktop(context) ? Device.grid(context) * 4 : null,
-              child: FormBuilder(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Securely share your credentials using the below settings.'),
-                    SizedBox(height: Device.margin(context)),
-                    FormBuilderDropdown(
-                        name: 'expiry_duration',
-                        decoration:
-                            const InputDecoration(label: Text('Expiry Time'), helperText: 'Credential sharing will be disabled after the specified time.'),
-                        items: const [
-                          DropdownMenuItem(value: 5, child: Text('5 Minutes')),
-                          DropdownMenuItem(value: 10, child: Text('10 Minutes')),
-                          DropdownMenuItem(value: 30, child: Text('30 Minutes')),
-                        ]),
-                    SizedBox(height: Device.margin(context)),
-                    const Text(
-                        'By default, all your credentials will be encrypted using your account password. Alternatively, you can specify a new temporary password for encryption.'),
-                    SizedBox(height: Device.margin(context)),
-                    FormBuilderCheckbox(name: 'name', title: const Text('Provide a temporary encryption password')),
-                    FormBuilderTextField(
-                        name: 'name',
-                        decoration: const InputDecoration(
-                            label: Text('Encryption Password'), helperText: 'Ensure that you share this password with your team offline.'))
-                  ],
+          bool obscurePassword = true;
+          return StatefulBuilder(
+            builder: (context, setDialogState) {
+              return AlertDialog(
+                icon: const Icon(Icons.security),
+                title: const Text('Secure Share your Credentials'),
+                content: SizedBox(
+                  width: Device.isDesktop(context) ? Device.grid(context) * 4 : null,
+                  child: FormBuilder(
+                    key: _secureShareFormKey,
+                    initialValue: const {
+                      Keys.isSingleUse: false
+                    },
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Securely share your credentials using the below settings.'),
+                        SizedBox(height: Device.margin(context)),
+                        FormBuilderDropdown(
+                            name: Keys.expiryDuration,
+                            decoration:
+                                const InputDecoration(label: Text('Expiry Time'), helperText: 'Credential sharing will be disabled after the specified time.'),
+                            validator: FormBuilderValidators.compose([
+                              FormBuilderValidators.required()
+                            ]),
+                            items: const [
+                              DropdownMenuItem(value: 5, child: Text('5 Minutes')),
+                              DropdownMenuItem(value: 10, child: Text('10 Minutes')),
+                              DropdownMenuItem(value: 30, child: Text('30 Minutes')),
+                            ]),
+                        SizedBox(height: Device.margin(context)),
+                        FormBuilderTextField(
+                            name: Keys.password,
+                            validator: FormBuilderValidators.compose([
+                              FormBuilderValidators.required(),
+                              FormBuilderValidators.minLength(8),
+                              FormBuilderValidators.maxLength(16),
+                            ]),
+                            obscureText: obscurePassword,
+                            obscuringCharacter: '*',
+                            decoration: InputDecoration(
+                                label: const Text('Encryption Password'),
+                                helperText: 'Specify a password for encryption. Without this your team, they cannot access the credentials.',
+                                suffixIcon: ObscureVisibilityIcon(
+                                  isObscure: obscurePassword,
+                                  onPressed: () {
+                                    setDialogState(() {
+                                      obscurePassword = !obscurePassword;
+                                    });
+                                  },
+                                )
+                            )
+                        ),
+                        SizedBox(height: Device.margin(context)),
+                        FormBuilderSwitch(name: Keys.isSingleUse, title: const Text('Disable sharing after single use? If turned on, sharing will be disabled after 1 successful access.'))
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            actionsAlignment: MainAxisAlignment.center,
-            actions: [
-              FilledButton(
-                  onPressed: () {
-                    final credentialsData = [];
-                    for (final credential in _crdentials) {
-                      credentialsData.add(credential.toJson());
-                    }
-                    final data = jsonEncode(credentialsData);
-                    final k = 'abcdefgh'.padLeft(16, 'O');
-                    print(k);
-                    final enc = Encryption(encryptionKey: k, vector: '12345678');
-                    final encryptedData = enc.encryption(data);
-                    print(encryptedData);
-                    // final d = decrypt('abcdefghijklmnop', crypto.Encrypted(base64.bytes));
-                    // print(d);
-                  },
-                  child: const Text('Secure Share'))
-            ],
+                actionsAlignment: MainAxisAlignment.center,
+                actions: [
+                  FilledButton(
+                      onPressed: () {
+                        if (_secureShareFormKey.currentState!.saveAndValidate()) {
+                          final formValue = _secureShareFormKey.currentState!.value;
+
+                          final key = formValue[Keys.password].padLeft(16, 'X');
+                          final iv = IV.fromSecureRandom(16);
+
+                          final data = {
+                            Keys.isSingleUse: formValue[Keys.isSingleUse],
+                            Keys.expiryAt: DateTime.now().add(Duration(minutes: formValue[Keys.expiryDuration])),
+                            Keys.iv: iv.base64
+                          };
+
+                          final credentials = [];
+                          for (final credential in _credentials) {
+                            credentials.add(credential.toJson());
+                          }
+                          final credentialsData = jsonEncode(credentials);
+                          final crypto = Crypto(key: key, iv: iv);
+                          final encryptedData = crypto.encrypt(credentialsData);
+                          data.addAll({
+                            Keys.data: encryptedData
+                          });
+                        }
+                      },
+                      child: const Text('Secure Share'))
+                ],
+              );
+            }
           );
         });
   }

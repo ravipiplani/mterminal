@@ -15,6 +15,7 @@ import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/mterminal_bottom_app_bar.dart';
+import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/widget_helper.dart';
 
 enum LoginStep { email, password }
@@ -30,10 +31,12 @@ class _LoginPageState extends State<LoginPage> {
   final _fbKeyLogIn = GlobalKey<FormBuilderState>();
   late LoginStep _currentStep;
   final _passwordFocusNode = FocusNode(debugLabel: 'password');
+  late bool _obscurePassword;
 
   @override
   void initState() {
     _currentStep = LoginStep.email;
+    _obscurePassword = true;
     super.initState();
   }
 
@@ -115,11 +118,18 @@ class _LoginPageState extends State<LoginPage> {
                   padding: EdgeInsets.only(top: Device.margin(context)),
                   child: FormBuilderTextField(
                     name: Keys.password,
-                    obscureText: true,
+                    obscureText: _obscurePassword,
                     obscuringCharacter: '*',
-                    decoration: const InputDecoration(
-                      label: Text('PASSWORD'),
-                    ),
+                    decoration: InputDecoration(
+                        label: const Text('PASSWORD'),
+                        suffixIcon: ObscureVisibilityIcon(
+                          isObscure: _obscurePassword,
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        )),
                     focusNode: _passwordFocusNode,
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(),

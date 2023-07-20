@@ -57,4 +57,9 @@ class Keys {
   static const version = 'version';
   static const buildNumber = 'build_number';
   static const teams = 'teams';
+  static const isSingleUse = 'is_single_use';
+  static const expiryDuration = 'expiry_duration';
+  static const expiryAt = 'expiry_at';
+  static const iv = 'iv';
+  static const data = 'data';
 }

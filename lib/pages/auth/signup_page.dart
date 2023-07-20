@@ -19,6 +19,7 @@ import '../../utilities/helper.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/mterminal_bottom_app_bar.dart';
+import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/widget_helper.dart';
 
 enum SignUpStep { email, password }
@@ -33,6 +34,7 @@ class SignupPage extends StatefulWidget {
 class _SignupPageState extends State<SignupPage> {
   final _fbKeySignUp = GlobalKey<FormBuilderState>();
   late SignUpStep _currentStep;
+  late bool _obscurePassword;
 
   late GestureRecognizer _termsOfUseOnTapRecognizer;
   late GestureRecognizer _privacyPolicyOnTapRecognizer;
@@ -40,6 +42,7 @@ class _SignupPageState extends State<SignupPage> {
   @override
   void initState() {
     _currentStep = SignUpStep.email;
+    _obscurePassword = true;
     _termsOfUseOnTapRecognizer = TapGestureRecognizer()..onTap = _openTermsOfUse;
     _privacyPolicyOnTapRecognizer = TapGestureRecognizer()..onTap = _openPrivacyPolicy;
     super.initState();
@@ -142,10 +145,19 @@ class _SignupPageState extends State<SignupPage> {
                   padding: EdgeInsets.only(top: Device.margin(context)),
                   child: FormBuilderTextField(
                     name: Keys.password,
-                    obscureText: true,
+                    obscureText: _obscurePassword,
                     obscuringCharacter: '*',
-                    decoration: const InputDecoration(
-                        label: Text('PASSWORD'), helperText: 'This password encrypts your data. If you forget it, you might lose your data.'),
+                    decoration: InputDecoration(
+                        label: const Text('PASSWORD'),
+                        helperText: 'This password encrypts your data. If you forget it, you might lose your data.',
+                        suffixIcon: ObscureVisibilityIcon(
+                          isObscure: _obscurePassword,
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        )),
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(errorText: 'Please enter a secure password to create your account.'),
                     ]),
