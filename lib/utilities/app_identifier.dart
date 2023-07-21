@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
-
 
 mixin AppIdentifier {
   static late String _id;
@@ -24,8 +22,7 @@ mixin AppIdentifier {
     final fileExists = await file.exists();
     if (fileExists) {
       _id = await file.readAsString();
-    }
-    else {
+    } else {
       const uuid = Uuid();
       final uniqueID = uuid.v4();
       await file.writeAsString(uniqueID, flush: true);

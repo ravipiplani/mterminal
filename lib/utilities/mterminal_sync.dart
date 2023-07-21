@@ -28,8 +28,7 @@ mixin MTerminalSync {
   static final syncInfo = ValueNotifier<SyncInfo>(SyncInfo(status: SyncStatus.notSynced));
 
   static Future<void> get start async {
-    final license = GetMterminal.activeLicense();
-    if (license.subscriptionPlan.costPerMonth == 0 || kIsWeb) {
+    if (GetMterminal.isLightCustomer || kIsWeb) {
       return;
     }
     syncInfo.value = syncInfo.value.copyWith(status: SyncStatus.inProgress);

@@ -133,8 +133,7 @@ class Helper {
     if (!appProvider.isLoggedIn) {
       return noOfRemoteActiveTerminals < 2;
     }
-    final license = GetMterminal.activeLicense();
-    return license.subscriptionPlan.costPerMonth > 0 || noOfRemoteActiveTerminals < 2;
+    return !GetMterminal.isLightCustomer || noOfRemoteActiveTerminals < 2;
   }
 
   static bool activateTerminal({required AppProvider appProvider, Host? host, String? terminalName}) {

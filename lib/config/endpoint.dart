@@ -33,4 +33,7 @@ class Endpoint {
 
   static const hosts = '/hosts/';
   static const host = '/hosts/:id/';
+
+  static const secureShares = '/secure_shares/';
+  static const secureShare = '/secure_shares/:id/';
 }

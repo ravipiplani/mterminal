@@ -1,17 +1,11 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
-import 'package:path/path.dart' show join;
 
 import '../../app_router.dart';
-import '../../config/constants.dart';
 import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
@@ -21,7 +15,6 @@ import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../services/credential_service.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
@@ -222,7 +215,7 @@ class _AccountPageState extends State<AccountPage> {
           ],
         ),
         SizedBox(height: Device.margin(context)),
-        if (_license.subscriptionPlan.costPerMonth == 0)
+        if (GetMterminal.isLightCustomer)
           FilledButton(
               onPressed: () {
                 Analytics.logButton(name: 'Upgrade');

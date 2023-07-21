@@ -19,6 +19,11 @@ class GetMterminal {
     return user().teams.first.activeLicense;
   }
 
+  static bool get isLightCustomer {
+    final license = GetMterminal.activeLicense();
+    return license.subscriptionPlan.costPerMonth == 0;
+  }
+
   static void snackBar(BuildContext context, {required String content}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
   }
