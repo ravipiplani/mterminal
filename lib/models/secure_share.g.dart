@@ -12,6 +12,8 @@ SecureShare _$SecureShareFromJson(Map<String, dynamic> json) => SecureShare(
       isSingleUse: json['is_single_use'] as bool,
       iv: json['iv'] as String,
       expiryAt: DateTime.parse(json['expiry_at'] as String),
+      accesses:
+          (json['accesses'] as List<dynamic>).map((e) => e as int).toList(),
     );
 
 Map<String, dynamic> _$SecureShareToJson(SecureShare instance) =>
@@ -21,4 +23,5 @@ Map<String, dynamic> _$SecureShareToJson(SecureShare instance) =>
       'is_single_use': instance.isSingleUse,
       'iv': instance.iv,
       'expiry_at': instance.expiryAt.toIso8601String(),
+      'accesses': instance.accesses,
     };

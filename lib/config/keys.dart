@@ -62,4 +62,5 @@ class Keys {
   static const expiryAt = 'expiry_at';
   static const iv = 'iv';
   static const data = 'data';
+  static const accesses = 'accesses';
 }

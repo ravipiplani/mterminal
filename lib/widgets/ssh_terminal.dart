@@ -13,11 +13,12 @@ import '../config/lottie_files.dart';
 import '../layout/device.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
+import '../utilities/helper.dart';
 import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
     if (dart.library.io) 'platform_impl/flutter_pty/flutter_pty_mobile.dart'
     if (dart.library.js) 'platform_impl/flutter_pty/flutter_pty_web.dart';
 
-enum SSHConnectionState { connecting, connected, disconnected, failed }
+enum SSHConnectionState { connecting, connected, disconnected, noKeyAvailable, failed }
 
 class LoggingShortcutManager extends ShortcutManager {
   @override
@@ -121,8 +122,13 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
           session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
           session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         }
+        else {
+          setState(() {
+            _connectionState = SSHConnectionState.noKeyAvailable;
+          });
+        }
       } else {
-        final pty = ptyStart(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, arguments: []);
+        final pty = ptyStart(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, workingDirectory: Helper.getHomeDirectoryPath(), arguments: [], );
         pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         pty.exitCode.then((code) {
           widget.onExit(_terminalIndex);
@@ -161,6 +167,8 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   Widget get _body {
     if (_connectionState == SSHConnectionState.connecting) {
       return _inProgressIndicator;
+    } else if (_connectionState == SSHConnectionState.noKeyAvailable) {
+      return Scaffold(body: Text('Map a key', style: Theme.of(context).textTheme.displaySmall,));
     } else if (_connectionState == SSHConnectionState.failed) {
       final errorCode = _socketException.osError?.errorCode;
       var message = 'Failed to connect.';

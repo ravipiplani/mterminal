@@ -5,7 +5,7 @@ import 'package:lottie/lottie.dart';
 
 import '../../app_router.dart';
 import '../../config/keys.dart';
-import '../../config/lottie.dart';
+import '../../config/lottie_files.dart';
 import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../services/user_service.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
@@ -66,7 +66,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [LottieBuilder.asset(LottieLocal.success, height: 200, repeat: false), const Text('Redirecting...')],
+        children: [LottieBuilder.asset(LottieFiles.paymentSuccess, height: 200, repeat: false), const Text('Redirecting...')],
       );
     } else {
       return const CircularProgressIndicator();

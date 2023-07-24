@@ -177,19 +177,31 @@ class _HomePageState extends State<HomePage> {
         useIndicator: true,
         backgroundColor: Colors.transparent,
         selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-        leading: Column(
-          children: [
-            SizedBox(height: Device.margin(context)),
-            Logo(onlyIcon: Device.isMobile(context)),
-            // SizedBox(height: Device.margin(context)),
-            // TextButton(onPressed: () {}, child: Text('New app update available'.toUpperCase())),
-            Padding(
-              padding: EdgeInsets.fromLTRB(Device.margin(context), Device.margin(context), Device.margin(context), Device.margin(context) * 2),
-              child: Divider(
-                color: Theme.of(context).colorScheme.secondaryContainer,
+        leading: Padding(
+          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+          child: Column(
+            children: [
+              SizedBox(height: Device.margin(context)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Logo(onlyIcon: Device.isMobile(context)),
+                  IconButton(
+                      tooltip: 'Open Local Terminal',
+                      onPressed: () {
+                        Helper.activateTerminal(appProvider: _readAppProvider);
+                      },
+                      icon: const Icon(Icons.terminal)),
+                ],
               ),
-            )
-          ],
+              Padding(
+                padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
+                child: Divider(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                ),
+              )
+            ],
+          ),
         ),
         destinations: _navigationRailDestinations,
         selectedIndex: _watchAppProvider.selectedNavigationRailIndex,

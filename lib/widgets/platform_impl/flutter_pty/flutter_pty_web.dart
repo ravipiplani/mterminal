@@ -1,1 +1,1 @@
-dynamic ptyStart(String shell, {required int columns, required int rows, required List<String> arguments}) => throw UnimplementedError();
+dynamic ptyStart(String shell, {required int columns, required int rows, String? workingDirectory, required List<String> arguments}) => throw UnimplementedError();

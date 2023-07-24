@@ -176,6 +176,19 @@ class Helper {
     await HostService().deleteAll();
     await TagService().deleteAll();
   }
+
+  static String? getHomeDirectoryPath() {
+    String? home;
+    final envVars = Platform.environment;
+    if (Platform.isMacOS) {
+      home = envVars['HOME'];
+    } else if (Platform.isLinux) {
+      home = envVars['HOME'];
+    } else if (Platform.isWindows) {
+      home = envVars['UserProfile'];
+    }
+    return home;
+  }
 }
 
 extension Iterables<E> on Iterable<E> {

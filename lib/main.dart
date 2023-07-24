@@ -20,6 +20,7 @@ import 'reactive/blocs/app_device/app_device_bloc.dart';
 import 'reactive/blocs/authentication/authentication_bloc.dart';
 import 'reactive/blocs/billing/billing_bloc.dart';
 import 'reactive/blocs/payment/payment_bloc.dart';
+import 'reactive/blocs/secure_share/secure_share_bloc.dart';
 import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/blocs/user/user_bloc.dart';
 import 'reactive/providers/app_provider.dart';
@@ -151,6 +152,7 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
         BlocProvider<AppDeviceBloc>(create: (context) => AppDeviceBloc()),
         BlocProvider<BillingBloc>(create: (context) => BillingBloc()),
         BlocProvider<UserBloc>(create: (context) => UserBloc()),
+        BlocProvider<SecureShareBloc>(create: (context) => SecureShareBloc()),
       ],
       child: MultiProvider(
         providers: [

@@ -24,7 +24,8 @@ class GetMterminal {
     return license.subscriptionPlan.costPerMonth == 0;
   }
 
-  static void snackBar(BuildContext context, {required String content}) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
+  static void snackBar(BuildContext context, {required String content, ScaffoldMessengerState? key}) {
+    key ??= ScaffoldMessenger.of(context);
+    key.showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
   }
 }
