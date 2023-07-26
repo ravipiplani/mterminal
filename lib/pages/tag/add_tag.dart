@@ -8,6 +8,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/tag.dart';
 import '../../services/tag_service.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/mterminal_sync.dart';
 
 class AddTag extends StatefulWidget {
@@ -67,7 +68,7 @@ class _AddTagState extends State<AddTag> {
                   }
                   MTerminalSync.start;
                   _goBack();
-                  Get.snackbar('Tag ${widget.tag != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
+                  GetMterminal.snackBar(context, content: 'Tag ${widget.tag != null ? 'updated' : 'added'} successfully.');
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Failed. The tag with the given name already exists')));
@@ -127,7 +128,7 @@ class _AddTagState extends State<AddTag> {
                     MTerminalSync.start;
                     Get.back();
                     _goBack();
-                    Get.snackbar('Tag deleted successfully.', widget.tag!.name, snackPosition: SnackPosition.BOTTOM);
+                    GetMterminal.snackBar(context, content: 'Tag deleted successfully.');
                   },
                   child: const Text('Delete'))
             ],

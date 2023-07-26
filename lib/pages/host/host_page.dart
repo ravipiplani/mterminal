@@ -139,7 +139,7 @@ class _HostPageState extends State<HostPage> {
     return hosts;
   }
 
-  void _refresh() {
+  void _refresh(Host host) {
     setState(() {
       _futureHosts = _getHosts();
     });

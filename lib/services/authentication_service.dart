@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
-import '../models/api_exception.dart';
+import '../models/exceptions/api_exception.dart';
 import '../utilities/helper.dart';
 import '../utilities/mterminal_sync.dart';
 import '../utilities/preferences.dart';

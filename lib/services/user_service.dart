@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
-import '../models/api_exception.dart';
+import '../models/exceptions/api_exception.dart';
 import '../models/user.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';

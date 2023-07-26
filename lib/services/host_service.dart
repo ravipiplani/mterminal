@@ -32,6 +32,12 @@ class HostService {
     return hosts.map((e) => Host.fromJson(e)).toList();
   }
 
+  Future<Host> getById({required int id}) async {
+    var hosts = await _database.query(_table, where: 'id = ?', whereArgs: [id]);
+    hosts = await _enrichHosts(hosts);
+    return Host.fromJson(hosts.first);
+  }
+
   Future<Host> insert({required Map<String, dynamic> details, bool onRemote = false}) async {
     late Map<String, dynamic> hostData;
     if (onRemote) {

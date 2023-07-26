@@ -2,16 +2,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartssh2/dartssh2.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
+import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/xterm.dart';
 
 import '../config/color_schemes.g.dart';
 import '../config/lottie_files.dart';
 import '../layout/device.dart';
+import '../models/exceptions/no_key_found_exception.dart';
 import '../models/host.dart';
+import '../pages/host/add_host.dart';
 import '../reactive/providers/app_provider.dart';
 import '../utilities/helper.dart';
 import 'platform_impl/flutter_pty/flutter_pty_stub.dart'
@@ -80,7 +84,7 @@ class SSHTerminal extends StatefulWidget {
 class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClientMixin<SSHTerminal> {
   late final terminal = Terminal();
   final _terminalController = TerminalController();
-  late SSHConnectionState _connectionState;
+  final _connectionState = ValueNotifier<SSHConnectionState>(SSHConnectionState.connecting);
   late SocketException _socketException;
   late AppProvider _readAppProvider;
   late int _terminalIndex;
@@ -91,16 +95,15 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
     final key = widget.key as ValueKey<int>;
     _terminalIndex = key.value;
     _readAppProvider = context.read<AppProvider>();
-    _connectionState = SSHConnectionState.connecting;
     if (mounted) {
-      _initTerminal();
+      _initTerminal(widget.host);
     }
   }
 
-  Future<void> _initTerminal() async {
+  Future<void> _initTerminal(Host? host) async {
     try {
-      if (widget.host != null) {
-        final host = widget.host!;
+      _connectionState.value == SSHConnectionState.connecting;
+      if (host != null) {
         if (host.credential != null) {
           final pemIdentity = SSHKeyPair.fromPem(host.credential!.privateKey!);
           final client = SSHClient(await SSHSocket.connect(host.address, host.port), username: host.username, identities: pemIdentity);
@@ -121,14 +124,17 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
           };
           session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
           session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
-        }
-        else {
-          setState(() {
-            _connectionState = SSHConnectionState.noKeyAvailable;
-          });
+        } else {
+          throw NoKeyFoundException();
         }
       } else {
-        final pty = ptyStart(shell, columns: terminal.viewWidth, rows: terminal.viewHeight, workingDirectory: Helper.getHomeDirectoryPath(), arguments: [], );
+        final pty = ptyStart(
+          shell,
+          columns: terminal.viewWidth,
+          rows: terminal.viewHeight,
+          workingDirectory: Helper.getHomeDirectoryPath(),
+          arguments: [],
+        );
         pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         pty.exitCode.then((code) {
           widget.onExit(_terminalIndex);
@@ -144,14 +150,12 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
       terminal.buffer.clear();
       terminal.buffer.setCursor(0, 0);
 
-      setState(() {
-        _connectionState = SSHConnectionState.connected;
-      });
+      _connectionState.value = SSHConnectionState.connected;
+    } on NoKeyFoundException {
+      _connectionState.value = SSHConnectionState.noKeyAvailable;
     } on SocketException catch (e) {
       _socketException = e;
-      setState(() {
-        _connectionState = SSHConnectionState.failed;
-      });
+      _connectionState.value = SSHConnectionState.failed;
     }
   }
 
@@ -165,35 +169,64 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
   bool get wantKeepAlive => true;
 
   Widget get _body {
-    if (_connectionState == SSHConnectionState.connecting) {
-      return _inProgressIndicator;
-    } else if (_connectionState == SSHConnectionState.noKeyAvailable) {
-      return Scaffold(body: Text('Map a key', style: Theme.of(context).textTheme.displaySmall,));
-    } else if (_connectionState == SSHConnectionState.failed) {
-      final errorCode = _socketException.osError?.errorCode;
-      var message = 'Failed to connect.';
-      if (errorCode == 51) {
-        message = 'Please check your internet connection.';
-      }
-      return Center(
-          child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.close,
-            color: Colors.red,
-          ),
-          Text(message),
-        ],
-      ));
-    } else {
-      return Actions(
-          dispatcher: LoggingActionDispatcher(),
-          actions: <Type, Action<Intent>>{
-            CloseTerminalIntent: CloseTerminalAction(_readAppProvider, _terminalIndex),
-          },
-          child: _terminalView);
-    }
+    return ValueListenableBuilder(
+        valueListenable: _connectionState,
+        builder: (context, connectionState, child) {
+          if (connectionState == SSHConnectionState.connecting) {
+            return _inProgressIndicator;
+          } else if (connectionState == SSHConnectionState.noKeyAvailable) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    widget.host?.name ?? '',
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                  Text(
+                    'No credentials are mapped to this host. Update credential to connect.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  SizedBox(height: Device.margin(context)),
+                  FilledButton.tonal(
+                      onPressed: () {
+                        showModalSideSheet(
+                            context: context,
+                            width: Device.isMobile(context) ? Device.width(context) : null,
+                            barrierDismissible: true,
+                            withCloseControll: false,
+                            body: AddHost(host: widget.host, callback: _initTerminal));
+                      },
+                      child: const Text('Update Credential')),
+                ],
+              ),
+            );
+          } else if (connectionState == SSHConnectionState.failed) {
+            final errorCode = _socketException.osError?.errorCode;
+            var message = 'Failed to connect.';
+            if (errorCode == 51) {
+              message = 'Please check your internet connection.';
+            }
+            return Center(
+                child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.close,
+                  color: Colors.red,
+                ),
+                Text(message),
+              ],
+            ));
+          } else {
+            return Actions(
+                dispatcher: LoggingActionDispatcher(),
+                actions: <Type, Action<Intent>>{
+                  CloseTerminalIntent: CloseTerminalAction(_readAppProvider, _terminalIndex),
+                },
+                child: _terminalView);
+          }
+        });
   }
 
   Widget get _inProgressIndicator => Center(

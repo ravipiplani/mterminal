@@ -13,6 +13,7 @@ import '../../models/tag.dart';
 import '../../services/credential_service.dart';
 import '../../services/host_service.dart';
 import '../../services/tag_service.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/mterminal_sync.dart';
 import '../credential/add_credential.dart';
 import '../tag/add_tag.dart';
@@ -21,7 +22,7 @@ class AddHost extends StatefulWidget {
   const AddHost({super.key, this.host, this.callback});
 
   final Host? host;
-  final VoidCallback? callback;
+  final Function(Host)? callback;
 
   @override
   State<AddHost> createState() => _AddHostState();
@@ -35,6 +36,7 @@ class _AddHostState extends State<AddHost> {
   late Future<List<Credential>> _futureCredentials;
   late Future<List<Tag>> _futureTags;
   late Map<String, dynamic> _initialValue;
+  late Host _host;
 
   @override
   void initState() {
@@ -74,12 +76,13 @@ class _AddHostState extends State<AddHost> {
                 try {
                   if (widget.host != null) {
                     await _hostService.update(id: widget.host!.id, details: data);
+                    _host = await _hostService.getById(id: widget.host!.id);
                   } else {
-                    await _hostService.insert(details: data);
+                    _host = await _hostService.insert(details: data);
                   }
                   MTerminalSync.start;
                   _goBack();
-                  Get.snackbar('Host ${widget.host != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
+                  GetMterminal.snackBar(context, content: 'Host ${widget.host != null ? 'updated' : 'added'} successfully.');
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(
@@ -178,7 +181,7 @@ class _AddHostState extends State<AddHost> {
   void _goBack() {
     Get.back();
     if (widget.callback != null) {
-      widget.callback!();
+      widget.callback!(_host);
     }
   }
 
@@ -214,7 +217,7 @@ class _AddHostState extends State<AddHost> {
                     MTerminalSync.start;
                     Get.back();
                     _goBack();
-                    Get.snackbar('Host deleted successfully.', widget.host!.name, snackPosition: SnackPosition.BOTTOM);
+                    GetMterminal.snackBar(context, content: 'Host deleted successfully.');
                   },
                   child: const Text('Delete'))
             ],

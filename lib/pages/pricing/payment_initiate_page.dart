@@ -8,6 +8,7 @@ import '../../config/keys.dart';
 import '../../config/lottie_files.dart';
 import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../services/user_service.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
 
 class PaymentInitiatePage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   Widget build(BuildContext context) {
     return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, state) async {
       if (state is CreatingPaymentOrderErrorState) {
-        Get.snackbar('Error', state.message, snackPosition: SnackPosition.BOTTOM);
+        GetMterminal.snackBar(context, content: state.message);
       }
       if (state is PaymentOrderCreatedState) {
         final paymentGateway = PaymentGateway(
@@ -48,7 +49,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       }
 
       if (state is CapturingPaymentErrorState) {
-        Get.snackbar('Error', state.message, snackPosition: SnackPosition.BOTTOM);
+        GetMterminal.snackBar(context, content: state.message);
       }
       if (state is PaymentCapturedState) {
         await UserService().me();

@@ -197,14 +197,7 @@ class _CredentialPageState extends State<CredentialPage> {
                               data.remove('id');
                               await _credentialService.insert(details: data);
                             }
-                            Get.showSnackbar(const GetSnackBar(
-                              message: 'Imported successfully.',
-                              icon: Icon(
-                                Icons.done,
-                                color: Colors.green,
-                              ),
-                              duration: Duration(seconds: 5),
-                            ));
+                            GetMterminal.snackBar(context, content: 'Imported successfully.');
                           }
                         },
                         icon: const Icon(Icons.upload),
@@ -222,14 +215,7 @@ class _CredentialPageState extends State<CredentialPage> {
                               content.add(jsonEncode(credential.toJson()));
                             }
                             file.writeAsString(jsonEncode(content), mode: FileMode.write);
-                            Get.showSnackbar(const GetSnackBar(
-                              message: 'Exported successfully.',
-                              icon: Icon(
-                                Icons.done,
-                                color: Colors.green,
-                              ),
-                              duration: Duration(seconds: 5),
-                            ));
+                            GetMterminal.snackBar(context, content: 'Exported successfully.');
                           }
                         },
                         child: const Text('Export')),

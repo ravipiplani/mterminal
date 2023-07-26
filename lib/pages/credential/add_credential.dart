@@ -12,6 +12,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../services/credential_service.dart';
+import '../../utilities/get_mterminal.dart';
 
 class AddCredential extends StatefulWidget {
   const AddCredential({super.key, this.credential, this.callback});
@@ -90,7 +91,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
   }
 
   Widget get _addKeyView => SingleChildScrollView(
-    child: FormBuilder(
+        child: FormBuilder(
           key: _addKeyForm,
           child: Container(
             padding: EdgeInsets.all(Device.margin(context)),
@@ -127,7 +128,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
             ),
           ),
         ),
-  );
+      );
 
   Future<void> _addKey() async {
     if (_addKeyForm.currentState!.saveAndValidate()) {
@@ -140,7 +141,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
           await _credentialService.insert(details: data);
         }
         _goBack();
-        Get.snackbar('Key ${widget.credential != null ? 'updated' : 'added'} successfully.', data[Keys.name], snackPosition: SnackPosition.BOTTOM);
+        GetMterminal.snackBar(context, content: 'Key ${widget.credential != null ? 'updated' : 'added'} successfully.');
       } on DatabaseException catch (e) {
         if (e.getResultCode() == 2067) {
           _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Failed. The key with the given name already exists')));
@@ -150,7 +151,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
   }
 
   Widget get _addCredentialsView => SingleChildScrollView(
-    child: Container(
+        child: Container(
           padding: EdgeInsets.all(Device.margin(context)),
           child: Column(
             children: [
@@ -169,7 +170,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
             ],
           ),
         ),
-  );
+      );
 
   Future<void> _deleteCredential() async {
     showDialog(
@@ -190,7 +191,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                     await _credentialService.delete(id: widget.credential!.id);
                     Get.back();
                     _goBack();
-                    Get.snackbar('Credential deleted successfully.', widget.credential!.name, snackPosition: SnackPosition.BOTTOM);
+                    GetMterminal.snackBar(context, content: 'Credential deleted successfully.');
                   },
                   child: const Text('Delete'))
             ],
