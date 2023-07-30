@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:firebase_analytics/firebase_analytics.dart' as firebase_analytics;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_acrylic/flutter_acrylic.dart';
@@ -95,17 +96,17 @@ Future<void> _setupFirebase() async {
   await Analytics.initialize();
 
   // setup remote config
-  // final remoteConfig = FirebaseRemoteConfig.instance;
-  // await remoteConfig.setConfigSettings(RemoteConfigSettings(
-  //   fetchTimeout: const Duration(minutes: 1),
-  //   minimumFetchInterval: const Duration(hours: 1),
-  // ));
-  // await remoteConfig.fetchAndActivate();
-  // if (!kIsWeb) {
-  //   remoteConfig.onConfigUpdated.listen((event) async {
-  //     await remoteConfig.activate();
-  //   });
-  // }
+  final remoteConfig = FirebaseRemoteConfig.instance;
+  await remoteConfig.setConfigSettings(RemoteConfigSettings(
+    fetchTimeout: const Duration(minutes: 1),
+    minimumFetchInterval: const Duration(seconds: 1),
+  ));
+  await remoteConfig.fetchAndActivate();
+  if (!kIsWeb) {
+    remoteConfig.onConfigUpdated.listen((event) async {
+      await remoteConfig.activate();
+    });
+  }
 
   // setup crashlytics
   if (!kIsWeb) {

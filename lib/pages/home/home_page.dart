@@ -1,7 +1,12 @@
+import 'dart:convert';
+
+import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
@@ -10,6 +15,7 @@ import '../../config/colors.dart';
 import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
+import '../../models/release_info.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
@@ -80,6 +86,7 @@ class _HomePageState extends State<HomePage> {
       if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
     ];
     _isUpgradeAvailable = _readAppProvider.isLoggedIn && GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0;
+    _checkForUpdate();
     super.initState();
   }
 
@@ -384,5 +391,58 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  void _checkForUpdate() async {
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    if (kIsWeb) {
+      return;
+    }
+    final packageInfo = await PackageInfo.fromPlatform();
+    final buildNumber = packageInfo.buildNumber;
+    final latestVersions = jsonDecode(remoteConfig.getString(Keys.latestVersions));
+    late Map<String, dynamic> releaseInfoData;
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        releaseInfoData = latestVersions[Keys.android];
+      case TargetPlatform.iOS:
+        releaseInfoData = latestVersions[Keys.iOS];
+      case TargetPlatform.macOS:
+        releaseInfoData = latestVersions[Keys.macOS];
+      case TargetPlatform.windows:
+        releaseInfoData = latestVersions[Keys.windows];
+      case TargetPlatform.linux:
+        releaseInfoData = latestVersions[Keys.linux];
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
+    }
+    final releaseInfo = ReleaseInfo.fromJson(releaseInfoData);
+    if (int.parse(releaseInfo.number) > int.parse(buildNumber)) {
+      _updateDialog(releaseInfo);
+    }
+  }
+
+  void _updateDialog(ReleaseInfo releaseInfo) {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            icon: const Icon(Icons.browser_updated),
+            title: const Text('New Update Available'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${releaseInfo.version} (${releaseInfo.number})',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                Text(releaseInfo.notes),
+                Text('Released on ${DateFormat(Keys.ddMMMMy).format(releaseInfo.date)}'),
+              ],
+            ),
+          );
+        });
   }
 }

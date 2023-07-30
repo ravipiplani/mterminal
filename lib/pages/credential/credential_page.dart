@@ -53,7 +53,9 @@ class _CredentialPageState extends State<CredentialPage> {
   @override
   void initState() {
     _futureCredentials = _getCredentials();
-    BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+    if (context.read<AppProvider>().isLoggedIn) {
+      BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+    }
     super.initState();
   }
 
