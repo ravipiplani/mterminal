@@ -68,7 +68,7 @@ class _CredentialPageState extends State<CredentialPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (_watchAppProvider.isLoggedIn && GetMterminal.isLightCustomer) _manageCredentials,
+            if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
             SizedBox(height: Device.margin(context)),
             FutureBuilder<List<Credential>>(
                 future: _futureCredentials,

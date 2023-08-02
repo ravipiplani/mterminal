@@ -34,7 +34,9 @@ import 'widgets/platform_impl/url_strategy/url_strategy.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  AppIdentifier.initialize;
+  if (!kIsWeb) {
+    AppIdentifier.initialize;
+  }
 
   Preferences.instance;
 

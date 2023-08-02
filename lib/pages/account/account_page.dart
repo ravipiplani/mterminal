@@ -230,7 +230,7 @@ class _AccountPageState extends State<AccountPage> {
               },
               child: const Text('Upgrade'))
         else
-          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate)}'),
+          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate!)}'),
       ],
     );
   }

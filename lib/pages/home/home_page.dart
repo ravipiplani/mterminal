@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:updat/updat.dart';
 import 'package:xterm/ui.dart';
 
 import '../../app_router.dart';
@@ -52,6 +52,8 @@ class _HomePageState extends State<HomePage> {
   late List<NavigationRailDestination> _navigationRailDestinations;
   late List<Widget> _destinations;
   late bool _isUpgradeAvailable;
+  late Future<ReleaseInfo> _futureReleaseInfo;
+  late PackageInfo _packageInfo;
 
   @override
   void initState() {
@@ -86,7 +88,9 @@ class _HomePageState extends State<HomePage> {
       if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
     ];
     _isUpgradeAvailable = _readAppProvider.isLoggedIn && GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0;
-    _checkForUpdate();
+    if (!kIsWeb) {
+      _futureReleaseInfo = _getReleaseInfo();
+    }
     super.initState();
   }
 
@@ -193,20 +197,45 @@ class _HomePageState extends State<HomePage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Logo(onlyIcon: Device.isMobile(context)),
-                  IconButton(
-                      tooltip: 'Open Local Terminal',
-                      onPressed: () {
-                        Helper.activateTerminal(appProvider: _readAppProvider);
-                      },
-                      icon: const Icon(Icons.terminal)),
+                  if (!kIsWeb)
+                    IconButton(
+                        tooltip: 'Open Local Terminal',
+                        onPressed: () {
+                          Helper.activateTerminal(appProvider: _readAppProvider);
+                        },
+                        icon: const Icon(Icons.terminal)),
                 ],
               ),
+              if (!kIsWeb)
+                FutureBuilder<ReleaseInfo>(
+                    future: _futureReleaseInfo,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
+                        final releaseInfo = snapshot.data!;
+                        return Padding(
+                          padding: EdgeInsets.only(top: Device.margin(context)),
+                          child: UpdatWidget(
+                            openOnDownload: true,
+                            currentVersion: _packageInfo.version,
+                            getLatestVersion: () async {
+                              return releaseInfo.version;
+                            },
+                            getBinaryUrl: (latestVersion) async {
+                              return releaseInfo.binaryUrl;
+                            },
+                            appName: "mTerminal",
+                            updateChipBuilder: updateChip,
+                          ),
+                        );
+                      }
+                      return const SizedBox();
+                    }),
               Padding(
                 padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
                 child: Divider(
                   color: Theme.of(context).colorScheme.secondaryContainer,
                 ),
-              )
+              ),
             ],
           ),
         ),
@@ -393,13 +422,9 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _checkForUpdate() async {
+  Future<ReleaseInfo> _getReleaseInfo() async {
     final remoteConfig = FirebaseRemoteConfig.instance;
-    if (kIsWeb) {
-      return;
-    }
-    final packageInfo = await PackageInfo.fromPlatform();
-    final buildNumber = packageInfo.buildNumber;
+    _packageInfo = await PackageInfo.fromPlatform();
     final latestVersions = jsonDecode(remoteConfig.getString(Keys.latestVersions));
     late Map<String, dynamic> releaseInfoData;
     switch (defaultTargetPlatform) {
@@ -418,31 +443,70 @@ class _HomePageState extends State<HomePage> {
           'DefaultFirebaseOptions are not supported for this platform.',
         );
     }
-    final releaseInfo = ReleaseInfo.fromJson(releaseInfoData);
-    if (int.parse(releaseInfo.number) > int.parse(buildNumber)) {
-      _updateDialog(releaseInfo);
-    }
+    return ReleaseInfo.fromJson(releaseInfoData);
   }
 
-  void _updateDialog(ReleaseInfo releaseInfo) {
-    showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            icon: const Icon(Icons.browser_updated),
-            title: const Text('New Update Available'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${releaseInfo.version} (${releaseInfo.number})',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                Text(releaseInfo.notes),
-                Text('Released on ${DateFormat(Keys.ddMMMMy).format(releaseInfo.date)}'),
-              ],
+  Widget updateChip({
+    required BuildContext context,
+    required String? latestVersion,
+    required String appVersion,
+    required UpdatStatus status,
+    required void Function() checkForUpdate,
+    required void Function() openDialog,
+    required void Function() startUpdate,
+    required Future<void> Function() launchInstaller,
+    required void Function() dismissUpdate,
+  }) {
+    if (UpdatStatus.available == status || UpdatStatus.availableWithChangelog == status) {
+      return Tooltip(
+        message: 'Update to version ${latestVersion!.toString()}',
+        child: FilledButton.tonalIcon(
+          onPressed: openDialog,
+          icon: const Icon(Icons.system_update_alt_rounded),
+          label: const Text('Update available'),
+        ),
+      );
+    }
+
+    if (UpdatStatus.downloading == status) {
+      return Tooltip(
+        message: 'Please Wait...',
+        child: FilledButton.tonalIcon(
+          onPressed: () {},
+          icon: const SizedBox(
+            width: 15,
+            height: 15,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
             ),
-          );
-        });
+          ),
+          label: const Text('Downloading...'),
+        ),
+      );
+    }
+
+    if (UpdatStatus.readyToInstall == status) {
+      return Tooltip(
+        message: 'Click to Install',
+        child: FilledButton.tonalIcon(
+          onPressed: launchInstaller,
+          icon: const Icon(Icons.check_circle),
+          label: const Text('Ready to install'),
+        ),
+      );
+    }
+
+    if (UpdatStatus.error == status) {
+      return Tooltip(
+        message: 'There was an issue with the update. Please try again.',
+        child: FilledButton.tonalIcon(
+          onPressed: startUpdate,
+          icon: const Icon(Icons.warning),
+          label: const Text('Error. Try Again.'),
+        ),
+      );
+    }
+
+    return Container();
   }
 }

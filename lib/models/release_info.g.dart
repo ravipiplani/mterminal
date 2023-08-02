@@ -11,6 +11,7 @@ ReleaseInfo _$ReleaseInfoFromJson(Map<String, dynamic> json) => ReleaseInfo(
       number: json['number'] as String,
       date: DateTime.parse(json['date'] as String),
       notes: json['notes'] as String,
+      binaryUrl: json['binary_url'] as String,
     );
 
 Map<String, dynamic> _$ReleaseInfoToJson(ReleaseInfo instance) =>
@@ -19,4 +20,5 @@ Map<String, dynamic> _$ReleaseInfoToJson(ReleaseInfo instance) =>
       'number': instance.number,
       'date': instance.date.toIso8601String(),
       'notes': instance.notes,
+      'binary_url': instance.binaryUrl,
     };

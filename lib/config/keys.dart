@@ -69,4 +69,5 @@ class Keys {
   static const macOS = 'macOS';
   static const windows = 'windows';
   static const linux = 'linux';
+  static const binaryUrl = 'binary_url';
 }

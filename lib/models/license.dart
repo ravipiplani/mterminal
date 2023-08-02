@@ -17,7 +17,7 @@ class License {
   @JsonKey(name: Keys.startDate)
   final DateTime startDate;
   @JsonKey(name: Keys.endDate)
-  final DateTime endDate;
+  final DateTime? endDate;
   @JsonKey(name: Keys.isMonthly)
   final bool isMonthly;
 
