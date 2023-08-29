@@ -70,4 +70,5 @@ class Keys {
   static const windows = 'windows';
   static const linux = 'linux';
   static const binaryUrl = 'binary_url';
+  static const isEmailVerified = 'is_email_verified';
 }

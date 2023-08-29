@@ -313,6 +313,7 @@ class _CredentialPageState extends State<CredentialPage> {
                     FilledButton(
                         onPressed: () {
                           Get.back();
+                          BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
                         },
                         child: const Text('Close'))
                   else
@@ -333,7 +334,8 @@ class _CredentialPageState extends State<CredentialPage> {
                                     final data = {
                                       Keys.isSingleUse: formValue[Keys.isSingleUse],
                                       Keys.expiryAt: DateTime.now().add(Duration(minutes: _secureShareExpiryMinutes)).toIso8601String(),
-                                      Keys.iv: iv.base64
+                                      Keys.iv: iv.base64,
+                                      Keys.accesses: []
                                     };
 
                                     final credentials = [];

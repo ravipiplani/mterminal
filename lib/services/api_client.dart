@@ -28,12 +28,33 @@ class AppInterceptor extends QueuedInterceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response != null && err.response!.statusCode == 403) {
-      try {
-        Preferences.remove(Keys.accessToken);
-        Preferences.remove(Keys.refreshToken);
-      } on Exception {
-        // do nothing
+    print(err.response);
+    if (err.response != null) {
+      if (err.response!.statusCode == 403) {
+        try {
+          Preferences.remove(Keys.accessToken);
+          Preferences.remove(Keys.refreshToken);
+        } on Exception {
+          // do nothing
+        }
+      }
+      else if (err.response!.statusCode == 400) {
+        final data = err.response!.data;
+        String? message;
+        if (data is Map) {
+          if (data.containsKey('message')) {
+            message = data['message'];
+          }
+          else {
+            final messageList = [];
+            data.forEach((key, value) {
+              messageList.add(value is List ? value[0] : value);
+            });
+            message = messageList.join(', ');
+          }
+        }
+        handler.next(DioException(requestOptions: err.requestOptions, message: message));
+        return;
       }
     }
     handler.next(err);

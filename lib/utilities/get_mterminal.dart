@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../config/keys.dart';
 import '../models/license.dart';
+import '../models/release_info.dart';
 import '../models/user.dart';
 import 'preferences.dart';
 
@@ -27,5 +30,19 @@ class GetMterminal {
   static void snackBar(BuildContext context, {required String content, ScaffoldMessengerState? key}) {
     key ??= ScaffoldMessenger.of(context);
     key.showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
+  }
+
+  static Future<ReleaseInfo> releaseInfo() async {
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    final latestVersions = jsonDecode(remoteConfig.getString(Keys.latestVersions)) as List;
+    final releaseInfoData = latestVersions.where((element) => element['platform'] == defaultTargetPlatform.name).toList();
+
+    if (releaseInfoData.isEmpty) {
+      throw UnsupportedError(
+        'DefaultFirebaseOptions are not supported for this platform.',
+      );
+    }
+
+    return ReleaseInfo.fromJson(releaseInfoData.first);
   }
 }

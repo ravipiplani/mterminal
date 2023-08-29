@@ -15,6 +15,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       teams: (json['teams'] as List<dynamic>)
           .map((e) => Team.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isEmailVerified: json['is_email_verified'] as bool,
     );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -24,4 +25,5 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'last_name': instance.lastName,
       'email': instance.email,
       'teams': instance.teams,
+      'is_email_verified': instance.isEmailVerified,
     };

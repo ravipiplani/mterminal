@@ -14,6 +14,7 @@ class User {
     required this.lastName,
     required this.email,
     required this.teams,
+    required this.isEmailVerified
   });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
@@ -27,11 +28,13 @@ class User {
   final String lastName;
   final String email;
   final List<Team> teams;
+  @JsonKey(name: Keys.isEmailVerified)
+  final bool isEmailVerified;
 
   Map<String, dynamic> toJson() => _$UserToJson(this);
 
   @override
   String toString() {
-    return 'User{id: $id, lastLogin: $lastLogin, firstName: $firstName, lastName: $lastName, email: $email, teams: $teams}';
+    return 'User{id: $id, lastLogin: $lastLogin, firstName: $firstName, lastName: $lastName, email: $email, teams: $teams, isEmailVerified: $isEmailVerified}';
   }
 }

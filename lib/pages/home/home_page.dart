@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -423,27 +420,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<ReleaseInfo> _getReleaseInfo() async {
-    final remoteConfig = FirebaseRemoteConfig.instance;
     _packageInfo = await PackageInfo.fromPlatform();
-    final latestVersions = jsonDecode(remoteConfig.getString(Keys.latestVersions));
-    late Map<String, dynamic> releaseInfoData;
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        releaseInfoData = latestVersions[Keys.android];
-      case TargetPlatform.iOS:
-        releaseInfoData = latestVersions[Keys.iOS];
-      case TargetPlatform.macOS:
-        releaseInfoData = latestVersions[Keys.macOS];
-      case TargetPlatform.windows:
-        releaseInfoData = latestVersions[Keys.windows];
-      case TargetPlatform.linux:
-        releaseInfoData = latestVersions[Keys.linux];
-      default:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
-        );
-    }
-    return ReleaseInfo.fromJson(releaseInfoData);
+    final releaseInfo = await GetMterminal.releaseInfo();
+    return releaseInfo;
   }
 
   Widget updateChip({

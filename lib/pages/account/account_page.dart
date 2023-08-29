@@ -11,6 +11,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/app_device.dart';
 import '../../models/license.dart';
+import '../../models/release_info.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
@@ -38,6 +39,7 @@ class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
   late License _license;
+  late Future<ReleaseInfo> _futureReleaseInfo;
 
   @override
   void initState() {
@@ -48,6 +50,7 @@ class _AccountPageState extends State<AccountPage> {
     } on Exception {
       _user = null;
     }
+    _futureReleaseInfo = GetMterminal.releaseInfo();
     super.initState();
   }
 
@@ -69,48 +72,15 @@ class _AccountPageState extends State<AccountPage> {
         padding: EdgeInsets.all(Device.margin(context)),
         child: Column(
           children: [
-            TitleCard(title: '${_user!.firstName} ${_user!.lastName}', child: _licenseView),
+            _licenseView,
             SizedBox(height: Device.margin(context)),
-            TitleCard(
-                title: 'Account',
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
-                      title: Text(_user!.email),
-                      trailing: SizedBox(
-                          width: Device.column(context),
-                          child: Device.isDesktop(context)
-                              ? FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))
-                              : IconButton.filledTonal(
-                                  onPressed: _changeEmail,
-                                  icon: const Icon(Icons.change_circle),
-                                  tooltip: 'Change Email',
-                                )),
-                    ),
-                    TextButton(onPressed: _changePassword, child: const Text('Change Password'))
-                  ],
-                )),
+            _accountView,
+            if (kIsWeb) ...[
+              SizedBox(height: Device.margin(context)),
+              _installersView,
+            ],
             SizedBox(height: Device.margin(context)),
-            TitleCard(
-                title: 'Devices',
-                child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
-                  final devices = <AppDevice>[];
-                  if (state is AppDevicesRetrievedState) {
-                    devices.addAll(state.appDevices);
-                  }
-                  return ListView(
-                      shrinkWrap: true,
-                      children: devices
-                          .map((device) => ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(device.name),
-                                subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                              ))
-                          .toList());
-                })),
+            _devicesView,
             if (!kIsWeb && _license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard]
           ],
         ),
@@ -164,75 +134,147 @@ class _AccountPageState extends State<AccountPage> {
           }));
 
   Widget get _licenseView {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            ActionChip(
-              onPressed: () {
-                showDialog(
-                    context: context,
-                    builder: (context) {
-                      return Dialog(
-                          child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PricingCard(
-                              showPrice: false,
-                              planName: _license.subscriptionPlan.name,
-                              planCostDisplay: _license.subscriptionPlan.planCostDisplay,
-                              helpText1: _license.subscriptionPlan.helpText1,
-                              helpText2: _license.subscriptionPlan.helpText2,
-                              buttonText: 'Active',
-                              description: _license.subscriptionPlan.description,
-                              features: _license.subscriptionPlan.features),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
-                            child: FilledButton(onPressed: Get.back, child: const Text('OK')),
-                          )
-                        ],
-                      ));
-                    });
-              },
-              label: Text(_license.subscriptionPlan.name),
-            ),
-            const Spacer(),
-            BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
-              if (state is LoggedOutState) {
-                context.read<AppProvider>().selectedNavigationRailIndex = 0;
-                Get.offAllNamed(AppRouter.homePageRoute);
-              }
-            }, builder: (context, state) {
-              return ButtonLoader(
-                isLoading: state is LoggingOutState,
-                width: Device.column(context),
-                child: Device.isDesktop(context)
-                    ? FilledButton.tonal(onPressed: state is LoggingOutState ? null : _logOut, child: const Text('Log Out'))
-                    : IconButton.filledTonal(onPressed: _logOut, icon: const Icon(Icons.logout)),
-              );
-            })
-          ],
-        ),
-        SizedBox(height: Device.margin(context)),
-        if (GetMterminal.isLightCustomer)
-          FilledButton(
-              onPressed: () {
-                Analytics.logButton(name: 'Upgrade');
-                if (kIsWeb) {
-                  Get.toNamed(AppRouter.pricingPageRoute);
-                } else {
-                  showPricingRedirectionDialog(context);
-                  final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                      {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                  Helper.openUrl(url: uri.toString());
+    return TitleCard(
+      title: '${_user!.firstName} ${_user!.lastName}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ActionChip(
+                onPressed: () {
+                  showDialog(
+                      context: context,
+                      builder: (context) {
+                        return Dialog(
+                            child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PricingCard(
+                                showPrice: false,
+                                planName: _license.subscriptionPlan.name,
+                                planCostDisplay: _license.subscriptionPlan.planCostDisplay,
+                                helpText1: _license.subscriptionPlan.helpText1,
+                                helpText2: _license.subscriptionPlan.helpText2,
+                                buttonText: 'Active',
+                                description: _license.subscriptionPlan.description,
+                                features: _license.subscriptionPlan.features),
+                            Padding(
+                              padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
+                              child: FilledButton(onPressed: Get.back, child: const Text('OK')),
+                            )
+                          ],
+                        ));
+                      });
+                },
+                label: Text(_license.subscriptionPlan.name),
+              ),
+              const Spacer(),
+              BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+                if (state is LoggedOutState) {
+                  context.read<AppProvider>().selectedNavigationRailIndex = 0;
+                  Get.offAllNamed(AppRouter.homePageRoute);
                 }
-              },
-              child: const Text('Upgrade'))
-        else
-          Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate!)}'),
-      ],
+              }, builder: (context, state) {
+                return ButtonLoader(
+                  isLoading: state is LoggingOutState,
+                  width: Device.column(context),
+                  child: Device.isDesktop(context)
+                      ? FilledButton.tonal(onPressed: state is LoggingOutState ? null : _logOut, child: const Text('Log Out'))
+                      : IconButton.filledTonal(onPressed: _logOut, icon: const Icon(Icons.logout)),
+                );
+              })
+            ],
+          ),
+          SizedBox(height: Device.margin(context)),
+          if (GetMterminal.isLightCustomer)
+            FilledButton(
+                onPressed: () {
+                  Analytics.logButton(name: 'Upgrade');
+                  if (kIsWeb) {
+                    Get.toNamed(AppRouter.pricingPageRoute);
+                  } else {
+                    showPricingRedirectionDialog(context);
+                    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+                        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+                    Helper.openUrl(url: uri.toString());
+                  }
+                },
+                child: const Text('Upgrade'))
+          else
+            Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate!)}'),
+        ],
+      ),
     );
+  }
+
+  Widget get _accountView {
+    return TitleCard(
+        title: 'Account',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
+              title: Text(_user!.email),
+              trailing: SizedBox(
+                  width: Device.column(context),
+                  child: Device.isDesktop(context)
+                      ? FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))
+                      : IconButton.filledTonal(
+                          onPressed: _changeEmail,
+                          icon: const Icon(Icons.change_circle),
+                          tooltip: 'Change Email',
+                        )),
+            ),
+            TextButton(onPressed: _changePassword, child: const Text('Change Password'))
+          ],
+        ));
+  }
+
+  Widget get _installersView {
+    return TitleCard(
+        title: 'Installers',
+        child: FutureBuilder<ReleaseInfo>(
+            future: _futureReleaseInfo,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.done) {
+                final releaseInfo = snapshot.data!;
+                return ListTile(
+                  leading: const Icon(Icons.install_desktop),
+                  title: Text('${releaseInfo.platform.name} Installer'),
+                  subtitle: Text(releaseInfo.version),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.download),
+                    onPressed: () {
+                      Helper.openUrl(url: releaseInfo.binaryUrl);
+                    },
+                  ),
+                );
+              }
+              return Container();
+            }));
+  }
+
+  Widget get _devicesView {
+    return TitleCard(
+        title: 'Devices',
+        child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
+          final devices = <AppDevice>[];
+          if (state is AppDevicesRetrievedState) {
+            devices.addAll(state.appDevices);
+          }
+          return ListView(
+              shrinkWrap: true,
+              children: devices
+                  .map((device) => ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(device.name),
+                        subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                      ))
+                  .toList());
+        }));
   }
 
   void _logOut() {
