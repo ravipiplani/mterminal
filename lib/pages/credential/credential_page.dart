@@ -21,6 +21,7 @@ import '../../config/lottie_files.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../models/secure_share.dart';
+import '../../models/user.dart';
 import '../../reactive/blocs/secure_share/secure_share_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/credential_service.dart';
@@ -49,6 +50,7 @@ class _CredentialPageState extends State<CredentialPage> {
   late AppProvider _watchAppProvider;
   late String _secureSharePassword;
   late int _secureShareExpiryMinutes;
+  late User _user;
 
   @override
   void initState() {
@@ -56,6 +58,7 @@ class _CredentialPageState extends State<CredentialPage> {
     if (context.read<AppProvider>().isLoggedIn) {
       BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
     }
+    _user = GetMterminal.user();
     super.initState();
   }
 
@@ -169,7 +172,22 @@ class _CredentialPageState extends State<CredentialPage> {
                     'Encrypted time-bound sharing',
                     style: Theme.of(context).textTheme.bodySmall,
                   )
-                ] else
+                ] else if (state.secureShares.first.createdBy == _user.id)
+                  SizedBox(
+                    width: Device.isDesktop(context) ? 500 : null,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.security),
+                      title: const Text('Secure Share Enabled'),
+                      subtitle: Text('Will expire by ${DateFormat(Keys.ddMMMMyHmsa).format(state.secureShares.first.expiryAt.toLocal())}'),
+                      trailing: FilledButton(
+                          onPressed: () {
+                            _disableSecureShare(state.secureShares.first);
+                          },
+                          child: const Text('Disable')),
+                    ),
+                  )
+                else
                   SizedBox(
                     width: Device.isDesktop(context) ? 500 : null,
                     child: ListTile(
@@ -406,24 +424,25 @@ class _CredentialPageState extends State<CredentialPage> {
                             errorMessage!,
                             style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Theme.of(context).colorScheme.error),
                           ),
-                        if (duplicateCredentials.isNotEmpty)
-                          ...[
-                            SizedBox(height: Device.margin(context)),
-                            Text('Duplicate keys will not be imported.\nDuplicate keys: ${duplicateCredentials.join(', ')}')
-                          ]
+                        if (duplicateCredentials.isNotEmpty) ...[
+                          SizedBox(height: Device.margin(context)),
+                          Text('Duplicate keys will not be imported.\nDuplicate keys: ${duplicateCredentials.join(', ')}')
+                        ]
                       ],
                     ),
                   )),
               actionsAlignment: MainAxisAlignment.center,
               actions: [
                 if (readyToImport)
-                  FilledButton.tonal(onPressed: () {
-                    setDialogState(() {
-                      readyToImport = false;
-                      duplicateCredentials = [];
-                    });
-                    _accessSecureShareFormKey.currentState!.reset();
-                  }, child: const Text('Cancel')),
+                  FilledButton.tonal(
+                      onPressed: () {
+                        setDialogState(() {
+                          readyToImport = false;
+                          duplicateCredentials = [];
+                        });
+                        _accessSecureShareFormKey.currentState!.reset();
+                      },
+                      child: const Text('Cancel')),
                 FilledButton(
                     onPressed: () async {
                       if (readyToImport) {
@@ -439,10 +458,8 @@ class _CredentialPageState extends State<CredentialPage> {
                           });
                         }
                         final accesses = List<int>.from(secureShare.accesses);
-                        accesses.add(GetMterminal.user().id);
-                        await SecureShareService().update(secureShareId: secureShare.id, data: {
-                          Keys.accesses: accesses
-                        });
+                        accesses.add(_user.id);
+                        await SecureShareService().update(secureShareId: secureShare.id, data: {Keys.accesses: accesses});
                         if (secureShare.isSingleUse) {
                           await SecureShareService().delete(secureShareId: secureShare.id);
                         }
@@ -452,8 +469,7 @@ class _CredentialPageState extends State<CredentialPage> {
                         });
                         BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
                         Get.back();
-                      }
-                      else if (_accessSecureShareFormKey.currentState!.saveAndValidate()) {
+                      } else if (_accessSecureShareFormKey.currentState!.saveAndValidate()) {
                         final formValue = _accessSecureShareFormKey.currentState!.value;
 
                         _secureSharePassword = formValue[Keys.password];
@@ -485,6 +501,36 @@ class _CredentialPageState extends State<CredentialPage> {
                       }
                     },
                     child: Text(readyToImport ? 'Import Credentials' : 'Access Secure Share'))
+              ],
+            );
+          });
+        });
+  }
+
+  void _disableSecureShare(SecureShare secureShare) {
+    showDialog(
+        context: context,
+        builder: (context) {
+          return StatefulBuilder(builder: (context, setDialogState) {
+            return AlertDialog(
+              icon: const Icon(Icons.security),
+              title: const Text('Disable Secure Share'),
+              content: const Text('Are you sure you want to disable secure share?'),
+              actionsAlignment: MainAxisAlignment.center,
+              actions: [
+                TextButton(
+                    onPressed: () {
+                      Get.back();
+                    },
+                    child: const Text('Go Back')),
+                FilledButton(
+                    onPressed: () async {
+                      await SecureShareService().delete(secureShareId: secureShare.id);
+                      GetMterminal.snackBar(context, content: 'Secure share disabled successfully.');
+                      BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+                      Get.back();
+                    },
+                    child: const Text('Disable'))
               ],
             );
           });

@@ -6,7 +6,14 @@ part 'secure_share.g.dart';
 
 @JsonSerializable()
 class SecureShare {
-  SecureShare({required this.id, required this.data, required this.isSingleUse, required this.iv, required this.expiryAt, required this.accesses});
+  SecureShare(
+      {required this.id,
+      required this.data,
+      required this.isSingleUse,
+      required this.iv,
+      required this.expiryAt,
+      required this.accesses,
+      required this.createdBy});
 
   factory SecureShare.fromJson(Map<String, dynamic> json) => _$SecureShareFromJson(json);
 
@@ -18,11 +25,13 @@ class SecureShare {
   @JsonKey(name: Keys.expiryAt)
   final DateTime expiryAt;
   final List<int> accesses;
+  @JsonKey(name: Keys.createdBy)
+  final int createdBy;
 
   Map<String, dynamic> toJson() => _$SecureShareToJson(this);
 
   @override
   String toString() {
-    return 'SecureShare{id: $id, data: $data, isSingleUse: $isSingleUse, iv: $iv, expiryAt: $expiryAt, accesses: $accesses}';
+    return 'SecureShare{id: $id, data: $data, isSingleUse: $isSingleUse, iv: $iv, expiryAt: $expiryAt, accesses: $accesses, createdBy: $createdBy}';
   }
 }

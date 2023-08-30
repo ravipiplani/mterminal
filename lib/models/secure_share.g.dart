@@ -14,6 +14,7 @@ SecureShare _$SecureShareFromJson(Map<String, dynamic> json) => SecureShare(
       expiryAt: DateTime.parse(json['expiry_at'] as String),
       accesses:
           (json['accesses'] as List<dynamic>).map((e) => e as int).toList(),
+      createdBy: json['created_by'] as int,
     );
 
 Map<String, dynamic> _$SecureShareToJson(SecureShare instance) =>
@@ -24,4 +25,5 @@ Map<String, dynamic> _$SecureShareToJson(SecureShare instance) =>
       'iv': instance.iv,
       'expiry_at': instance.expiryAt.toIso8601String(),
       'accesses': instance.accesses,
+      'created_by': instance.createdBy,
     };
