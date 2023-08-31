@@ -39,4 +39,12 @@ class UserService {
       throw ApiException(e.message);
     }
   }
+
+  Future<void> resendVerificationLink({required int userId}) async {
+    try {
+      await _client.post(Endpoint.resendVerificationLink.replaceAll(':id', userId.toString()));
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

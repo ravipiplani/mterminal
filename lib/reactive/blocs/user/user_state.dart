@@ -50,3 +50,16 @@ class ChangingEmailErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+//Resend email verification link
+class ResendingEmailVerificationLinkState extends UserState {}
+
+class EmailVerificationLinkResentState extends UserState {}
+
+class ResendingEmailVerificationLinkErrorState extends UserState {
+  ResendingEmailVerificationLinkErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

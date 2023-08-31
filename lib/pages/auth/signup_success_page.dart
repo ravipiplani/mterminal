@@ -21,6 +21,7 @@ class SignupSuccessPage extends StatelessWidget {
       body: StatusView(
         lottie: LottieFiles.success,
         title: 'Signed up successfully. Welcome to mTerminal.',
+        description: 'An email with the confirmation link has been sent to you. Please confirm your email to get started.',
         buttonText: 'Login to Get Started',
         onPressed: () {
           Get.offAllNamed(AppRouter.authLoginPageRoute);

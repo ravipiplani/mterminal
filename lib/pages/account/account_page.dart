@@ -15,7 +15,9 @@ import '../../models/release_info.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../services/user_service.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
@@ -40,6 +42,7 @@ class _AccountPageState extends State<AccountPage> {
   late AppProvider _watchAppProvider;
   late License _license;
   late Future<ReleaseInfo> _futureReleaseInfo;
+  late Future<User> _futureUser;
 
   @override
   void initState() {
@@ -51,6 +54,7 @@ class _AccountPageState extends State<AccountPage> {
       _user = null;
     }
     _futureReleaseInfo = GetMterminal.releaseInfo();
+    _futureUser = UserService().me();
     super.initState();
   }
 
@@ -74,7 +78,15 @@ class _AccountPageState extends State<AccountPage> {
           children: [
             _licenseView,
             SizedBox(height: Device.margin(context)),
-            _accountView,
+            FutureBuilder<User>(
+                future: _futureUser,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+                    _user = snapshot.data!;
+                    return _accountView;
+                  }
+                  return const SizedBox();
+                }),
             if (kIsWeb) ...[
               SizedBox(height: Device.margin(context)),
               _installersView,
@@ -218,6 +230,15 @@ class _AccountPageState extends State<AccountPage> {
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(child: Text(_user!.email.substring(0, 1).toUpperCase())),
               title: Text(_user!.email),
+              subtitle: _user!.isEmailVerified
+                  ? null
+                  : const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Chip(
+                        label: Text('Unverified'),
+                      ),
+                    ),
+              isThreeLine: !_user!.isEmailVerified,
               trailing: SizedBox(
                   width: Device.column(context),
                   child: Device.isDesktop(context)
@@ -228,7 +249,27 @@ class _AccountPageState extends State<AccountPage> {
                           tooltip: 'Change Email',
                         )),
             ),
-            TextButton(onPressed: _changePassword, child: const Text('Change Password'))
+            Row(
+              children: [
+                TextButton(onPressed: _changePassword, child: const Text('Change Password')),
+                if (!_user!.isEmailVerified)
+                  BlocConsumer<UserBloc, UserState>(listener: (context, state) {
+                    if (state is EmailVerificationLinkResentState) {
+                      GetMterminal.snackBar(context, content: 'Email verification link sent to ${_user!.email}');
+                    } else if (state is ResendingEmailVerificationLinkErrorState) {
+                      GetMterminal.snackBar(context, content: state.message);
+                    }
+                  }, builder: (context, state) {
+                    return TextButton(
+                        onPressed: state is ResendingEmailVerificationLinkState
+                            ? null
+                            : () {
+                                BlocProvider.of<UserBloc>(context).add(ResendEmailVerificationLinkEvent(userId: _user!.id));
+                              },
+                        child: const Text('Resend Verification Link'));
+                  }),
+              ],
+            )
           ],
         ));
   }

@@ -13,6 +13,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     on<GetUserEvent>(_onGetUserEvent);
     on<ChangePasswordEvent>(_onChangePasswordEvent);
     on<ChangeEmailEvent>(_onChangeEmailEvent);
+    on<ResendEmailVerificationLinkEvent>(_onResendEmailVerificationLinkEvent);
   }
 
   final _userService = UserService();
@@ -46,6 +47,16 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(EmailChangedState());
     } on Exception catch (e) {
       emit(ChangingEmailErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onResendEmailVerificationLinkEvent(ResendEmailVerificationLinkEvent event, Emitter<UserState> emit) async {
+    emit(ResendingEmailVerificationLinkState());
+    try {
+      await _userService.resendVerificationLink(userId: event.userId);
+      emit(EmailVerificationLinkResentState());
+    } on Exception catch (e) {
+      emit(ResendingEmailVerificationLinkErrorState(message: e.toString()));
     }
   }
 }

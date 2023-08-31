@@ -28,7 +28,6 @@ class AppInterceptor extends QueuedInterceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    print(err.response);
     if (err.response != null) {
       if (err.response!.statusCode == 403) {
         try {
@@ -38,12 +37,15 @@ class AppInterceptor extends QueuedInterceptor {
           // do nothing
         }
       }
-      else if (err.response!.statusCode == 400) {
+      else if ([400, 401].contains(err.response!.statusCode)) {
         final data = err.response!.data;
         String? message;
         if (data is Map) {
           if (data.containsKey('message')) {
             message = data['message'];
+          }
+          else if (data.containsKey('detail')) {
+            message = data['detail'];
           }
           else {
             final messageList = [];

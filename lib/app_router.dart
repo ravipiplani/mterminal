@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'config/keys.dart';
 import 'pages/auth/auto_login_page.dart';
+import 'pages/auth/email_verified_page.dart';
 import 'pages/auth/login_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
@@ -27,6 +28,7 @@ class AppRouter {
   static const authAutoLoginPageRoute = '/auth/auto_login';
   static const authSignupPageRoute = '/auth/signup';
   static const authSignupSuccessPageRoute = '/auth/signup/success';
+  static const authEmailVerifiedPageRoute = '/auth/email_verified';
 
   static const unprotectedRoutes = [authLoginPageRoute, authSignupPageRoute, authSignupSuccessPageRoute];
 }
@@ -41,6 +43,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 
   final queryParams = uriData.queryParameters;
 
+  String? getQueryParam(String key) {
+    return queryParams.containsKey(key) ? queryParams[key] : null;
+  }
+
   switch (uriData.path) {
     case AppRouter.homePageRoute:
       if (kIsWeb && Get.context != null && !_isLoggedIn) {
@@ -50,8 +56,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.pricingPageRoute:
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:
-      final subscriptionPlanId = queryParams.containsKey(Keys.subscriptionPlanId) ? queryParams[Keys.subscriptionPlanId] : null;
-      final invoiceId = queryParams.containsKey(Keys.invoiceId) ? queryParams[Keys.invoiceId] : null;
+      final subscriptionPlanId = getQueryParam(Keys.subscriptionPlanId);
+      final invoiceId = getQueryParam(Keys.invoiceId);
       if (subscriptionPlanId == null) {
         return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
       }
@@ -63,8 +69,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.authLoginPageRoute:
       return _getPageRoute(const LoginPage(), settings);
     case AppRouter.authAutoLoginPageRoute:
-      final refresh = queryParams.containsKey(Keys.refresh) ? queryParams[Keys.refresh] : null;
-      final redirectTo = queryParams.containsKey(Keys.redirectTo) ? queryParams[Keys.redirectTo] : null;
+      final refresh = getQueryParam(Keys.refresh);
+      final redirectTo = getQueryParam(Keys.redirectTo);
       if (refresh == null || redirectTo == null) {
         return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
       }
@@ -73,6 +79,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const SignupPage(), settings);
     case AppRouter.authSignupSuccessPageRoute:
       return _getPageRoute(const SignupSuccessPage(), settings);
+    case AppRouter.authEmailVerifiedPageRoute:
+      return _getPageRoute(const EmailVerifiedPage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
   }

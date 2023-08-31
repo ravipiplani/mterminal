@@ -23,3 +23,11 @@ class ChangeEmailEvent extends UserEvent {
 
   List<Object> get props => [userId, data];
 }
+
+class ResendEmailVerificationLinkEvent extends UserEvent {
+  ResendEmailVerificationLinkEvent({required this.userId});
+
+  final int userId;
+
+  List<Object> get props => [userId];
+}

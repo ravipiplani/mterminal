@@ -72,4 +72,5 @@ class Keys {
   static const binaryUrl = 'binary_url';
   static const isEmailVerified = 'is_email_verified';
   static const createdBy = 'created_by';
+  static const source = 'source';
 }

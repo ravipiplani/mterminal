@@ -21,7 +21,9 @@ import '../../widgets/widget_helper.dart';
 enum LoginStep { email, password }
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.source});
+
+  final String? source;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -91,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
         Get.offAllNamed(AppRouter.homePageRoute);
       }
       if (state is LoggingInErrorState) {
-        GetMterminal.snackBar(context, content: state.message);
+        GetMterminal.snackBar(context, content: 'Please check if you are entering the correct email and password.');
       }
     }, builder: (context, state) {
       return FormBuilder(
