@@ -21,7 +21,7 @@ class StatusView extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Lottie.asset(LottieFiles.success, width: Device.grid(context) * 2, repeat: false),
+          Lottie.asset(lottie, width: Device.grid(context) * 2, repeat: false),
           Text(title, style: Theme.of(context).textTheme.headlineSmall),
           if (description != null)
             Device(

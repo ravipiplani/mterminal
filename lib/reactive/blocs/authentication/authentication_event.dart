@@ -28,3 +28,12 @@ class RefreshTokenEvent extends AuthenticationEvent {
 
   List<Object> get props => [refresh];
 }
+
+class VerifyEmailEvent extends AuthenticationEvent {
+  VerifyEmailEvent({required this.uid, required this.token});
+
+  final String uid;
+  final String token;
+
+  List<Object> get props => [uid, token];
+}

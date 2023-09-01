@@ -37,10 +37,7 @@ class AuthenticationService {
       // update device info
       if (!kIsWeb) {
         final deviceData = await Helper.deviceInfo();
-        deviceData.addAll({
-          Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(),
-          Keys.refresh: data[Keys.refresh]
-        });
+        deviceData.addAll({Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: data[Keys.refresh]});
         await AppDeviceService().update(data: deviceData);
       }
 
@@ -77,6 +74,15 @@ class AuthenticationService {
       await Preferences.setString(Keys.accessToken, data[Keys.access]);
       await UserService().me();
       await MTerminalSync.start;
+      return true;
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<bool> verifyEmail({required String uid, required String token}) async {
+    try {
+      await _client.post(Endpoint.authVerifyEmail, data: {Keys.uid: uid, Keys.token: token});
       return true;
     } on DioException catch (e) {
       throw ApiException(e.message);

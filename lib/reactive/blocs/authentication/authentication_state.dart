@@ -53,3 +53,16 @@ class RefreshingTokenErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
+
+// Verify email
+class VerifyingEmailState extends AuthenticationState {}
+
+class EmailVerifiedState extends AuthenticationState {}
+
+class VerifyingEmailErrorState extends AuthenticationState {
+  const VerifyingEmailErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

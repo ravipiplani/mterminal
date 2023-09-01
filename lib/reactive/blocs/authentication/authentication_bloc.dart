@@ -13,6 +13,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     on<LogInEvent>(_onLogInEvent);
     on<LogOutEvent>(_onLogOutEvent);
     on<RefreshTokenEvent>(_onRefreshTokenEvent);
+    on<VerifyEmailEvent>(_onVerifyEmailEvent);
   }
 
   final _authService = AuthenticationService();
@@ -56,6 +57,16 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       emit(TokenRefreshedState());
     } on Exception catch (e) {
       emit(RefreshingTokenErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onVerifyEmailEvent(VerifyEmailEvent event, Emitter<AuthenticationState> emit) async {
+    emit(VerifyingEmailState());
+    try {
+      await _authService.verifyEmail(uid: event.uid, token: event.token);
+      emit(EmailVerifiedState());
+    } on Exception catch (e) {
+      emit(VerifyingEmailErrorState(message: e.toString()));
     }
   }
 }

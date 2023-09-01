@@ -73,4 +73,6 @@ class Keys {
   static const isEmailVerified = 'is_email_verified';
   static const createdBy = 'created_by';
   static const source = 'source';
+  static const uid = 'uid';
+  static const token = 'token';
 }

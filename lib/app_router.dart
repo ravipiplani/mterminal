@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'config/keys.dart';
 import 'pages/auth/auto_login_page.dart';
-import 'pages/auth/email_verified_page.dart';
+import 'pages/auth/email_verification_page.dart';
 import 'pages/auth/login_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
@@ -28,7 +28,7 @@ class AppRouter {
   static const authAutoLoginPageRoute = '/auth/auto_login';
   static const authSignupPageRoute = '/auth/signup';
   static const authSignupSuccessPageRoute = '/auth/signup/success';
-  static const authEmailVerifiedPageRoute = '/auth/email_verified';
+  static const authEmailVerificationPageRoute = '/auth/email_verification/';
 
   static const unprotectedRoutes = [authLoginPageRoute, authSignupPageRoute, authSignupSuccessPageRoute];
 }
@@ -79,8 +79,13 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const SignupPage(), settings);
     case AppRouter.authSignupSuccessPageRoute:
       return _getPageRoute(const SignupSuccessPage(), settings);
-    case AppRouter.authEmailVerifiedPageRoute:
-      return _getPageRoute(const EmailVerifiedPage(), settings);
+    case AppRouter.authEmailVerificationPageRoute:
+      final uid = getQueryParam(Keys.uid);
+      final token = getQueryParam(Keys.token);
+      if (uid == null || token == null) {
+        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+      }
+      return _getPageRoute(EmailVerificationPage(uid: uid, token: token), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
   }

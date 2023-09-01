@@ -2,17 +2,18 @@ class Endpoint {
   Endpoint._();
 
   static const website = 'https://mterminal.app';
-  static const app = 'me.mterminal.app';
-  // static const app = 'localhost:50005';
+  // static const app = 'me.mterminal.app';
+  static const app = 'localhost:50005';
 
-  // static const baseUrl = 'http://localhost:8000';
-  static const baseUrl = 'https://api.mterminal.app';
+  static const baseUrl = 'http://localhost:8000';
+  // static const baseUrl = 'https://api.mterminal.app';
 
   //Auth
   static const authSignUp = '/auth/signup/';
   static const authLogIn = '/auth/token/';
   static const authLogOut = '/auth/logout/';
   static const authRefresh = '/auth/refresh/';
+  static const authVerifyEmail = '/auth/verify_email/';
 
   static const me = '/users/me/';
   static const changePassword = '/users/:id/change_password/';
