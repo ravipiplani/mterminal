@@ -88,4 +88,24 @@ class AuthenticationService {
       throw ApiException(e.message);
     }
   }
+
+  Future<String> sendResetPasswordLink({required String email}) async {
+    try {
+      final response = await _client.post(Endpoint.authSendResetPasswordLink, data: {Keys.email: email});
+      final data = response.data as Map<String, dynamic>;
+      return data[Keys.message];
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<String> resetPassword({required String uid, required String token, required String password}) async {
+    try {
+      final response = await _client.post(Endpoint.authResetPassword, data: {Keys.uid: uid, Keys.token: token, Keys.password: password});
+      final data = response.data as Map<String, dynamic>;
+      return data[Keys.message];
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

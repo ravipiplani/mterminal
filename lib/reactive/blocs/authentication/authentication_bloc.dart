@@ -14,6 +14,8 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
     on<LogOutEvent>(_onLogOutEvent);
     on<RefreshTokenEvent>(_onRefreshTokenEvent);
     on<VerifyEmailEvent>(_onVerifyEmailEvent);
+    on<SendResetPasswordLinkEvent>(_onSendResetPasswordLinkEvent);
+    on<ResetPasswordEvent>(_onResetPasswordEvent);
   }
 
   final _authService = AuthenticationService();
@@ -67,6 +69,26 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
       emit(EmailVerifiedState());
     } on Exception catch (e) {
       emit(VerifyingEmailErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onSendResetPasswordLinkEvent(SendResetPasswordLinkEvent event, Emitter<AuthenticationState> emit) async {
+    emit(SendingResetPasswordLinkState());
+    try {
+      final message = await _authService.sendResetPasswordLink(email: event.email);
+      emit(ResetPasswordLinkSentState(message: message));
+    } on Exception catch (e) {
+      emit(SendingResetPasswordLinkErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onResetPasswordEvent(ResetPasswordEvent event, Emitter<AuthenticationState> emit) async {
+    emit(ResettingPasswordState());
+    try {
+      final message = await _authService.resetPassword(uid: event.uid, token: event.token, password: event.password);
+      emit(PasswordResetState(message: message));
+    } on Exception catch (e) {
+      emit(ResettingPasswordErrorState(message: e.toString()));
     }
   }
 }

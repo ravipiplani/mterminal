@@ -75,4 +75,5 @@ class Keys {
   static const source = 'source';
   static const uid = 'uid';
   static const token = 'token';
+  static const message = 'message';
 }

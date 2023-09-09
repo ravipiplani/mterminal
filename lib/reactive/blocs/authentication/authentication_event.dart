@@ -37,3 +37,21 @@ class VerifyEmailEvent extends AuthenticationEvent {
 
   List<Object> get props => [uid, token];
 }
+
+class SendResetPasswordLinkEvent extends AuthenticationEvent {
+  SendResetPasswordLinkEvent({required this.email});
+
+  final String email;
+
+  List<Object> get props => [email];
+}
+
+class ResetPasswordEvent extends AuthenticationEvent {
+  ResetPasswordEvent({required this.uid, required this.token, required this.password});
+
+  final String uid;
+  final String token;
+  final String password;
+
+  List<Object> get props => [uid, token, password];
+}

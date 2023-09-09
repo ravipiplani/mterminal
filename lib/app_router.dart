@@ -7,6 +7,8 @@ import 'config/keys.dart';
 import 'pages/auth/auto_login_page.dart';
 import 'pages/auth/email_verification_page.dart';
 import 'pages/auth/login_page.dart';
+import 'pages/auth/reset_password_link_page.dart';
+import 'pages/auth/reset_password_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
 import 'pages/home/home_page.dart';
@@ -28,7 +30,9 @@ class AppRouter {
   static const authAutoLoginPageRoute = '/auth/auto_login';
   static const authSignupPageRoute = '/auth/signup';
   static const authSignupSuccessPageRoute = '/auth/signup/success';
-  static const authEmailVerificationPageRoute = '/auth/email_verification/';
+  static const authEmailVerificationPageRoute = '/auth/email_verification';
+  static const authResetPasswordLinkPageRoute = '/auth/reset_password_link';
+  static const authResetPasswordPageRoute = '/auth/reset_password';
 
   static const unprotectedRoutes = [authLoginPageRoute, authSignupPageRoute, authSignupSuccessPageRoute];
 }
@@ -86,6 +90,15 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
       }
       return _getPageRoute(EmailVerificationPage(uid: uid, token: token), settings);
+    case AppRouter.authResetPasswordLinkPageRoute:
+      return _getPageRoute(const ResetPasswordLinkPage(), settings);
+    case AppRouter.authResetPasswordPageRoute:
+      final uid = getQueryParam(Keys.uid);
+      final token = getQueryParam(Keys.token);
+      if (uid == null || token == null) {
+        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+      }
+      return _getPageRoute(ResetPasswordPage(uid: uid, token: token), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
   }

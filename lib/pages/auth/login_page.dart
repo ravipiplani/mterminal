@@ -66,7 +66,11 @@ class _LoginPageState extends State<LoginPage> {
                   SizedBox(height: Device.margin(context) * 2),
                   _loginForm(),
                   SizedBox(height: Device.margin(context) * 2),
-                  TextButton(onPressed: () {}, child: const Text('RESET YOUR PASSWORD')),
+                  TextButton(
+                      onPressed: () {
+                        Get.toNamed(AppRouter.authResetPasswordLinkPageRoute);
+                      },
+                      child: const Text('RESET YOUR PASSWORD')),
                   Divider(color: Theme.of(context).colorScheme.surfaceVariant, height: Device.margin(context) * 4),
                   const Text('Are you a new user?'),
                   SizedBox(height: Device.margin(context)),

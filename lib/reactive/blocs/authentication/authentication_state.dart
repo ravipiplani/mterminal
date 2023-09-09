@@ -66,3 +66,41 @@ class VerifyingEmailErrorState extends AuthenticationState {
 
   List<Object> get props => [message];
 }
+
+// Send reset password link
+class SendingResetPasswordLinkState extends AuthenticationState {}
+
+class ResetPasswordLinkSentState extends AuthenticationState {
+  const ResetPasswordLinkSentState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class SendingResetPasswordLinkErrorState extends AuthenticationState {
+  const SendingResetPasswordLinkErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+// Reset password
+class ResettingPasswordState extends AuthenticationState {}
+
+class PasswordResetState extends AuthenticationState {
+  const PasswordResetState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class ResettingPasswordErrorState extends AuthenticationState {
+  const ResettingPasswordErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
