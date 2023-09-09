@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
+import 'package:password_strength_checker/password_strength_checker.dart';
 
 import '../../app_router.dart';
 import '../../config/keys.dart';
@@ -30,6 +31,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
   final _fbKey = GlobalKey<FormBuilderState>();
   late bool _obscurePassword;
   late bool _obscureConfirmPassword;
+  final passNotifier = ValueNotifier<PasswordStrength?>(null);
 
   @override
   void initState() {
@@ -101,6 +103,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               name: Keys.password,
               obscureText: _obscurePassword,
               obscuringCharacter: '*',
+              onChanged: (value) {
+                passNotifier.value = PasswordStrength.calculate(text: value ?? '');
+              },
               decoration: InputDecoration(
                   label: const Text('PASSWORD'),
                   helperText: 'Please enter new password for your account.',
@@ -135,6 +140,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
               validator: FormBuilderValidators.compose([
                 FormBuilderValidators.required(errorText: 'Please confirm your password.'),
               ]),
+            ),
+            SizedBox(height: Device.margin(context)),
+            PasswordStrengthChecker(
+              strength: passNotifier,
+              configuration: PasswordStrengthCheckerConfiguration(
+                borderWidth: 1.0,
+                borderColor: Theme.of(context).colorScheme.primaryContainer,
+              ),
             ),
             SizedBox(height: Device.margin(context) * 2),
             ButtonLoader(

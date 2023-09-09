@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:password_strength_checker/password_strength_checker.dart';
 
 import '../../config/keys.dart';
 import '../../layout/device.dart';
@@ -23,6 +24,7 @@ class _ChangePasswordState extends State<ChangePassword> {
   late bool _obscurePassword;
   late bool _obscurePassword2;
   final _changePasswordKey = GlobalKey<FormBuilderState>();
+  final passNotifier = ValueNotifier<PasswordStrength?>(null);
 
   @override
   void initState() {
@@ -71,6 +73,9 @@ class _ChangePasswordState extends State<ChangePassword> {
                 name: Keys.password,
                 obscureText: _obscurePassword,
                 obscuringCharacter: '*',
+                onChanged: (value) {
+                  passNotifier.value = PasswordStrength.calculate(text: value ?? '');
+                },
                 decoration: InputDecoration(
                     label: const Text('NEW PASSWORD'),
                     suffixIcon: ObscureVisibilityIcon(
@@ -101,6 +106,14 @@ class _ChangePasswordState extends State<ChangePassword> {
                     )),
                 validator:
                     FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.minLength(12), FormBuilderValidators.maxLength(18)]),
+              ),
+              SizedBox(height: Device.margin(context)),
+              PasswordStrengthChecker(
+                strength: passNotifier,
+                configuration: PasswordStrengthCheckerConfiguration(
+                  borderWidth: 1.0,
+                  borderColor: Theme.of(context).colorScheme.primaryContainer,
+                ),
               )
             ],
           ),

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
+import 'package:password_strength_checker/password_strength_checker.dart';
 
 import '../../app_router.dart';
 import '../../config/colors.dart';
@@ -33,6 +34,7 @@ class SignupPage extends StatefulWidget {
 
 class _SignupPageState extends State<SignupPage> {
   final _fbKeySignUp = GlobalKey<FormBuilderState>();
+  final passNotifier = ValueNotifier<PasswordStrength?>(null);
   late SignUpStep _currentStep;
   late bool _obscurePassword;
 
@@ -138,7 +140,7 @@ class _SignupPageState extends State<SignupPage> {
                 _validateEmailStage();
               },
             ),
-            if (_currentStep == SignUpStep.password)
+            if (_currentStep == SignUpStep.password) ...[
               FadeIn(
                 animate: true,
                 child: Padding(
@@ -147,6 +149,9 @@ class _SignupPageState extends State<SignupPage> {
                     name: Keys.password,
                     obscureText: _obscurePassword,
                     obscuringCharacter: '*',
+                    onChanged: (value) {
+                      passNotifier.value = PasswordStrength.calculate(text: value ?? '');
+                    },
                     decoration: InputDecoration(
                         label: const Text('PASSWORD'),
                         helperText: 'This password encrypts your data. If you forget it, you might lose your data.',
@@ -164,6 +169,15 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ),
               ),
+              SizedBox(height: Device.margin(context)),
+              PasswordStrengthChecker(
+                strength: passNotifier,
+                configuration: PasswordStrengthCheckerConfiguration(
+                  borderWidth: 1.0,
+                  borderColor: Theme.of(context).colorScheme.primaryContainer,
+                ),
+              )
+            ],
             SizedBox(height: Device.margin(context)),
             ButtonLoader(
               isLoading: state is SigningUpState,

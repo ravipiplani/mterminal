@@ -69,6 +69,7 @@ dependencies:
   pointycastle: ^3.7.3
   lottie: ^2.4.0
   package_info_plus: ^4.0.2
+  password_strength_checker: ^1.2.2
 
   firebase_core: ^2.14.0
   firebase_analytics: ^10.4.3
