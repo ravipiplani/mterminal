@@ -7,10 +7,11 @@ import '../config/constants.dart';
 import '../config/images.dart';
 
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.redirectToWebsite = false, this.onlyIcon = false});
+  const Logo({super.key, this.redirectToWebsite = false, this.onlyIcon = false, this.logoHeight = 24});
 
   final bool redirectToWebsite;
   final bool onlyIcon;
+  final double logoHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +32,9 @@ class Logo extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : const Image(
-                image: AssetImage(Images.logo),
-                height: 24,
+            : Image(
+                image: const AssetImage(Images.logo),
+                height: logoHeight,
               ),
       ),
     );

@@ -12,6 +12,7 @@ import 'pages/auth/reset_password_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
 import 'pages/home/home_page.dart';
+import 'pages/home/home_page_2.dart';
 import 'pages/pricing/payment_failure_page.dart';
 import 'pages/pricing/payment_initiate_page.dart';
 import 'pages/pricing/payment_success_page.dart';
@@ -21,7 +22,8 @@ import 'reactive/providers/app_provider.dart';
 class AppRouter {
   AppRouter._();
 
-  static const homePageRoute = '/';
+  static const homePageRoute = '/home';
+  static const homePage2Route = '/';
   static const pricingPageRoute = '/pricing';
   static const paymentInitiatePageRoute = '/payment/initiate';
   static const paymentSuccessPageRoute = '/payment/success';
@@ -57,6 +59,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         return generateRoute(const RouteSettings(name: AppRouter.authLoginPageRoute));
       }
       return _getPageRoute(const HomePage(), settings);
+    case AppRouter.homePage2Route:
+      return _getPageRoute(const HomePage2(), settings);
     case AppRouter.pricingPageRoute:
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:

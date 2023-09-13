@@ -70,9 +70,15 @@ class _HomePageState extends State<HomePage> {
     ];
     _navigationRailDestinations = <NavigationRailDestination>[
       if (!kIsWeb) ...[
+        const NavigationRailDestination(icon: Icon(Icons.smart_toy), label: Text('AI Co-Pilot')),
         const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
         const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
         const NavigationRailDestination(icon: Icon(Icons.file_open), label: Text('SFTP')),
+        const NavigationRailDestination(icon: Icon(Icons.dataset_outlined), label: Text('Databases')),
+        const NavigationRailDestination(icon: Icon(Icons.code), label: Text('Snippets')),
+        const NavigationRailDestination(icon: Icon(Icons.merge), label: Text('Git')),
+        const NavigationRailDestination(icon: Icon(Icons.network_ping), label: Text('HTTP')),
+        const NavigationRailDestination(icon: Icon(Icons.branding_watermark), label: Text('Project')),
         const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
       ],
       if (isLoggedIn) ...[
