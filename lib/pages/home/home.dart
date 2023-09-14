@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../widgets/app_update_card.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
@@ -28,7 +29,7 @@ class _HomeState extends State<Home> {
             child: Column(
               children: [
                 if (context.watch<AppProvider>().isLoggedIn) ...[
-                  Text('Hi, Ravi', style: Theme.of(context).textTheme.headlineSmall),
+                  Text('Hi, ${GetMterminal.user().firstName}', style: Theme.of(context).textTheme.headlineSmall),
                   SizedBox(height: Device.margin(context) * 2),
                 ],
                 const Logo(),
