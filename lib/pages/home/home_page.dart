@@ -59,8 +59,6 @@ class _HomePageState extends State<HomePage> {
     _navigationMenu = <NavigationItem>[
       if (!kIsWeb) ...[
         NavigationItem(icon: const Icon(Icons.computer), label: 'Hosts'),
-        NavigationItem(icon: const Icon(Icons.switch_access_shortcut), label: 'Shortcuts'),
-        NavigationItem(icon: const Icon(Icons.file_open), label: 'SFTP'),
         NavigationItem(icon: const Icon(Icons.key), label: 'Credentials'),
       ],
       if (isLoggedIn) ...[
@@ -70,15 +68,7 @@ class _HomePageState extends State<HomePage> {
     ];
     _navigationRailDestinations = <NavigationRailDestination>[
       if (!kIsWeb) ...[
-        const NavigationRailDestination(icon: Icon(Icons.smart_toy), label: Text('AI Co-Pilot')),
         const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-        const NavigationRailDestination(icon: Icon(Icons.switch_access_shortcut), label: Text('Shortcuts')),
-        const NavigationRailDestination(icon: Icon(Icons.file_open), label: Text('SFTP')),
-        const NavigationRailDestination(icon: Icon(Icons.dataset_outlined), label: Text('Databases')),
-        const NavigationRailDestination(icon: Icon(Icons.code), label: Text('Snippets')),
-        const NavigationRailDestination(icon: Icon(Icons.merge), label: Text('Git')),
-        const NavigationRailDestination(icon: Icon(Icons.network_ping), label: Text('HTTP')),
-        const NavigationRailDestination(icon: Icon(Icons.branding_watermark), label: Text('Project')),
         const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
       ],
       if (isLoggedIn) ...[
@@ -87,7 +77,7 @@ class _HomePageState extends State<HomePage> {
       ],
     ];
     _destinations = <Widget>[
-      if (!kIsWeb) ...[const HostPage(), const ShortcutPage(), const SFTPPage(), const CredentialPage()],
+      if (!kIsWeb) ...[const HostPage(), const CredentialPage()],
       if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
     ];
     _isUpgradeAvailable = _readAppProvider.isLoggedIn && GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0;
@@ -114,43 +104,44 @@ class _HomePageState extends State<HomePage> {
               Expanded(
                 flex: 4,
                 child: Scaffold(
-                  appBar: _watchAppProvider.selectedTerminal == null
-                      ? AppBar(
-                          automaticallyImplyLeading: false,
-                          title: _watchAppProvider.isLoggedIn
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    TextButton.icon(
-                                      icon: const Icon(Icons.verified_user),
-                                      label: const Text('Hello Ravi'),
-                                      onPressed: () {
-                                        _readAppProvider.selectedNavigationRailIndex = 4;
-                                      },
-                                    ),
-                                    if (_isUpgradeAvailable) ...[
-                                      SizedBox(width: Device.margin(context)),
-                                      FilledButton.tonal(
-                                        onPressed: _upgrade,
-                                        child: const Text('Upgrade'),
-                                      )
-                                    ]
-                                  ],
-                                )
-                              : Row(
-                                  mainAxisAlignment: Device.isDesktop(context) ? MainAxisAlignment.center : MainAxisAlignment.start,
-                                  children: [
-                                    if (Device.isMobile(context)) ...[const Logo(), const Spacer()],
-                                    TextButton.icon(
-                                      icon: const Icon(Icons.verified_user),
-                                      label: const Text('My Account'),
-                                      onPressed: () {
-                                        Get.toNamed(AppRouter.authLoginPageRoute);
-                                      },
-                                    ),
-                                  ],
-                                ))
-                      : null,
+                  backgroundColor: Colors.transparent,
+                  // appBar: _watchAppProvider.selectedTerminal == null
+                  //     ? AppBar(
+                  //         automaticallyImplyLeading: false,
+                  //         title: _watchAppProvider.isLoggedIn
+                  //             ? Row(
+                  //                 mainAxisAlignment: MainAxisAlignment.center,
+                  //                 children: [
+                  //                   TextButton.icon(
+                  //                     icon: const Icon(Icons.verified_user),
+                  //                     label: const Text('Hello Ravi'),
+                  //                     onPressed: () {
+                  //                       _readAppProvider.selectedNavigationRailIndex = 4;
+                  //                     },
+                  //                   ),
+                  //                   if (_isUpgradeAvailable) ...[
+                  //                     SizedBox(width: Device.margin(context)),
+                  //                     FilledButton.tonal(
+                  //                       onPressed: _upgrade,
+                  //                       child: const Text('Upgrade'),
+                  //                     )
+                  //                   ]
+                  //                 ],
+                  //               )
+                  //             : Row(
+                  //                 mainAxisAlignment: Device.isDesktop(context) ? MainAxisAlignment.center : MainAxisAlignment.start,
+                  //                 children: [
+                  //                   if (Device.isMobile(context)) ...[const Logo(), const Spacer()],
+                  //                   TextButton.icon(
+                  //                     icon: const Icon(Icons.verified_user),
+                  //                     label: const Text('My Account'),
+                  //                     onPressed: () {
+                  //                       Get.toNamed(AppRouter.authLoginPageRoute);
+                  //                     },
+                  //                   ),
+                  //                 ],
+                  //               ))
+                  //     : null,
                   body: Stack(
                     children: [
                       if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
@@ -175,113 +166,102 @@ class _HomePageState extends State<HomePage> {
 
   Widget get _navigationRail {
     final updateNowOnTapRecognizer = TapGestureRecognizer()..onTap = _updateApp;
-    return Container(
-      decoration: const BoxDecoration(
-          gradient: LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        stops: [0.5, 0.9],
-        colors: [
-          kPrimaryDark,
-          kTertiaryDark,
-        ],
-      )),
-      child: NavigationRail(
-        extended: Device.isDesktop(context),
-        useIndicator: true,
-        backgroundColor: Colors.transparent,
-        selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-        leading: Padding(
-          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-          child: Column(
-            children: [
-              SizedBox(height: Device.margin(context)),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Logo(onlyIcon: Device.isMobile(context)),
-                  if (!kIsWeb)
-                    IconButton(
-                        tooltip: 'Open Local Terminal',
-                        onPressed: () {
-                          Helper.activateTerminal(appProvider: _readAppProvider);
-                        },
-                        icon: const Icon(Icons.terminal)),
-                ],
-              ),
-              if (!kIsWeb)
-                FutureBuilder<ReleaseInfo>(
-                    future: _futureReleaseInfo,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
-                        final releaseInfo = snapshot.data!;
-                        return Padding(
-                          padding: EdgeInsets.only(top: Device.margin(context)),
-                          child: UpdatWidget(
-                            openOnDownload: true,
-                            currentVersion: _packageInfo.version,
-                            getLatestVersion: () async {
-                              return releaseInfo.version;
-                            },
-                            getBinaryUrl: (latestVersion) async {
-                              return releaseInfo.binaryUrl;
-                            },
-                            appName: "mTerminal",
-                            updateChipBuilder: updateChip,
-                          ),
-                        );
-                      }
-                      return const SizedBox();
-                    }),
-              Padding(
-                padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
-                child: Divider(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                ),
-              ),
-            ],
-          ),
-        ),
-        destinations: _navigationRailDestinations,
-        selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
-        onDestinationSelected: (index) {
-          Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
-          _readAppProvider.selectedNavigationRailIndex = index;
-          _readAppProvider.selectedTerminal = null;
-        },
-        trailing: _watchAppProvider.isLoggedIn
-            ? Column(
-                children: [
-                  if (_isUpgradeAvailable) _upgradeCard,
-                  ListView(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.only(top: Device.margin(context)),
-                    children: _readAppProvider.activeTerminals.map((sshTerminal) {
-                      final index = (sshTerminal.key as ValueKey<int>).value;
-                      return ListTile(
-                        selectedTileColor: Colors.black,
-                        dense: true,
-                        selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
-                        selected: _watchAppProvider.selectedTerminal == index,
-                        title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-                        onTap: () {
-                          _readAppProvider.selectedNavigationRailIndex = null;
-                          _readAppProvider.selectedTerminal = index;
-                        },
-                        trailing: IconButton(
-                            icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-                            onPressed: () {
-                              _readAppProvider.selectedTerminal = null;
-                              _readAppProvider.selectedNavigationRailIndex = 0;
-                              _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                            }),
-                      );
-                    }).toList(),
-                  ),
-                ],
-              )
-            : _loginCard,
-      ),
+    return NavigationRail(
+      extended: Device.isDesktop(context),
+      useIndicator: true,
+      backgroundColor: Colors.white.withOpacity(0.1),
+      selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+      leading: SizedBox(height: (Device.margin(context) * 2) + 120),
+      // leading: Padding(
+      //   padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+      //   child: Column(
+      //     children: [
+      //       SizedBox(height: Device.margin(context)),
+      //       Row(
+      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      //         children: [
+      //           Logo(onlyIcon: Device.isMobile(context)),
+      //           if (!kIsWeb)
+      //             IconButton(
+      //                 tooltip: 'Open Local Terminal',
+      //                 onPressed: () {
+      //                   Helper.activateTerminal(appProvider: _readAppProvider);
+      //                 },
+      //                 icon: const Icon(Icons.terminal)),
+      //         ],
+      //       ),
+      //       if (!kIsWeb)
+      //         FutureBuilder<ReleaseInfo>(
+      //             future: _futureReleaseInfo,
+      //             builder: (context, snapshot) {
+      //               if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
+      //                 final releaseInfo = snapshot.data!;
+      //                 return Padding(
+      //                   padding: EdgeInsets.only(top: Device.margin(context)),
+      //                   child: UpdatWidget(
+      //                     openOnDownload: true,
+      //                     currentVersion: _packageInfo.version,
+      //                     getLatestVersion: () async {
+      //                       return releaseInfo.version;
+      //                     },
+      //                     getBinaryUrl: (latestVersion) async {
+      //                       return releaseInfo.binaryUrl;
+      //                     },
+      //                     appName: "mTerminal",
+      //                     updateChipBuilder: updateChip,
+      //                   ),
+      //                 );
+      //               }
+      //               return const SizedBox();
+      //             }),
+      //       Padding(
+      //         padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
+      //         child: Divider(
+      //           color: Theme.of(context).colorScheme.secondaryContainer,
+      //         ),
+      //       ),
+      //     ],
+      //   ),
+      // ),
+      destinations: _navigationRailDestinations,
+      selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
+      onDestinationSelected: (index) {
+        Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
+        _readAppProvider.selectedNavigationRailIndex = index;
+        _readAppProvider.selectedTerminal = null;
+      },
+      // trailing: _watchAppProvider.isLoggedIn
+      //     ? Column(
+      //         children: [
+      //           if (_isUpgradeAvailable) _upgradeCard,
+      //           ListView(
+      //             shrinkWrap: true,
+      //             padding: EdgeInsets.only(top: Device.margin(context)),
+      //             children: _readAppProvider.activeTerminals.map((sshTerminal) {
+      //               final index = (sshTerminal.key as ValueKey<int>).value;
+      //               return ListTile(
+      //                 selectedTileColor: Colors.black,
+      //                 dense: true,
+      //                 selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+      //                 selected: _watchAppProvider.selectedTerminal == index,
+      //                 title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+      //                 onTap: () {
+      //                   _readAppProvider.selectedNavigationRailIndex = null;
+      //                   _readAppProvider.selectedTerminal = index;
+      //                 },
+      //                 trailing: IconButton(
+      //                     icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+      //                     onPressed: () {
+      //                       _readAppProvider.selectedTerminal = null;
+      //                       _readAppProvider.selectedNavigationRailIndex = 0;
+      //                       _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+      //                     }),
+      //               );
+      //             }).toList(),
+      //           ),
+      //         ],
+      //       )
+      //     : _loginCard,
     );
   }
 

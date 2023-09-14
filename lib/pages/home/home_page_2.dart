@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../app_router.dart';
 import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../widgets/logo.dart';
+import 'home_page.dart';
 
 class Tool {
-  Tool({required this.label, required this.icon});
+  Tool({required this.label, required this.icon, required this.onPressed});
 
   final String label;
   final Icon icon;
+  final VoidCallback onPressed;
 }
 
 class HomePage2 extends StatefulWidget {
@@ -20,16 +24,18 @@ class HomePage2 extends StatefulWidget {
 
 class _HomePage2State extends State<HomePage2> {
   final _tools = <Tool>[
-    Tool(icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
-    Tool(icon: const Icon(Icons.computer), label: 'HOSTS'),
-    Tool(icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
-    Tool(icon: const Icon(Icons.file_open), label: 'SFTP'),
-    Tool(icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
-    Tool(icon: const Icon(Icons.code), label: 'NOTEBOOK'),
-    Tool(icon: const Icon(Icons.merge), label: 'GIT'),
-    Tool(icon: const Icon(Icons.network_ping), label: 'HTTP'),
-    Tool(icon: const Icon(Icons.branding_watermark), label: 'PROJECT'),
-    Tool(icon: const Icon(Icons.key), label: 'CREDENTIAL'),
+    Tool(icon: const Icon(Icons.smart_toy), label: 'CODE PILOT', onPressed: () {}),
+    Tool(icon: const Icon(Icons.computer), label: 'HOSTS', onPressed: () {}),
+    Tool(icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS', onPressed: () {}),
+    Tool(icon: const Icon(Icons.file_open), label: 'SFTP', onPressed: () {}),
+    Tool(icon: const Icon(Icons.dataset_outlined), label: 'DATABASE', onPressed: () {}),
+    Tool(icon: const Icon(Icons.code), label: 'NOTEBOOK', onPressed: () {}),
+    Tool(icon: const Icon(Icons.merge), label: 'GIT', onPressed: () {}),
+    Tool(icon: const Icon(Icons.network_ping), label: 'HTTP', onPressed: () {}),
+    Tool(icon: const Icon(Icons.branding_watermark), label: 'PROJECT', onPressed: () {}),
+    Tool(icon: const Icon(Icons.settings), label: 'SETTINGS', onPressed: () {
+      Get.toNamed(AppRouter.homePageRoute);
+    }),
   ];
   final _selectedTool = 'HOSTS';
   late bool _isDockCollapsed;
@@ -59,6 +65,7 @@ class _HomePage2State extends State<HomePage2> {
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
+          HomePage(),
           AnimatedPositioned(
             duration: const Duration(milliseconds: 400),
             curve: Curves.linearToEaseOut,
@@ -74,17 +81,17 @@ class _HomePage2State extends State<HomePage2> {
                     children: _tools.map((e) => _dockItem(e, e.label == _selectedTool)).toList(),
                   ),
                 ),
-                SizedBox(height: Device.margin(context)),
-                FilledButton(
-                    onPressed: () {
-                      setState(() {
-                        _isDockCollapsed = false;
-                      });
-                    },
-                    child: const Text('HOME'))
+                // SizedBox(height: Device.margin(context)),
+                // FilledButton(
+                //     onPressed: () {
+                //       setState(() {
+                //         _isDockCollapsed = false;
+                //       });
+                //     },
+                //     child: const Text('HOME'))
               ],
             ),
-          ),
+          )
         ],
       ),
     ));
@@ -98,6 +105,7 @@ class _HomePage2State extends State<HomePage2> {
           setState(() {
             _isDockCollapsed = true;
           });
+          tool.onPressed();
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,

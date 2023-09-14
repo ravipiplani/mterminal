@@ -39,6 +39,7 @@ class _HostPageState extends State<HostPage> {
   Widget build(BuildContext context) {
     _readAppProvider = context.read<AppProvider>();
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: FutureBuilder<List<Host>>(
           future: _futureHosts,
           builder: (context, snapshot) {

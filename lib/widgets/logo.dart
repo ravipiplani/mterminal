@@ -47,7 +47,7 @@ class Logo extends StatelessWidget {
         webOnlyWindowName: '_self',
       );
     } else {
-      Get.offAllNamed(AppRouter.homePageRoute);
+      Get.offAllNamed(AppRouter.homePage2Route);
     }
   }
 }
