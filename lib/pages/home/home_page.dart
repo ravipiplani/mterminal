@@ -112,7 +112,7 @@ class _HomePageState extends State<HomePage> {
             ? -100
             : _watchAppProvider.isDockCollapsed
                 ? 2
-                : 200,
+                : Device.column(context),
         child: MouseRegion(
           onEnter: _watchAppProvider.isDockCollapsed && !_watchAppProvider.isDockPinned
               ? (event) {

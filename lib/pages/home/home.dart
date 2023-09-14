@@ -24,7 +24,7 @@ class _HomeState extends State<Home> {
         desktopMobileView: true,
         child: SingleChildScrollView(
           child: Container(
-            margin: EdgeInsets.only(top: Device.dockMargin(context) + 360),
+            margin: EdgeInsets.only(top: Device.dockMargin(context) + Device.column(context) + Device.margin(context) * 2),
             width: double.infinity,
             child: Column(
               children: [
