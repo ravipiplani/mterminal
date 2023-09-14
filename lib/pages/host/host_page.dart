@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:xterm/ui.dart';
 
 import '../../app_router.dart';
 import '../../config/endpoint.dart';
-import '../../config/images.dart';
 import '../../config/keys.dart';
+import '../../config/svgs.dart';
 import '../../layout/device.dart';
 import '../../models/host.dart';
 import '../../reactive/providers/app_provider.dart';
@@ -16,6 +17,7 @@ import '../../utilities/analytics.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/preferences.dart';
 import '../../widgets/action_tile.dart';
+import '../../widgets/info_card.dart';
 import 'add_host.dart';
 
 class HostPage extends StatefulWidget {
@@ -31,32 +33,62 @@ class _HostPageState extends State<HostPage> {
 
   @override
   void initState() {
+    _readAppProvider = context.read<AppProvider>();
     _futureHosts = _getHosts();
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    _readAppProvider = context.read<AppProvider>();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: FutureBuilder<List<Host>>(
-          future: _futureHosts,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-              return Center(
-                  child: Image(
-                image: const AssetImage(Images.addTask),
-                width: Device.grid(context) * (Device.isDesktop(context) ? 2 : 4),
-              ));
-            }
-            final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
-            return SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.all(Device.margin(context)),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
+          Expanded(
+              child: IndexedStack(
+            index: _readAppProvider.selectedTerminal != null
+                ? _readAppProvider.activeTerminals.indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal) +
+                    1
+                : 0,
+            children: [_hosts, ...context.watch<AppProvider>().activeTerminals],
+          )),
+        ],
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: _readAppProvider.selectedTerminal == null
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                showModalSideSheet(
+                    context: context,
+                    width: Device.isMobile(context) ? Device.width(context) : null,
+                    barrierDismissible: true,
+                    withCloseControll: false,
+                    body: AddHost(callback: _refresh));
+              },
+              label: const Text('Add Host'),
+              icon: const Icon(Icons.add),
+            )
+          : null,
+    );
+  }
+
+  Widget get _hosts {
+    return Container(
+      margin: EdgeInsets.only(top: Device.dockMargin(context)),
+      child: Device(
+        child: FutureBuilder<List<Host>>(
+            future: _futureHosts,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+                return const Center(child: InfoCard(svg: SVGS.addTask, description: 'Seamless SSH Connections: Reach Remote Hosts with One Click using Hosts'));
+              }
+              final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
+              return SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: groupedHosts.keys.map((tagName) {
@@ -115,21 +147,8 @@ class _HostPageState extends State<HostPage> {
                     );
                   }).toList(),
                 ),
-              ),
-            );
-          }),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          showModalSideSheet(
-              context: context,
-              width: Device.isMobile(context) ? Device.width(context) : null,
-              barrierDismissible: true,
-              withCloseControll: false,
-              body: AddHost(callback: _refresh));
-        },
-        label: const Text('Add Host'),
-        icon: const Icon(Icons.add),
+              );
+            }),
       ),
     );
   }
@@ -170,4 +189,44 @@ class _HostPageState extends State<HostPage> {
           ],
         );
       });
+
+  Widget _terminalNavigation(AppProvider appProvider) {
+    return Container(
+      width: 280,
+      color: Colors.white.withOpacity(0.1),
+      child: ListView(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: Device.column(context) / 2, horizontal: Device.margin(context) * 4),
+            child: ElevatedButton(
+                onPressed: () {
+                  appProvider.selectedTerminal = null;
+                },
+                child: const Text('ALL HOSTS')),
+          ),
+          ...appProvider.activeTerminals.map((sshTerminal) {
+            final index = (sshTerminal.key as ValueKey<int>).value;
+            return ListTile(
+              selectedTileColor: Colors.black,
+              dense: true,
+              selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
+              selected: appProvider.selectedTerminal == index,
+              title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+              onTap: () {
+                _readAppProvider.selectedNavigationRailIndex = null;
+                _readAppProvider.selectedTerminal = index;
+              },
+              trailing: IconButton(
+                  icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
+                  onPressed: () {
+                    _readAppProvider.selectedTerminal = null;
+                    _readAppProvider.selectedNavigationRailIndex = 0;
+                    _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                  }),
+            );
+          }).toList()
+        ],
+      ),
+    );
+  }
 }

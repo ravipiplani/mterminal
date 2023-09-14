@@ -70,6 +70,7 @@ dependencies:
   lottie: ^2.4.0
   package_info_plus: ^4.0.2
   password_strength_checker: ^1.2.2
+  flutter_svg: ^2.0.7
 
   firebase_core: ^2.14.0
   firebase_analytics: ^10.4.3
@@ -111,6 +112,7 @@ flutter:
   assets:
     - assets/images/
     - assets/lottie/
+    - assets/svgs/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

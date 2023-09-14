@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../config/constants.dart';
+import '../reactive/providers/app_provider.dart';
 import 'responsive_builder.dart';
 
 class Device extends StatelessWidget {
@@ -58,6 +60,8 @@ class Device extends StatelessWidget {
   static bool isDesktop(BuildContext context) {
     return MediaQuery.of(context).size.width >= desktopWidth;
   }
+
+  static double dockMargin(BuildContext context) => (margin(context) * 2) + (context.watch<AppProvider>().isDockPinned ? 160 : 60);
 
   @override
   Widget build(BuildContext context) {

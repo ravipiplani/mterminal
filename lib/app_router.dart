@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:provider/provider.dart';
@@ -12,7 +11,6 @@ import 'pages/auth/reset_password_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
 import 'pages/home/home_page.dart';
-import 'pages/home/home_page_2.dart';
 import 'pages/pricing/payment_failure_page.dart';
 import 'pages/pricing/payment_initiate_page.dart';
 import 'pages/pricing/payment_success_page.dart';
@@ -22,8 +20,7 @@ import 'reactive/providers/app_provider.dart';
 class AppRouter {
   AppRouter._();
 
-  static const homePageRoute = '/home';
-  static const homePage2Route = '/';
+  static const homePageRoute = '/';
   static const pricingPageRoute = '/pricing';
   static const paymentInitiatePageRoute = '/payment/initiate';
   static const paymentSuccessPageRoute = '/payment/success';
@@ -44,7 +41,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 
   // Redirect to home for unprotected routes
   if (AppRouter.unprotectedRoutes.contains(uriData.path) && _isLoggedIn) {
-    return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+    return _redirectToHome();
   }
 
   final queryParams = uriData.queryParameters;
@@ -55,19 +52,14 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 
   switch (uriData.path) {
     case AppRouter.homePageRoute:
-      if (kIsWeb && Get.context != null && !_isLoggedIn) {
-        return generateRoute(const RouteSettings(name: AppRouter.authLoginPageRoute));
-      }
       return _getPageRoute(const HomePage(), settings);
-    case AppRouter.homePage2Route:
-      return _getPageRoute(const HomePage2(), settings);
     case AppRouter.pricingPageRoute:
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:
       final subscriptionPlanId = getQueryParam(Keys.subscriptionPlanId);
       final invoiceId = getQueryParam(Keys.invoiceId);
       if (subscriptionPlanId == null) {
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return _redirectToHome();
       }
       return _getPageRoute(PaymentInitiatePage(subscriptionPlanId: int.parse(subscriptionPlanId), invoiceId: int.tryParse(invoiceId ?? '')), settings);
     case AppRouter.paymentSuccessPageRoute:
@@ -80,7 +72,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final refresh = getQueryParam(Keys.refresh);
       final redirectTo = getQueryParam(Keys.redirectTo);
       if (refresh == null || redirectTo == null) {
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return _redirectToHome();
       }
       return _getPageRoute(AutoLoginPage(refresh: refresh, redirectTo: redirectTo), settings);
     case AppRouter.authSignupPageRoute:
@@ -91,7 +83,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final uid = getQueryParam(Keys.uid);
       final token = getQueryParam(Keys.token);
       if (uid == null || token == null) {
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return _redirectToHome();
       }
       return _getPageRoute(EmailVerificationPage(uid: uid, token: token), settings);
     case AppRouter.authResetPasswordLinkPageRoute:
@@ -100,12 +92,16 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final uid = getQueryParam(Keys.uid);
       final token = getQueryParam(Keys.token);
       if (uid == null || token == null) {
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return _redirectToHome();
       }
       return _getPageRoute(ResetPasswordPage(uid: uid, token: token), settings);
     default:
-      return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+      return _redirectToHome();
   }
+}
+
+Route<dynamic> _redirectToHome() {
+  return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
 }
 
 bool get _isLoggedIn => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isLoggedIn;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../config/images.dart';
-import '../../layout/device.dart';
+import '../../config/svgs.dart';
+import '../../widgets/info_card.dart';
 
 class ShortcutPage extends StatefulWidget {
   const ShortcutPage({super.key});
@@ -13,16 +13,14 @@ class ShortcutPage extends StatefulWidget {
 class _ShortcutPageState extends State<ShortcutPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: Center(
-          child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image(image: const AssetImage(Images.preferences), width: Device.grid(context) * 2),
-          Text('Shortcuts', style: Theme.of(context).textTheme.displaySmall),
-          Text('Coming Soon', style: Theme.of(context).textTheme.titleLarge)
-        ],
-      )),
+        child: InfoCard(
+          svg: SVGS.shortcut,
+          description: 'Unlock Efficiency with SHORTCUTS: One-Click Script Execution on Remote Servers',
+          chipText: 'COMING SOON',
+        ),
+      ),
     );
   }
 }

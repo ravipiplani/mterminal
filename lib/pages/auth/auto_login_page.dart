@@ -33,6 +33,7 @@ class _AutoLoginPageState extends State<AutoLoginPage> {
       }
     }, builder: (context, state) {
       return Scaffold(
+        backgroundColor: Colors.white,
         body: Center(
           child: state is TokenRefreshedState
               ? const StatusView(

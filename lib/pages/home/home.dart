@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../layout/device.dart';
+import '../../reactive/providers/app_provider.dart';
+import '../../widgets/app_update_card.dart';
+import '../../widgets/login_card.dart';
+import '../../widgets/logo.dart';
+import '../../widgets/plan_upgrade_card.dart';
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Device(
+        desktopMobileView: true,
+        child: SingleChildScrollView(
+          child: Container(
+            margin: EdgeInsets.only(top: Device.dockMargin(context) + 360),
+            width: double.infinity,
+            child: Column(
+              children: [
+                if (context.watch<AppProvider>().isLoggedIn) ...[
+                  Text('Hi, Ravi', style: Theme.of(context).textTheme.headlineSmall),
+                  SizedBox(height: Device.margin(context) * 2),
+                ],
+                const Logo(),
+                Text(
+                  'Super Charge your Development',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                SizedBox(height: Device.margin(context) * 2),
+                if (context.watch<AppProvider>().isLoggedIn) const PlanUpgradeCard() else const LoginCard(),
+                SizedBox(height: Device.margin(context)),
+                const AppUpdateCard(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

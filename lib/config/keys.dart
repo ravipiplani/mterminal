@@ -76,4 +76,5 @@ class Keys {
   static const uid = 'uid';
   static const token = 'token';
   static const message = 'message';
+  static const isDockPinned = 'is_dock_pinned';
 }

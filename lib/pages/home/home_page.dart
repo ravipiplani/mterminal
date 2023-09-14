@@ -1,477 +1,223 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:updat/updat.dart';
-import 'package:xterm/ui.dart';
 
-import '../../app_router.dart';
 import '../../config/colors.dart';
-import '../../config/endpoint.dart';
-import '../../config/keys.dart';
 import '../../layout/device.dart';
-import '../../models/release_info.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../utilities/analytics.dart';
-import '../../utilities/get_mterminal.dart';
-import '../../utilities/helper.dart';
-import '../../utilities/preferences.dart';
-import '../../widgets/dialogs/pricing_redirection_dialog.dart';
-import '../../widgets/logo.dart';
-import '../../widgets/title_card.dart';
-import '../account/account_page.dart';
-import '../billing/billing_page.dart';
-import '../credential/credential_page.dart';
+import '../../widgets/fade_indexed_stack.dart';
+import '../../widgets/installers.dart';
+import '../code_pilot/code_pilot_page.dart';
+import '../database/database_page.dart';
+import '../git/git_page.dart';
 import '../host/host_page.dart';
+import '../http/http_page.dart';
+import '../project/project_page.dart';
+import '../setting/setting_page.dart';
 import '../sftp/sftp_page.dart';
 import '../shortcut/shortcut_page.dart';
+import 'home.dart';
+import 'installer_view.dart';
 
-class NavigationItem {
-  NavigationItem({required this.icon, required this.label});
+class ToolNavigationItem {
+  ToolNavigationItem({required this.key, required this.label, required this.icon});
 
-  final Icon icon;
+  final String key;
   final String label;
+  final Icon icon;
 }
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  _HomePageState createState() => _HomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  late AppProvider _readAppProvider;
   late AppProvider _watchAppProvider;
-  late List<NavigationItem> _navigationMenu;
-  late List<NavigationRailDestination> _navigationRailDestinations;
-  late List<Widget> _destinations;
-  late bool _isUpgradeAvailable;
-  late Future<ReleaseInfo> _futureReleaseInfo;
-  late PackageInfo _packageInfo;
+  late AppProvider _readAppProvider;
+  final _toolsNavigationItems = <ToolNavigationItem>[
+    ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
+    ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
+    ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
+    ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
+    ToolNavigationItem(key: 'database', icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
+    ToolNavigationItem(key: 'git', icon: const Icon(Icons.merge), label: 'GIT'),
+    ToolNavigationItem(key: 'http', icon: const Icon(Icons.network_ping), label: 'HTTP'),
+    ToolNavigationItem(key: 'projects', icon: const Icon(Icons.branding_watermark), label: 'PROJECTS'),
+    ToolNavigationItem(key: 'code_pilot', icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
+    ToolNavigationItem(key: 'settings', icon: const Icon(Icons.settings), label: 'SETTINGS'),
+  ];
+  late List<Widget> _tools;
 
   @override
   void initState() {
     _readAppProvider = context.read<AppProvider>();
-    final isLoggedIn = _readAppProvider.isLoggedIn;
-    _navigationMenu = <NavigationItem>[
-      if (!kIsWeb) ...[
-        NavigationItem(icon: const Icon(Icons.computer), label: 'Hosts'),
-        NavigationItem(icon: const Icon(Icons.key), label: 'Credentials'),
-      ],
-      if (isLoggedIn) ...[
-        NavigationItem(icon: const Icon(Icons.verified_user), label: 'Account'),
-        NavigationItem(icon: const Icon(Icons.credit_card), label: 'Billing')
-      ],
+    const isWeb = kIsWeb;
+    const installer = Installers();
+    const installerView = InstallerView(child: installer);
+    _tools = [
+      const Home(),
+      isWeb ? installerView : const HostPage(),
+      isWeb ? installerView : const ShortcutPage(),
+      isWeb ? installerView : const SFTPPage(),
+      isWeb ? installerView : const DatabasePage(),
+      const GITPage(),
+      const HTTPPage(),
+      const ProjectPage(),
+      const CodePilotPage(),
+      const SettingPage(),
     ];
-    _navigationRailDestinations = <NavigationRailDestination>[
-      if (!kIsWeb) ...[
-        const NavigationRailDestination(icon: Icon(Icons.computer), label: Text('Hosts')),
-        const NavigationRailDestination(icon: Icon(Icons.key), label: Text('Credentials')),
-      ],
-      if (isLoggedIn) ...[
-        const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
-        const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing'))
-      ],
-    ];
-    _destinations = <Widget>[
-      if (!kIsWeb) ...[const HostPage(), const CredentialPage()],
-      if (isLoggedIn) ...[const AccountPage(), const BillingPage()]
-    ];
-    _isUpgradeAvailable = _readAppProvider.isLoggedIn && GetMterminal.activeLicense().subscriptionPlan.costPerMonth == 0;
-    if (!kIsWeb) {
-      _futureReleaseInfo = _getReleaseInfo();
-    }
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     _watchAppProvider = context.watch<AppProvider>();
-    return Column(
-      children: [
-        if (Device.isMobile(context) && _watchAppProvider.activeTerminals.isNotEmpty) _terminalPicker,
-        Expanded(
-          child: Row(
+    return Container(
+      width: Device.width(context),
+      height: Device.height(context),
+      decoration: const BoxDecoration(
+          gradient: LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        stops: [0.5, 0.9],
+        colors: [
+          kPrimaryDark,
+          kTertiaryDark,
+        ],
+      )),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return ScaleTransition(scale: animation, child: child);
+            },
+            child: FadeIndexedStack(index: _toolsNavigationItems.indexWhere((tool) => tool.key == _watchAppProvider.selectedTool), children: _tools),
+          ),
+          _dock
+        ],
+      ),
+    );
+  }
+
+  Widget get _dock => AnimatedPositioned(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.linearToEaseOut,
+        top: !_watchAppProvider.isDockPinned && _watchAppProvider.isDockHidden
+            ? -100
+            : _watchAppProvider.isDockCollapsed
+                ? 2
+                : 200,
+        child: MouseRegion(
+          onEnter: _watchAppProvider.isDockCollapsed && !_watchAppProvider.isDockPinned
+              ? (event) {
+                  _readAppProvider.isDockHidden = false;
+                }
+              : null,
+          onExit: _watchAppProvider.isDockCollapsed && !_watchAppProvider.isDockPinned
+              ? (event) {
+                  _readAppProvider.isDockHidden = true;
+                }
+              : null,
+          child: Column(
             children: [
-              if (Device.isDesktop(context))
-                SizedBox(
-                  width: Device.isDesktop(context) ? 280 : 80,
-                  child: _navigationRail,
+              Container(
+                padding: EdgeInsets.all(Device.margin(context)),
+                decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.4), borderRadius: const BorderRadius.all(Radius.circular(8))),
+                child: Wrap(
+                  spacing: Device.margin(context),
+                  children: _toolsNavigationItems.map((tool) => _dockItem(tool)).toList(),
                 ),
-              Expanded(
-                flex: 4,
-                child: Scaffold(
-                  backgroundColor: Colors.transparent,
-                  // appBar: _watchAppProvider.selectedTerminal == null
-                  //     ? AppBar(
-                  //         automaticallyImplyLeading: false,
-                  //         title: _watchAppProvider.isLoggedIn
-                  //             ? Row(
-                  //                 mainAxisAlignment: MainAxisAlignment.center,
-                  //                 children: [
-                  //                   TextButton.icon(
-                  //                     icon: const Icon(Icons.verified_user),
-                  //                     label: const Text('Hello Ravi'),
-                  //                     onPressed: () {
-                  //                       _readAppProvider.selectedNavigationRailIndex = 4;
-                  //                     },
-                  //                   ),
-                  //                   if (_isUpgradeAvailable) ...[
-                  //                     SizedBox(width: Device.margin(context)),
-                  //                     FilledButton.tonal(
-                  //                       onPressed: _upgrade,
-                  //                       child: const Text('Upgrade'),
-                  //                     )
-                  //                   ]
-                  //                 ],
-                  //               )
-                  //             : Row(
-                  //                 mainAxisAlignment: Device.isDesktop(context) ? MainAxisAlignment.center : MainAxisAlignment.start,
-                  //                 children: [
-                  //                   if (Device.isMobile(context)) ...[const Logo(), const Spacer()],
-                  //                   TextButton.icon(
-                  //                     icon: const Icon(Icons.verified_user),
-                  //                     label: const Text('My Account'),
-                  //                     onPressed: () {
-                  //                       Get.toNamed(AppRouter.authLoginPageRoute);
-                  //                     },
-                  //                   ),
-                  //                 ],
-                  //               ))
-                  //     : null,
-                  body: Stack(
-                    children: [
-                      if (_readAppProvider.selectedNavigationRailIndex != null) _destinations[_readAppProvider.selectedNavigationRailIndex!],
-                      IndexedStack(
-                          index: _readAppProvider.selectedTerminal != null
-                              ? _readAppProvider.activeTerminals
-                                  .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal)
-                              : null,
-                          children: _watchAppProvider.activeTerminals),
-                    ],
+              ),
+              if (_watchAppProvider.isDockCollapsed) ...[
+                SizedBox(height: Device.margin(context) / 2),
+                Tooltip(
+                  message: _watchAppProvider.isDockPinned ? 'Unpin Dock' : 'Pin Dock',
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () {
+                        _readAppProvider.isDockPinned = !_readAppProvider.isDockPinned;
+                      },
+                      child: SizedBox(
+                        width: Device.margin(context) * 2,
+                        child: Container(
+                            height: Device.margin(context) / 2,
+                            decoration: BoxDecoration(
+                                color: _watchAppProvider.isDockPinned ? Colors.green.withOpacity(0.3) : Colors.white.withOpacity(0.3),
+                                borderRadius: const BorderRadius.all(Radius.circular(8)))),
+                      ),
+                    ),
                   ),
-                  bottomNavigationBar: Device.isDesktop(context) ? null : _bottomNavigationBar,
-                ),
-              )
+                )
+              ],
+              if (_watchAppProvider.selectedTool != 'home')
+                FadeIn(
+                  child: Text(
+                    _watchAppProvider.selectedTool.toUpperCase(),
+                    style: Theme.of(context).textTheme.displaySmall,
+                  ),
+                )
             ],
           ),
-        ),
-      ],
-    );
-    // child: _selectedNavigationRailIndex != null
-  }
-
-  Widget get _navigationRail {
-    final updateNowOnTapRecognizer = TapGestureRecognizer()..onTap = _updateApp;
-    return NavigationRail(
-      extended: Device.isDesktop(context),
-      useIndicator: true,
-      backgroundColor: Colors.white.withOpacity(0.1),
-      selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-      leading: SizedBox(height: (Device.margin(context) * 2) + 120),
-      // leading: Padding(
-      //   padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-      //   child: Column(
-      //     children: [
-      //       SizedBox(height: Device.margin(context)),
-      //       Row(
-      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      //         children: [
-      //           Logo(onlyIcon: Device.isMobile(context)),
-      //           if (!kIsWeb)
-      //             IconButton(
-      //                 tooltip: 'Open Local Terminal',
-      //                 onPressed: () {
-      //                   Helper.activateTerminal(appProvider: _readAppProvider);
-      //                 },
-      //                 icon: const Icon(Icons.terminal)),
-      //         ],
-      //       ),
-      //       if (!kIsWeb)
-      //         FutureBuilder<ReleaseInfo>(
-      //             future: _futureReleaseInfo,
-      //             builder: (context, snapshot) {
-      //               if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
-      //                 final releaseInfo = snapshot.data!;
-      //                 return Padding(
-      //                   padding: EdgeInsets.only(top: Device.margin(context)),
-      //                   child: UpdatWidget(
-      //                     openOnDownload: true,
-      //                     currentVersion: _packageInfo.version,
-      //                     getLatestVersion: () async {
-      //                       return releaseInfo.version;
-      //                     },
-      //                     getBinaryUrl: (latestVersion) async {
-      //                       return releaseInfo.binaryUrl;
-      //                     },
-      //                     appName: "mTerminal",
-      //                     updateChipBuilder: updateChip,
-      //                   ),
-      //                 );
-      //               }
-      //               return const SizedBox();
-      //             }),
-      //       Padding(
-      //         padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
-      //         child: Divider(
-      //           color: Theme.of(context).colorScheme.secondaryContainer,
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ),
-      destinations: _navigationRailDestinations,
-      selectedIndex: _watchAppProvider.selectedNavigationRailIndex,
-      onDestinationSelected: (index) {
-        Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
-        _readAppProvider.selectedNavigationRailIndex = index;
-        _readAppProvider.selectedTerminal = null;
-      },
-      // trailing: _watchAppProvider.isLoggedIn
-      //     ? Column(
-      //         children: [
-      //           if (_isUpgradeAvailable) _upgradeCard,
-      //           ListView(
-      //             shrinkWrap: true,
-      //             padding: EdgeInsets.only(top: Device.margin(context)),
-      //             children: _readAppProvider.activeTerminals.map((sshTerminal) {
-      //               final index = (sshTerminal.key as ValueKey<int>).value;
-      //               return ListTile(
-      //                 selectedTileColor: Colors.black,
-      //                 dense: true,
-      //                 selectedColor: TerminalThemes.whiteOnBlack.brightGreen,
-      //                 selected: _watchAppProvider.selectedTerminal == index,
-      //                 title: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-      //                 onTap: () {
-      //                   _readAppProvider.selectedNavigationRailIndex = null;
-      //                   _readAppProvider.selectedTerminal = index;
-      //                 },
-      //                 trailing: IconButton(
-      //                     icon: Icon(Icons.close, size: Theme.of(context).textTheme.titleSmall!.fontSize),
-      //                     onPressed: () {
-      //                       _readAppProvider.selectedTerminal = null;
-      //                       _readAppProvider.selectedNavigationRailIndex = 0;
-      //                       _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-      //                     }),
-      //               );
-      //             }).toList(),
-      //           ),
-      //         ],
-      //       )
-      //     : _loginCard,
-    );
-  }
-
-  Widget get _bottomNavigationBar => Container(
-        decoration: const BoxDecoration(
-            gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          stops: [0.5, 0.9],
-          colors: [
-            kPrimaryLight,
-            kTertiaryLight,
-          ],
-        )),
-        child: BottomNavigationBar(
-          currentIndex: _watchAppProvider.selectedNavigationRailIndex ?? 0,
-          type: BottomNavigationBarType.fixed,
-          onTap: (index) {
-            Analytics.logButton(name: _navigationMenu[index].label);
-            _readAppProvider.selectedNavigationRailIndex = index;
-            _readAppProvider.selectedTerminal = null;
-          },
-          backgroundColor: Colors.transparent,
-          selectedItemColor: Colors.white,
-          unselectedItemColor: Theme.of(context).colorScheme.outlineVariant,
-          selectedIconTheme: IconThemeData(
-            color: Theme.of(context).colorScheme.secondaryContainer,
-          ),
-          unselectedIconTheme: IconThemeData(
-            color: Theme.of(context).colorScheme.inversePrimary,
-          ),
-          showUnselectedLabels: true,
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-          items: _navigationMenu
-              .map((menuItem) => BottomNavigationBarItem(icon: menuItem.icon, label: menuItem.label, backgroundColor: Colors.transparent))
-              .toList(),
         ),
       );
 
-  void _updateApp() {}
-
-  Widget get _loginCard {
-    final loginOnTapRecognizer = TapGestureRecognizer()
-      ..onTap = () {
-        Get.toNamed(AppRouter.authLoginPageRoute);
-      };
-    return Padding(
-      padding: EdgeInsets.all(Device.margin(context)),
-      child: TitleCard(
-          color: Colors.transparent,
-          title: 'GET STARTED',
-          desc: 'Start using mTerminal with your team.',
-          isDark: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  Get.toNamed(AppRouter.authSignupPageRoute);
-                },
-                child: const Text('SIGN UP'),
-              ),
-              SizedBox(height: Device.margin(context)),
-              RichText(
-                  text: TextSpan(text: 'Already have an account? ', children: [
-                TextSpan(
-                    mouseCursor: SystemMouseCursors.click,
-                    recognizer: loginOnTapRecognizer,
-                    text: 'Login',
-                    style: TextStyle(color: Theme.of(context).colorScheme.secondaryContainer, fontWeight: FontWeight.bold))
-              ]))
-            ],
-          )),
-    );
-  }
-
-  Widget get _upgradeCard {
-    return Padding(
-      padding: EdgeInsets.all(Device.margin(context)),
-      child: TitleCard(
-          color: Colors.transparent,
-          title: 'UPGRADE',
-          desc: 'For professionals responsible for keeping the infrastructure up and running 24/7.',
-          isDark: true,
-          child: ElevatedButton(
-            onPressed: _upgrade,
-            child: const Text('UPGRADE'),
-          )),
-    );
-  }
-
-  void _upgrade() {
-    Analytics.logButton(name: 'Upgrade');
-    if (kIsWeb) {
-      Get.toNamed(AppRouter.pricingPageRoute);
-    } else {
-      showPricingRedirectionDialog(context);
-      final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-          {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-      Helper.openUrl(url: uri.toString());
-    }
-  }
-
-  Widget get _terminalPicker {
-    return SizedBox(
-      width: Device.width(context),
-      height: 34,
-      child: Material(
-        child: ListView(
-          reverse: true,
-          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-          shrinkWrap: true,
-          scrollDirection: Axis.horizontal,
-          children: _readAppProvider.activeTerminals.map((sshTerminal) {
-            final index = (sshTerminal.key as ValueKey<int>).value;
-            return Container(
-              margin: EdgeInsets.only(left: Device.margin(context)),
-              child: InputChip(
-                selected: _watchAppProvider.selectedTerminal == index,
-                label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-                onSelected: (bool value) {
-                  if (value) {
-                    _readAppProvider.selectedNavigationRailIndex = null;
-                    _readAppProvider.selectedTerminal = index;
-                  }
-                },
-                showCheckmark: false,
-                deleteButtonTooltipMessage: 'Disconnect',
-                onDeleted: () {
-                  _readAppProvider.selectedTerminal = null;
-                  _readAppProvider.selectedNavigationRailIndex = 0;
-                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                },
-                shape: const RoundedRectangleBorder(side: BorderSide.none),
-                side: BorderSide.none,
-              ),
-            );
-          }).toList(),
+  Widget _dockItem(ToolNavigationItem tool) {
+    final isSelected = _watchAppProvider.selectedTool == tool.key;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          _readAppProvider.selectedTool = tool.key;
+          _readAppProvider.isDockCollapsed = tool.key != 'home';
+        },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              padding: EdgeInsets.all(Device.margin(context)),
+              height: _watchAppProvider.isDockCollapsed ? 60 : 100,
+              width: _watchAppProvider.isDockCollapsed ? 60 : 100,
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.linearToEaseOut,
+              decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer.withOpacity(isSelected ? 1 : 0.4),
+                  borderRadius: const BorderRadius.all(Radius.circular(8))),
+              child: tool.icon,
+            ),
+            SizedBox(height: _watchAppProvider.isDockCollapsed ? 4 : 8),
+            Text(
+              tool.label,
+              style: Theme.of(context).textTheme.labelSmall,
+            ),
+            if (isSelected)
+              const CircleAvatar(
+                radius: 2,
+                backgroundColor: Colors.black,
+              )
+          ],
         ),
       ),
     );
   }
 
-  Future<ReleaseInfo> _getReleaseInfo() async {
-    _packageInfo = await PackageInfo.fromPlatform();
-    final releaseInfo = await GetMterminal.releaseInfo();
-    return releaseInfo;
-  }
-
-  Widget updateChip({
-    required BuildContext context,
-    required String? latestVersion,
-    required String appVersion,
-    required UpdatStatus status,
-    required void Function() checkForUpdate,
-    required void Function() openDialog,
-    required void Function() startUpdate,
-    required Future<void> Function() launchInstaller,
-    required void Function() dismissUpdate,
-  }) {
-    if (UpdatStatus.available == status || UpdatStatus.availableWithChangelog == status) {
-      return Tooltip(
-        message: 'Update to version ${latestVersion!.toString()}',
-        child: FilledButton.tonalIcon(
-          onPressed: openDialog,
-          icon: const Icon(Icons.system_update_alt_rounded),
-          label: const Text('Update available'),
-        ),
-      );
-    }
-
-    if (UpdatStatus.downloading == status) {
-      return Tooltip(
-        message: 'Please Wait...',
-        child: FilledButton.tonalIcon(
-          onPressed: () {},
-          icon: const SizedBox(
-            width: 15,
-            height: 15,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-            ),
+  Widget _getInstallerView(Widget child) => Container(
+        margin: const EdgeInsets.only(top: 200),
+        child: Device(
+          desktopMobileView: true,
+          child: Column(
+            children: [
+              child,
+            ],
           ),
-          label: const Text('Downloading...'),
         ),
       );
-    }
-
-    if (UpdatStatus.readyToInstall == status) {
-      return Tooltip(
-        message: 'Click to Install',
-        child: FilledButton.tonalIcon(
-          onPressed: launchInstaller,
-          icon: const Icon(Icons.check_circle),
-          label: const Text('Ready to install'),
-        ),
-      );
-    }
-
-    if (UpdatStatus.error == status) {
-      return Tooltip(
-        message: 'There was an issue with the update. Please try again.',
-        child: FilledButton.tonalIcon(
-          onPressed: startUpdate,
-          icon: const Icon(Icons.warning),
-          label: const Text('Error. Try Again.'),
-        ),
-      );
-    }
-
-    return Container();
-  }
 }

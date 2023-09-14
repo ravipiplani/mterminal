@@ -11,7 +11,6 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/app_device.dart';
 import '../../models/license.dart';
-import '../../models/release_info.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
@@ -25,6 +24,7 @@ import '../../utilities/mterminal_sync.dart';
 import '../../utilities/preferences.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/dialogs/pricing_redirection_dialog.dart';
+import '../../widgets/installers.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
 import 'change_email.dart';
@@ -41,7 +41,6 @@ class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
   late License _license;
-  late Future<ReleaseInfo> _futureReleaseInfo;
   late Future<User> _futureUser;
 
   @override
@@ -53,7 +52,6 @@ class _AccountPageState extends State<AccountPage> {
     } on Exception {
       _user = null;
     }
-    _futureReleaseInfo = GetMterminal.releaseInfo();
     _futureUser = UserService().me();
     super.initState();
   }
@@ -89,7 +87,7 @@ class _AccountPageState extends State<AccountPage> {
                 }),
             if (kIsWeb) ...[
               SizedBox(height: Device.margin(context)),
-              _installersView,
+              const Installers(),
             ],
             SizedBox(height: Device.margin(context)),
             _devicesView,
@@ -272,30 +270,6 @@ class _AccountPageState extends State<AccountPage> {
             )
           ],
         ));
-  }
-
-  Widget get _installersView {
-    return TitleCard(
-        title: 'Installers',
-        child: FutureBuilder<ReleaseInfo>(
-            future: _futureReleaseInfo,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
-                final releaseInfo = snapshot.data!;
-                return ListTile(
-                  leading: const Icon(Icons.install_desktop),
-                  title: Text('${releaseInfo.platform.name} Installer'),
-                  subtitle: Text(releaseInfo.version),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.download),
-                    onPressed: () {
-                      Helper.openUrl(url: releaseInfo.binaryUrl);
-                    },
-                  ),
-                );
-              }
-              return Container();
-            }));
   }
 
   Widget get _devicesView {

@@ -8,12 +8,23 @@ class AppProvider extends ChangeNotifier {
   int? _selectedNavigationRailIndex = 0;
   List<SSHTerminal> _activeTerminals = [];
   int? _selectedTerminal;
+  String _selectedTool = 'home';
+  bool _isDockCollapsed = false;
+  bool _isDockHidden = false;
 
   int? get selectedNavigationRailIndex => _selectedNavigationRailIndex;
 
   List<SSHTerminal> get activeTerminals => _activeTerminals;
 
   int? get selectedTerminal => _selectedTerminal;
+
+  String get selectedTool => _selectedTool;
+
+  bool get isDockCollapsed => _isDockCollapsed;
+
+  bool get isDockHidden => _isDockHidden;
+
+  bool get isDockPinned => Preferences.getBool(Keys.isDockPinned) ?? true;
 
   bool get isLoggedIn => Preferences.containsKey(Keys.accessToken) && Preferences.getString(Keys.accessToken).isNotEmpty;
 
@@ -31,6 +42,26 @@ class AppProvider extends ChangeNotifier {
 
   set selectedTerminal(int? value) {
     _selectedTerminal = value;
+    notifyListeners();
+  }
+
+  set selectedTool(String value) {
+    _selectedTool = value;
+    notifyListeners();
+  }
+
+  set isDockCollapsed(bool value) {
+    _isDockCollapsed = value;
+    notifyListeners();
+  }
+
+  set isDockHidden(bool value) {
+    _isDockHidden = value;
+    notifyListeners();
+  }
+
+  set isDockPinned(bool value) {
+    Preferences.setBool(Keys.isDockPinned, value);
     notifyListeners();
   }
 }

@@ -69,12 +69,7 @@ class Helper {
       };
     } else if (Platform.isAndroid) {
       final androidInfo = await deviceInfo.androidInfo;
-      device = {
-        'name': androidInfo.device,
-        'model': androidInfo.model,
-        'identifier': AppIdentifier.id,
-        'data': androidInfo.data
-      };
+      device = {'name': androidInfo.device, 'model': androidInfo.model, 'identifier': AppIdentifier.id, 'data': androidInfo.data};
     } else if (Platform.isIOS) {
       final iosInfo = await deviceInfo.iosInfo;
       device = {

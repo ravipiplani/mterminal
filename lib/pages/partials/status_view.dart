@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../../layout/device.dart';
-import '../../config/lottie_files.dart';
 
 class StatusView extends StatelessWidget {
   const StatusView({super.key, required this.lottie, required this.title, this.description, this.buttonText, this.onPressed});

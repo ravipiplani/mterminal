@@ -14,7 +14,7 @@ class LocalPage extends StatefulWidget {
   const LocalPage({super.key});
 
   @override
-  _LocalPageState createState() => _LocalPageState();
+  State<LocalPage> createState() => _LocalPageState();
 }
 
 class _LocalPageState extends State<LocalPage> {

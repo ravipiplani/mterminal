@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../config/images.dart';
-import '../../layout/device.dart';
+import '../../config/svgs.dart';
+import '../../widgets/info_card.dart';
 
 class SFTPPage extends StatefulWidget {
   const SFTPPage({super.key});
@@ -13,16 +13,14 @@ class SFTPPage extends StatefulWidget {
 class _SFTPPageState extends State<SFTPPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: Center(
-          child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image(image: const AssetImage(Images.preferences), width: Device.grid(context) * 2),
-          Text('SFTP', style: Theme.of(context).textTheme.displaySmall),
-          Text('Coming Soon', style: Theme.of(context).textTheme.titleLarge)
-        ],
-      )),
+        child: InfoCard(
+          svg: SVGS.secureFiles,
+          description: 'Seamless File Transfers: SFTP - Your Gateway to Effortless File Exchange',
+          chipText: 'COMING SOON',
+        ),
+      ),
     );
   }
 }

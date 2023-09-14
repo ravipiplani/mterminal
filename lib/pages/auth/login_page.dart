@@ -51,6 +51,7 @@ class _LoginPageState extends State<LoginPage> {
         centerTitle: false,
         automaticallyImplyLeading: false,
       ),
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),

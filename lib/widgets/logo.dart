@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_router.dart';
 import '../config/constants.dart';
 import '../config/images.dart';
+import '../reactive/providers/app_provider.dart';
 
 class Logo extends StatelessWidget {
   const Logo({super.key, this.redirectToWebsite = false, this.onlyIcon = false, this.logoHeight = 24});
@@ -18,13 +20,12 @@ class Logo extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: _onTap,
+        onTap: () {
+          _onTap(context);
+        },
         child: onlyIcon
             ? Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
-                    borderRadius:
-                        const BorderRadius.all(Radius.circular(kCardRadius))),
+                decoration: BoxDecoration(color: Theme.of(context).colorScheme.primary, borderRadius: const BorderRadius.all(Radius.circular(kCardRadius))),
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
                 child: const Image(
                   image: AssetImage(Images.icon),
@@ -40,14 +41,17 @@ class Logo extends StatelessWidget {
     );
   }
 
-  void _onTap() {
+  void _onTap(BuildContext context) {
     if (redirectToWebsite) {
       launchUrl(
         Uri.parse('https://mterminal.app'),
         webOnlyWindowName: '_self',
       );
     } else {
-      Get.offAllNamed(AppRouter.homePage2Route);
+      context.read<AppProvider>().selectedTool = 'home';
+      context.read<AppProvider>().isDockHidden = false;
+      context.read<AppProvider>().isDockCollapsed = false;
+      Get.offAllNamed(AppRouter.homePageRoute);
     }
   }
 }
