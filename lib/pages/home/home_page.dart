@@ -108,6 +108,7 @@ class _HomePageState extends State<HomePage> {
   Widget get _dock => AnimatedPositioned(
         duration: const Duration(milliseconds: 400),
         curve: Curves.linearToEaseOut,
+        width: Device.isDesktop(context) ? null : Device.width(context),
         top: !_watchAppProvider.isDockPinned && _watchAppProvider.isDockHidden
             ? -100
             : _watchAppProvider.isDockCollapsed
@@ -132,6 +133,7 @@ class _HomePageState extends State<HomePage> {
                     color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.4), borderRadius: const BorderRadius.all(Radius.circular(8))),
                 child: Wrap(
                   spacing: Device.margin(context),
+                  runSpacing: Device.margin(context),
                   children: _toolsNavigationItems.map((tool) => _dockItem(tool)).toList(),
                 ),
               ),
@@ -161,7 +163,7 @@ class _HomePageState extends State<HomePage> {
                 FadeIn(
                   child: Text(
                     _watchAppProvider.selectedTool.toUpperCase(),
-                    style: Theme.of(context).textTheme.displaySmall,
+                    style: Device.isDesktop(context) ? Theme.of(context).textTheme.displaySmall : Theme.of(context).textTheme.titleLarge,
                   ),
                 )
             ],
@@ -176,7 +178,6 @@ class _HomePageState extends State<HomePage> {
       child: GestureDetector(
         onTap: () {
           _readAppProvider.selectedTool = tool.key;
-          _readAppProvider.isDockCollapsed = tool.key != 'home';
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -208,16 +209,4 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
-  Widget _getInstallerView(Widget child) => Container(
-        margin: const EdgeInsets.only(top: 200),
-        child: Device(
-          desktopMobileView: true,
-          child: Column(
-            children: [
-              child,
-            ],
-          ),
-        ),
-      );
 }

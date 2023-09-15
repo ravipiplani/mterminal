@@ -24,9 +24,12 @@ class _HomeState extends State<Home> {
         desktopMobileView: true,
         child: SingleChildScrollView(
           child: Container(
-            margin: EdgeInsets.only(top: Device.dockMargin(context) + Device.column(context) + Device.margin(context) * 2),
+            margin: Device.isDesktop(context)
+                ? EdgeInsets.only(top: Device.dockMargin(context) + Device.column(context) + (Device.margin(context) * 2))
+                : const EdgeInsets.only(top: 280),
             width: double.infinity,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (context.watch<AppProvider>().isLoggedIn) ...[
                   Text('Hi, ${GetMterminal.user().firstName}', style: Theme.of(context).textTheme.headlineSmall),
@@ -36,6 +39,7 @@ class _HomeState extends State<Home> {
                 Text(
                   'Super Charge your Development',
                   style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
                 ),
                 SizedBox(height: Device.margin(context) * 2),
                 if (context.watch<AppProvider>().isLoggedIn) const PlanUpgradeCard() else const LoginCard(),

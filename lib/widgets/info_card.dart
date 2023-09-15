@@ -12,25 +12,34 @@ class InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SvgPicture.asset(
-          svg,
-          width: Device.column(context) * 2,
-        ),
-        SizedBox(height: Device.margin(context)),
-        Text(description, style: Theme.of(context).textTheme.titleLarge),
-        SizedBox(height: Device.margin(context) * 2),
-        if (chipText != null)
-          FilterChip(
-            label: Text(chipText!),
-            labelStyle: const TextStyle(fontWeight: FontWeight.bold),
-            selected: true,
-            onSelected: (v) {},
-            showCheckmark: false,
-          )
-      ],
+    return Padding(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Card(
+            color: Colors.transparent,
+            child: Padding(
+              padding: EdgeInsets.all(Device.margin(context) * 2),
+              child: SvgPicture.asset(
+                svg,
+                width: Device.column(context) * 3,
+              ),
+            ),
+          ),
+          SizedBox(height: Device.margin(context) * 2),
+          Text(description, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center,),
+          SizedBox(height: Device.margin(context) * 2),
+          if (chipText != null)
+            FilterChip(
+              label: Text(chipText!),
+              labelStyle: const TextStyle(fontWeight: FontWeight.bold),
+              selected: true,
+              onSelected: (v) {},
+              showCheckmark: false,
+            )
+        ],
+      ),
     );
   }
 }

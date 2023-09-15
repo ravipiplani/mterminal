@@ -9,16 +9,24 @@ class InstallerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Device(
-        desktopMobileView: true,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('Download App to super charge your development.', style: Theme.of(context).textTheme.titleLarge),
-            SizedBox(height: Device.margin(context)),
-            child,
-          ],
+    return Padding(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: Center(
+        child: Device(
+          desktopMobileView: true,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                'Download App to super charge your development.',
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: Device.margin(context)),
+              child,
+            ],
+          ),
         ),
       ),
     );

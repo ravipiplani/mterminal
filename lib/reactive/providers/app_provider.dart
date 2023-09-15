@@ -5,11 +5,12 @@ import '../../utilities/preferences.dart';
 import '../../widgets/ssh_terminal.dart';
 
 class AppProvider extends ChangeNotifier {
+
   int? _selectedNavigationRailIndex = 0;
   List<SSHTerminal> _activeTerminals = [];
   int? _selectedTerminal;
   String _selectedTool = 'home';
-  bool _isDockCollapsed = false;
+  bool _isDockCollapsed = true;
   bool _isDockHidden = false;
 
   int? get selectedNavigationRailIndex => _selectedNavigationRailIndex;

@@ -17,7 +17,7 @@ class LoginCard extends StatelessWidget {
       };
     return Container(
       padding: EdgeInsets.all(Device.margin(context)),
-      width: Device.column(context) * 4,
+      width: Device.isDesktop(context) ? Device.column(context) * 4 : null,
       child: TitleCard(
           color: Colors.transparent,
           title: 'GET STARTED',
