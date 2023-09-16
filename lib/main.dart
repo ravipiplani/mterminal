@@ -26,6 +26,7 @@ import 'reactive/blocs/secure_share/secure_share_bloc.dart';
 import 'reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import 'reactive/blocs/user/user_bloc.dart';
 import 'reactive/providers/app_provider.dart';
+import 'reactive/providers/local_terminal_page_provider.dart';
 import 'utilities/analytics.dart';
 import 'utilities/app_identifier.dart';
 import 'utilities/db.dart';
@@ -161,6 +162,7 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (context) => AppProvider()),
+          ChangeNotifierProvider(create: (context) => LocalTerminalPageProvider()),
         ],
         child: GetMaterialApp(
           title: kAppName,

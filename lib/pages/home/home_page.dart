@@ -8,11 +8,13 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/installers.dart';
+import '../../widgets/ssh_terminal.dart';
 import '../code_pilot/code_pilot_page.dart';
 import '../database/database_page.dart';
 import '../git/git_page.dart';
 import '../host/host_page.dart';
 import '../http/http_page.dart';
+import '../local_terminal/local_terminal_page.dart';
 import '../project/project_page.dart';
 import '../setting/setting_page.dart';
 import '../sftp/sftp_page.dart';
@@ -21,11 +23,12 @@ import 'home.dart';
 import 'installer_view.dart';
 
 class ToolNavigationItem {
-  ToolNavigationItem({required this.key, required this.label, required this.icon});
+  ToolNavigationItem({required this.key, required this.label, required this.icon, this.color});
 
   final String key;
   final String label;
   final Icon icon;
+  final Color? color;
 }
 
 class HomePage extends StatefulWidget {
@@ -40,6 +43,7 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   final _toolsNavigationItems = <ToolNavigationItem>[
     ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
+    if (!kIsWeb) ToolNavigationItem(key: 'local_terminal', icon: const Icon(Icons.terminal), label: 'TERMINAL'),
     ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
     ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
     ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
@@ -51,6 +55,7 @@ class _HomePageState extends State<HomePage> {
     ToolNavigationItem(key: 'settings', icon: const Icon(Icons.settings), label: 'SETTINGS'),
   ];
   late List<Widget> _tools;
+  late SSHTerminal _terminal;
 
   @override
   void initState() {
@@ -60,6 +65,7 @@ class _HomePageState extends State<HomePage> {
     const installerView = InstallerView(child: installer);
     _tools = [
       const Home(),
+      const LocalTerminalPage(),
       isWeb ? installerView : const HostPage(),
       isWeb ? installerView : const ShortcutPage(),
       isWeb ? installerView : const SFTPPage(),
@@ -162,7 +168,7 @@ class _HomePageState extends State<HomePage> {
               if (_watchAppProvider.selectedTool != 'home')
                 FadeIn(
                   child: Text(
-                    _watchAppProvider.selectedTool.toUpperCase(),
+                    _watchAppProvider.selectedTool.replaceAll('_', ' ').toUpperCase(),
                     style: Device.isDesktop(context) ? Theme.of(context).textTheme.displaySmall : Theme.of(context).textTheme.titleLarge,
                   ),
                 )
@@ -190,7 +196,7 @@ class _HomePageState extends State<HomePage> {
               duration: const Duration(milliseconds: 400),
               curve: Curves.linearToEaseOut,
               decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer.withOpacity(isSelected ? 1 : 0.4),
+                  color: tool.color?.withOpacity(0.7) ?? Theme.of(context).colorScheme.primaryContainer.withOpacity(isSelected ? 1 : 0.4),
                   borderRadius: const BorderRadius.all(Radius.circular(8))),
               child: tool.icon,
             ),

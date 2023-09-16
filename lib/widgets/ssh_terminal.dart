@@ -137,7 +137,8 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         );
         pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
         pty.exitCode.then((code) {
-          widget.onExit(_terminalIndex);
+          print(code);
+          // widget.onExit(_terminalIndex);
         });
         terminal.onResize = (width, height, pixelWidth, pixelHeight) {
           pty.resize(height, width);
