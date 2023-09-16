@@ -42,18 +42,26 @@ class _HostPageState extends State<HostPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
         children: [
-          if (Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
           Expanded(
-              child: IndexedStack(
-            index: _readAppProvider.selectedTerminal != null
-                ? _readAppProvider.activeTerminals.indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal) +
-                    1
-                : 0,
-            children: [_hosts, ...context.watch<AppProvider>().activeTerminals],
-          )),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
+                Expanded(
+                    child: IndexedStack(
+                  index: _readAppProvider.selectedTerminal != null
+                      ? _readAppProvider.activeTerminals
+                              .indexWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == _readAppProvider.selectedTerminal) +
+                          1
+                      : 0,
+                  children: [_hosts, ...context.watch<AppProvider>().activeTerminals],
+                )),
+              ],
+            ),
+          ),
+          if (Device.isMobile(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalPicker,
         ],
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -77,6 +85,7 @@ class _HostPageState extends State<HostPage> {
   Widget get _hosts {
     return Container(
       margin: EdgeInsets.only(top: Device.dockMargin(context)),
+      padding: Device.isDesktop(context) ? EdgeInsets.zero : EdgeInsets.all(Device.margin(context)),
       child: Device(
         child: FutureBuilder<List<Host>>(
             future: _futureHosts,
@@ -226,6 +235,46 @@ class _HostPageState extends State<HostPage> {
             );
           }).toList()
         ],
+      ),
+    );
+  }
+
+  Widget get _terminalPicker {
+    return SizedBox(
+      width: Device.width(context),
+      height: 34,
+      child: Material(
+        child: ListView(
+          reverse: true,
+          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+          shrinkWrap: true,
+          scrollDirection: Axis.horizontal,
+          children: _readAppProvider.activeTerminals.map((sshTerminal) {
+            final index = (sshTerminal.key as ValueKey<int>).value;
+            return Container(
+              margin: EdgeInsets.only(left: Device.margin(context)),
+              child: InputChip(
+                selected: context.watch<AppProvider>().selectedTerminal == index,
+                label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+                onSelected: (bool value) {
+                  if (value) {
+                    _readAppProvider.selectedNavigationRailIndex = null;
+                    _readAppProvider.selectedTerminal = index;
+                  }
+                },
+                showCheckmark: false,
+                deleteButtonTooltipMessage: 'Disconnect',
+                onDeleted: () {
+                  _readAppProvider.selectedTerminal = null;
+                  _readAppProvider.selectedNavigationRailIndex = 0;
+                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                },
+                shape: const RoundedRectangleBorder(side: BorderSide.none),
+                side: BorderSide.none,
+              ),
+            );
+          }).toList(),
+        ),
       ),
     );
   }

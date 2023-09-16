@@ -61,7 +61,7 @@ class Device extends StatelessWidget {
     return MediaQuery.of(context).size.width >= desktopWidth;
   }
 
-  static double dockMargin(BuildContext context) => (margin(context) * 2) + (context.watch<AppProvider>().isDockPinned ? 160 : 60);
+  static double dockMargin(BuildContext context) => (margin(context) * 2) + (isDesktop(context) ? 0 : column(context)) + (context.watch<AppProvider>().isDockPinned ? 160 : 60);
 
   @override
   Widget build(BuildContext context) {

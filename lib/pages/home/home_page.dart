@@ -11,7 +11,6 @@ import '../../widgets/installers.dart';
 import '../../widgets/ssh_terminal.dart';
 import '../code_pilot/code_pilot_page.dart';
 import '../database/database_page.dart';
-import '../git/git_page.dart';
 import '../host/host_page.dart';
 import '../http/http_page.dart';
 import '../local_terminal/local_terminal_page.dart';
@@ -48,7 +47,6 @@ class _HomePageState extends State<HomePage> {
     ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
     ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
     ToolNavigationItem(key: 'database', icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
-    ToolNavigationItem(key: 'git', icon: const Icon(Icons.merge), label: 'GIT'),
     ToolNavigationItem(key: 'http', icon: const Icon(Icons.network_ping), label: 'HTTP'),
     ToolNavigationItem(key: 'projects', icon: const Icon(Icons.branding_watermark), label: 'PROJECTS'),
     ToolNavigationItem(key: 'code_pilot', icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
@@ -70,7 +68,6 @@ class _HomePageState extends State<HomePage> {
       isWeb ? installerView : const ShortcutPage(),
       isWeb ? installerView : const SFTPPage(),
       isWeb ? installerView : const DatabasePage(),
-      const GITPage(),
       const HTTPPage(),
       const ProjectPage(),
       const CodePilotPage(),
@@ -116,7 +113,9 @@ class _HomePageState extends State<HomePage> {
         curve: Curves.linearToEaseOut,
         width: Device.isDesktop(context) ? null : Device.width(context),
         top: !_watchAppProvider.isDockPinned && _watchAppProvider.isDockHidden
-            ? -100
+            ? Device.isDesktop(context)
+                ? -100
+                : -200
             : _watchAppProvider.isDockCollapsed
                 ? 2
                 : Device.column(context),
