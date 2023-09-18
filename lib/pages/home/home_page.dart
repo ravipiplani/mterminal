@@ -42,7 +42,7 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _readAppProvider;
   final _toolsNavigationItems = <ToolNavigationItem>[
     ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
-    if (!kIsWeb) ToolNavigationItem(key: 'local_terminal', icon: const Icon(Icons.terminal), label: 'TERMINAL'),
+    ToolNavigationItem(key: 'local_terminal', icon: const Icon(Icons.terminal), label: 'TERMINAL'),
     ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
     ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
     ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
@@ -63,7 +63,7 @@ class _HomePageState extends State<HomePage> {
     const installerView = InstallerView(child: installer);
     _tools = [
       const Home(),
-      const LocalTerminalPage(),
+      isWeb ? installerView : const LocalTerminalPage(),
       isWeb ? installerView : const HostPage(),
       isWeb ? installerView : const ShortcutPage(),
       isWeb ? installerView : const SFTPPage(),
