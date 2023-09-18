@@ -48,8 +48,9 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
                       },
                       appName: "mTerminal",
                       updateChipBuilder: updateChip,
+                      closeOnInstall: true,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Current Version: ${_packageInfo.version}',
                       style: Theme.of(context).textTheme.labelSmall,

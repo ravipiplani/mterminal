@@ -134,12 +134,17 @@ class _AddHostState extends State<AddHost> {
                 FutureBuilder<List<Credential>>(
                     future: _futureCredentials,
                     builder: (context, snapshot) {
+                      final credentials = <Credential>[];
+                      if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+                        credentials.addAll(snapshot.data!);
+                      }
                       return FormBuilderDropdown<int>(
                           name: Keys.credentialId,
                           enabled: snapshot.connectionState == ConnectionState.done,
                           decoration: const InputDecoration(label: Text('Credential')),
-                          items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                              ? snapshot.data!.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
+                          initialValue: credentials.isNotEmpty ? credentials.first.id : null,
+                          items: credentials.isNotEmpty
+                              ? credentials.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
                               : []);
                     }),
                 TextButton(
@@ -155,13 +160,16 @@ class _AddHostState extends State<AddHost> {
                 FutureBuilder<List<Tag>>(
                     future: _futureTags,
                     builder: (context, snapshot) {
+                      final tags = <Tag>[];
+                      if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
+                        tags.addAll(snapshot.data!);
+                      }
                       return FormBuilderDropdown<int>(
                           name: Keys.tagId,
                           enabled: snapshot.connectionState == ConnectionState.done,
                           decoration: const InputDecoration(label: Text('Tag')),
-                          items: snapshot.connectionState == ConnectionState.done && snapshot.hasData
-                              ? snapshot.data!.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList()
-                              : []);
+                          initialValue: tags.isNotEmpty ? tags.first.id : null,
+                          items: tags.isNotEmpty ? tags.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList() : []);
                     }),
                 TextButton(
                     onPressed: () {
@@ -181,7 +189,7 @@ class _AddHostState extends State<AddHost> {
   void _goBack() {
     Get.back();
     if (widget.callback != null) {
-      widget.callback!(_host);
+      widget.callback!(widget.host ?? _host);
     }
   }
 
