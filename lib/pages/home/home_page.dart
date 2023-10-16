@@ -161,14 +161,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 )
-              ],
-              if (_watchAppProvider.selectedTool != 'home')
-                FadeIn(
-                  child: Text(
-                    _watchAppProvider.selectedTool.replaceAll('_', ' ').toUpperCase(),
-                    style: Device.isDesktop(context) ? Theme.of(context).textTheme.displaySmall : Theme.of(context).textTheme.titleLarge,
-                  ),
-                )
+              ]
             ],
           ),
         ),

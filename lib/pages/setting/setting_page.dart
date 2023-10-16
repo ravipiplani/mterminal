@@ -13,6 +13,7 @@ import '../../widgets/plan_upgrade_card.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
+import '../team/team_page.dart';
 
 class NavigationItem {
   NavigationItem({required this.icon, required this.label});
@@ -45,16 +46,17 @@ class _SettingPageState extends State<SettingPage> {
     _navigationMenu = <NavigationItem>[
       if (_isLoggedIn) ...[
         NavigationItem(icon: const Icon(Icons.verified_user), label: 'Account'),
+        NavigationItem(icon: const Icon(Icons.people), label: 'Team'),
         NavigationItem(icon: const Icon(Icons.credit_card), label: 'Billing')
       ],
       if (!kIsWeb) ...[
         NavigationItem(icon: const Icon(Icons.key), label: 'Credentials'),
-        NavigationItem(icon: const Icon(Icons.key), label: 'ABCD'),
       ],
     ];
     _navigationRailDestinations = <NavigationRailDestination>[
       if (_isLoggedIn) ...[
         const NavigationRailDestination(icon: Icon(Icons.verified_user), label: Text('Account')),
+        const NavigationRailDestination(icon: Icon(Icons.people), label: Text('Team')),
         const NavigationRailDestination(icon: Icon(Icons.credit_card), label: Text('Billing'))
       ],
       if (!kIsWeb) ...[
@@ -62,7 +64,7 @@ class _SettingPageState extends State<SettingPage> {
       ],
     ];
     _destinations = <Widget>[
-      if (_isLoggedIn) ...[const AccountPage(), const BillingPage()],
+      if (_isLoggedIn) ...[const AccountPage(), const TeamPage(), const BillingPage()],
       if (!kIsWeb) ...[const CredentialPage()],
     ];
     super.initState();

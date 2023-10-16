@@ -33,6 +33,18 @@ class _HomeState extends State<Home> {
               children: [
                 if (context.watch<AppProvider>().isLoggedIn) ...[
                   Text('Hi, ${GetMterminal.user().firstName}', style: Theme.of(context).textTheme.headlineSmall),
+                  PopupMenuButton(
+                      itemBuilder: (context) {
+                        return [
+                          const PopupMenuItem(child: Text('Personal Team')),
+                          const PopupMenuItem(child: Text('Progcap')),
+                        ];
+                      },
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      tooltip: 'Change Team',
+                      child: Chip(
+                        label: Text('Personal Team'),
+                      )),
                   SizedBox(height: Device.margin(context) * 2),
                 ],
                 const Logo(),
