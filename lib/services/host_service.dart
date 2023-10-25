@@ -14,7 +14,7 @@ class HostService {
   final _table = 'hosts';
   final _credentialService = CredentialService();
   final _tagService = TagService();
-  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
 
   Future<List<Host>> get({bool includeDeleted = false, bool onRemote = false}) async {
     var hosts = [];

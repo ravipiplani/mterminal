@@ -17,7 +17,9 @@ class UserService {
     try {
       final response = await _client.get(Endpoint.me);
       final data = response.data as Map<String, dynamic>;
+      final user = User.fromJson(data);
       await Preferences.setString(Keys.user, jsonEncode(data));
+      await Preferences.setInt(Keys.selectedTeamId, user.teams.first.id);
       return User.fromJson(data);
     } on DioException catch (e) {
       throw ApiException(e.message);

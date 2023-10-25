@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../config/keys.dart';
 import '../models/license.dart';
 import '../models/release_info.dart';
+import '../models/team.dart';
 import '../models/user.dart';
 import 'preferences.dart';
 
@@ -16,6 +17,12 @@ class GetMterminal {
   static User user() {
     final userData = Preferences.getString(Keys.user);
     return User.fromJson(jsonDecode(userData));
+  }
+
+  static Team selectedTeam() {
+    final selectedTeamId = Preferences.getInt(Keys.selectedTeamId);
+    final u = user();
+    return u.teams.firstWhere((team) => team.id == selectedTeamId);
   }
 
   static License activeLicense() {

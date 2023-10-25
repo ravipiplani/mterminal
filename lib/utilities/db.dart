@@ -6,7 +6,9 @@ mixin DB {
   // https://github.com/tekartik/sqflite/blob/master/sqflite_common_ffi/doc/encryption_support.md
   static Database? _database;
 
-  static Database get instance => _database!;
+  static Database get instance {
+    return _database!;
+  }
 
   static Future<void> get initialize async {
     final databaseFactory = databaseFactoryFfi;

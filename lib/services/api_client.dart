@@ -4,13 +4,21 @@ import '../config/keys.dart';
 import '../utilities/preferences.dart';
 
 class ApiClient {
-  Dio init({required String baseUrl}) {
+  Dio init({required String baseUrl, bool isTeamClient = false}) {
     final dio = Dio();
     dio.options.baseUrl = baseUrl;
-    final interceptors = [AppInterceptor(), LogInterceptor(requestBody: true, responseBody: true)];
+    final interceptors = [AppInterceptor(), if (isTeamClient) TeamInterceptor(), LogInterceptor(requestBody: true, responseBody: true)];
     dio.interceptors.addAll(interceptors);
     dio.options.receiveTimeout = const Duration(seconds: 30);
     return dio;
+  }
+}
+
+class TeamInterceptor extends QueuedInterceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.queryParameters.addAll({Keys.teamId: Preferences.getInt(Keys.selectedTeamId)});
+    handler.next(options);
   }
 }
 
@@ -36,18 +44,15 @@ class AppInterceptor extends QueuedInterceptor {
         } on Exception {
           // do nothing
         }
-      }
-      else if ([400, 401].contains(err.response!.statusCode)) {
+      } else if ([400, 401].contains(err.response!.statusCode)) {
         final data = err.response!.data;
         String? message;
         if (data is Map) {
           if (data.containsKey('message')) {
             message = data['message'];
-          }
-          else if (data.containsKey('detail')) {
+          } else if (data.containsKey('detail')) {
             message = data['detail'];
-          }
-          else {
+          } else {
             final messageList = [];
             data.forEach((key, value) {
               messageList.add(value is List ? value[0] : value);

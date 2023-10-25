@@ -9,7 +9,7 @@ import '../models/app_device.dart';
 import 'api_client.dart';
 
 class AppDeviceService {
-  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
 
   Future<List<AppDevice>> get() async {
     try {

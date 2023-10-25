@@ -5,6 +5,7 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/app_update_card.dart';
+import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/plan_upgrade_card.dart';
@@ -33,18 +34,21 @@ class _HomeState extends State<Home> {
               children: [
                 if (context.watch<AppProvider>().isLoggedIn) ...[
                   Text('Hi, ${GetMterminal.user().firstName}', style: Theme.of(context).textTheme.headlineSmall),
-                  PopupMenuButton(
-                      itemBuilder: (context) {
-                        return [
-                          const PopupMenuItem(child: Text('Personal Team')),
-                          const PopupMenuItem(child: Text('Progcap')),
-                        ];
-                      },
-                      color: Theme.of(context).colorScheme.secondaryContainer,
-                      tooltip: 'Change Team',
-                      child: Chip(
-                        label: Text('Personal Team'),
-                      )),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Chip(
+                        label: Text(GetMterminal.selectedTeam().name),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          showTeamChangeDialog(context);
+                        },
+                        icon: const Icon(Icons.change_circle_outlined),
+                        tooltip: 'Change Team',
+                      )
+                    ],
+                  ),
                   SizedBox(height: Device.margin(context) * 2),
                 ],
                 const Logo(),

@@ -77,4 +77,6 @@ class Keys {
   static const token = 'token';
   static const message = 'message';
   static const isDockPinned = 'is_dock_pinned';
+  static const selectedTeamId = 'selected_team_id';
+  static const teamId = 'team_id';
 }

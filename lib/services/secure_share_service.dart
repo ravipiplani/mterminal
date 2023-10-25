@@ -9,7 +9,7 @@ import '../models/secure_share.dart';
 import 'api_client.dart';
 
 class SecureShareService {
-  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
 
   Future<List<SecureShare>> get() async {
     try {
