@@ -5,13 +5,15 @@ import 'package:uuid/uuid.dart';
 import '../config/keys.dart';
 import '../models/credential.dart';
 import '../utilities/db.dart';
+import '../utilities/preferences.dart';
 
 class CredentialService {
   final _database = DB.instance;
   final _table = 'credentials';
+  final _teamId = Preferences.getInt(Keys.selectedTeamId);
 
   Future<List<Credential>> get({bool includeDeleted = false}) async {
-    final credentials = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
+    final credentials = await _database.query(_table, where: 'team_id = ? and deleted_at is ?', whereArgs: [_teamId, null]);
     return credentials.map((e) => Credential.fromJson(e)).toList();
   }
 
@@ -21,6 +23,7 @@ class CredentialService {
   }
 
   Future<Credential> insert({required Map<String, dynamic> details}) async {
+    details[Keys.teamId] = _teamId;
     final credentialId = await _database.insert(
       _table,
       details,

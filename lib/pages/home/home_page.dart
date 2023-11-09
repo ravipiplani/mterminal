@@ -1,4 +1,3 @@
-import 'package:animate_do/animate_do.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +12,6 @@ import '../code_pilot/code_pilot_page.dart';
 import '../database/database_page.dart';
 import '../host/host_page.dart';
 import '../http/http_page.dart';
-import '../local_terminal/local_terminal_page.dart';
 import '../project/project_page.dart';
 import '../setting/setting_page.dart';
 import '../sftp/sftp_page.dart';

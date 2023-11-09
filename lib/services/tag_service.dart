@@ -5,12 +5,14 @@ import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/tag.dart';
 import '../utilities/db.dart';
+import '../utilities/preferences.dart';
 import 'api_client.dart';
 
 class TagService {
   final _database = DB.instance;
   final _table = 'tags';
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
+  final _teamId = Preferences.getInt(Keys.selectedTeamId);
 
   Future<List<Tag>> get({bool includeDeleted = false, bool onRemote = false}) async {
     var tags = [];
@@ -19,9 +21,9 @@ class TagService {
       tags = response.data[Keys.results] as List;
     } else {
       if (includeDeleted) {
-        tags = await _database.query(_table);
+        tags = await _database.query(_table, where: 'team_id = ?', whereArgs: [_teamId]);
       } else {
-        tags = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
+        tags = await _database.query(_table, where: 'team_id = ? and deleted_at is ?', whereArgs: [_teamId, null]);
       }
     }
     return tags.map((e) => Tag.fromJson(e)).toList();
@@ -43,6 +45,7 @@ class TagService {
       final response = await _client.post(Endpoint.tags, data: details);
       tagData = response.data as Map<String, dynamic>;
     } else {
+      details[Keys.teamId] = _teamId;
       final tagId = await _database.insert(
         _table,
         details,

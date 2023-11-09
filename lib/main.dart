@@ -17,7 +17,6 @@ import 'app_router.dart';
 import 'config/constants.dart';
 import 'config/theme.dart';
 import 'firebase_options.dart';
-import 'layout/device.dart';
 import 'reactive/blocs/app_device/app_device_bloc.dart';
 import 'reactive/blocs/authentication/authentication_bloc.dart';
 import 'reactive/blocs/billing/billing_bloc.dart';

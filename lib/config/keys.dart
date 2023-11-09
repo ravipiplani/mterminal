@@ -3,8 +3,8 @@ class Keys {
 
   static const ddMMyyyy = 'dd/MM/yyyy';
   static const ddMMMMy = 'dd MMMM, y';
-  static const ddMMMMyHma = 'dd MMMM, y H:m a';
-  static const ddMMMMyHmsa = 'dd MMMM, y H:m:s a';
+  static const ddMMMMyHma = 'dd MMMM, y HH:mm a';
+  static const ddMMMMyHmsa = 'dd MMMM, y HH:mm:ss a';
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';

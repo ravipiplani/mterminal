@@ -41,7 +41,7 @@ class _BasicExampleState extends State<BasicExample> {
       rows: terminal.viewHeight,
     );
 
-    pty.output.cast<List<int>>().transform(Utf8Decoder()).listen(terminal.write);
+    pty.output.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
 
     pty.exitCode.then((code) {
       terminal.write('the process exited with exit code $code');

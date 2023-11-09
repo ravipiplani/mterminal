@@ -5,6 +5,7 @@ import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/host.dart';
 import '../utilities/db.dart';
+import '../utilities/preferences.dart';
 import 'api_client.dart';
 import 'credential_service.dart';
 import 'tag_service.dart';
@@ -15,6 +16,7 @@ class HostService {
   final _credentialService = CredentialService();
   final _tagService = TagService();
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
+  final _teamId = Preferences.getInt(Keys.selectedTeamId);
 
   Future<List<Host>> get({bool includeDeleted = false, bool onRemote = false}) async {
     var hosts = [];
@@ -23,9 +25,9 @@ class HostService {
       hosts = response.data[Keys.results] as List;
     } else {
       if (includeDeleted) {
-        hosts = await _database.query(_table);
+        hosts = await _database.query(_table, where: 'team_id = ?', whereArgs: [_teamId]);
       } else {
-        hosts = await _database.query(_table, where: 'deleted_at is ?', whereArgs: [null]);
+        hosts = await _database.query(_table, where: 'team_id = ? and deleted_at is ?', whereArgs: [_teamId, null]);
       }
       hosts = await _enrichHosts(hosts as List<Map<String, dynamic>>);
     }
@@ -44,6 +46,7 @@ class HostService {
       final response = await _client.post(Endpoint.hosts, data: details);
       hostData = response.data as Map<String, dynamic>;
     } else {
+      details[Keys.teamId] = _teamId;
       final hostId = await _database.insert(
         _table,
         details,

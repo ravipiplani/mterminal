@@ -34,15 +34,15 @@ class AuthenticationService {
       await Preferences.setString(Keys.accessToken, data[Keys.access]);
       await Preferences.setString(Keys.refreshToken, data[Keys.refresh]);
 
+      // get user
+      await UserService().me();
+
       // update device info
       if (!kIsWeb) {
         final deviceData = await Helper.deviceInfo();
         deviceData.addAll({Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: data[Keys.refresh]});
         await AppDeviceService().update(data: deviceData);
       }
-
-      // get user
-      await UserService().me();
 
       // sync user data
       await MTerminalSync.start;
