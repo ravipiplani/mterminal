@@ -12,9 +12,10 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       firstName: json['first_name'] as String,
       lastName: json['last_name'] as String,
       email: json['email'] as String,
-      teams: (json['teams'] as List<dynamic>)
-          .map((e) => Team.fromJson(e as Map<String, dynamic>))
-          .toList(),
+      teams: (json['teams'] as List<dynamic>?)
+              ?.map((e) => Team.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
       isEmailVerified: json['is_email_verified'] as bool,
     );
 

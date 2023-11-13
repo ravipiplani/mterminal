@@ -41,5 +41,6 @@ class CredentialService {
     const uuid = Uuid();
     await _database.update(_table, {Keys.name: uuid.v4(), Keys.deletedAt: DateFormat('y-MM-dd HH:mm:ss').format(DateTime.now())},
         where: 'id = ?', whereArgs: [id]);
+    await _database.update('hosts', {Keys.credentialId: null}, where: 'credential_id = ?', whereArgs: [id]);
   }
 }

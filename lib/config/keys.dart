@@ -79,4 +79,7 @@ class Keys {
   static const isDockPinned = 'is_dock_pinned';
   static const selectedTeamId = 'selected_team_id';
   static const teamId = 'team_id';
+  static const teamUsers = 'team_users';
+  static const roleLabel = 'role_label';
+  static const createdAt = 'created_at';
 }

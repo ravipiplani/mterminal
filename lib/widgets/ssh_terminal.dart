@@ -181,11 +181,11 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
                 children: [
                   Text(
                     widget.host?.name ?? '',
-                    style: Theme.of(context).textTheme.displaySmall,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Text(
                     'No credentials are mapped to this host. Update credential to connect.',
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Theme.of(context).colorScheme.error),
                   ),
                   SizedBox(height: Device.margin(context)),
                   FilledButton.tonal(

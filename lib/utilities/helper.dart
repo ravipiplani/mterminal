@@ -158,6 +158,8 @@ class Helper {
     ));
     appProvider.selectedTerminal = key;
     appProvider.selectedNavigationRailIndex = null;
+    appProvider.isDockPinned = false;
+    appProvider.isDockHidden = true;
     return true;
   }
 

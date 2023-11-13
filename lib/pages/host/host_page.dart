@@ -39,6 +39,12 @@ class _HostPageState extends State<HostPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    _refresh();
+    super.didChangeDependencies();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -73,7 +79,7 @@ class _HostPageState extends State<HostPage> {
                     width: Device.isMobile(context) ? Device.width(context) : null,
                     barrierDismissible: true,
                     withCloseControll: false,
-                    body: AddHost(callback: _refresh));
+                    body: AddHost(callback: _addHostCallback));
               },
               label: const Text('Add Host'),
               icon: const Icon(Icons.add),
@@ -135,7 +141,7 @@ class _HostPageState extends State<HostPage> {
                                                     width: Device.isMobile(context) ? Device.width(context) : null,
                                                     barrierDismissible: true,
                                                     withCloseControll: false,
-                                                    body: AddHost(host: host, callback: _refresh));
+                                                    body: AddHost(host: host, callback: _addHostCallback));
                                               },
                                               icon: Icon(
                                                 Icons.edit,
@@ -168,7 +174,11 @@ class _HostPageState extends State<HostPage> {
     return hosts;
   }
 
-  void _refresh(Host host) {
+  void _addHostCallback(Host host) {
+    _refresh();
+  }
+
+  void _refresh() {
     setState(() {
       _futureHosts = _getHosts();
     });

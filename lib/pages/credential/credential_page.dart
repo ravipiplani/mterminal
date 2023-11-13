@@ -18,6 +18,7 @@ import '../../config/constants.dart';
 import '../../config/images.dart';
 import '../../config/keys.dart';
 import '../../config/lottie_files.dart';
+import '../../config/svgs.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../models/secure_share.dart';
@@ -30,6 +31,7 @@ import '../../utilities/crypto.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/button_loader.dart';
+import '../../widgets/info_card.dart';
 import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/title_card.dart';
 import 'add_credential.dart';
@@ -80,11 +82,12 @@ class _CredentialPageState extends State<CredentialPage> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                    return Center(
-                        child: Image(
-                      image: const AssetImage(Images.secureFiles),
-                      width: Device.grid(context) * (Device.isDesktop(context) ? 2 : 4),
-                    ));
+                    return const Center(
+                      child: InfoCard(
+                        svg: SVGS.secureFiles,
+                        description: 'Add your server access keys here.'
+                      ),
+                    );
                   }
                   _credentials = snapshot.data!;
                   return SingleChildScrollView(

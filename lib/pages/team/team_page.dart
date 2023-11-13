@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:get/get.dart';
 
-import '../../config/keys.dart';
 import '../../layout/device.dart';
-import '../../models/app_device.dart';
-import '../../reactive/blocs/app_device/app_device_bloc.dart';
+import '../../models/team.dart';
+import '../../models/team_user.dart';
+import '../../reactive/blocs/team/team_bloc.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/title_card.dart';
@@ -18,9 +18,13 @@ class TeamPage extends StatefulWidget {
 }
 
 class _TeamPageState extends State<TeamPage> {
+  late Team _selectedTeam;
+  late bool _canDeleteAdminUser;
+
   @override
   void initState() {
-    BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
+    _selectedTeam = GetMterminal.selectedTeam();
+    BlocProvider.of<TeamBloc>(context).add(GetTeamEvent(teamId: _selectedTeam.id));
     super.initState();
   }
 
@@ -47,7 +51,7 @@ class _TeamPageState extends State<TeamPage> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Chip(
-                    label: Text(GetMterminal.selectedTeam().name),
+                    label: Text(_selectedTeam.name),
                   ),
                   IconButton(
                     onPressed: () {
@@ -55,26 +59,36 @@ class _TeamPageState extends State<TeamPage> {
                     },
                     icon: const Icon(Icons.change_circle_outlined),
                     tooltip: 'Change Team',
-                  )
+                  ),
+                  const Spacer(),
+                  TextButton.icon(onPressed: () {}, icon: const Icon(Icons.add), label: const Text('Create Team'))
                 ],
               ),
               SizedBox(height: Device.margin(context)),
               TitleCard(
                   title: 'Team',
-                  child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
-                    final devices = <AppDevice>[];
-                    if (state is AppDevicesRetrievedState) {
-                      devices.addAll(state.appDevices);
+                  child: BlocBuilder<TeamBloc, TeamState>(builder: (context, state) {
+                    final teamUsers = <TeamUser>[];
+                    if (state is TeamRetrievedState) {
+                      teamUsers.addAll(state.team.teamUsers);
+                      _canDeleteAdminUser = teamUsers.where((teamUser) => teamUser.role == Role.admin).length > 1;
                     }
                     return ListView(
                         shrinkWrap: true,
                         padding: EdgeInsets.all(Device.margin(context)),
-                        children: devices
-                            .map((device) => ListTile(
+                        children: teamUsers
+                            .map((teamUser) {
+                              return ListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  title: Text(device.name),
-                                  subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                                ))
+                                  title: Text(teamUser.user.fullName.capitalize ?? 'Name'),
+                                  subtitle: Text(teamUser.roleLabel),
+                                  trailing: IconButton(
+                                    icon: const Icon(Icons.delete),
+                                    onPressed: _canDeleteAdminUser ? () {} : null,
+                                    tooltip: _canDeleteAdminUser ? null : 'You cannot delete the only Admin user.',
+                                  ),
+                                );
+                            })
                             .toList());
                   })),
             ],

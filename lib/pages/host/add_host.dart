@@ -189,7 +189,7 @@ class _AddHostState extends State<AddHost> {
   void _goBack() {
     Get.back();
     if (widget.callback != null) {
-      widget.callback!(widget.host ?? _host);
+      widget.callback!(_host);
     }
   }
 
@@ -234,9 +234,7 @@ class _AddHostState extends State<AddHost> {
   }
 
   void _refresh() {
-    setState(() {
-      _futureCredentials = _getCredentials();
-      _futureTags = _getTags();
-    });
+    _futureCredentials = _getCredentials();
+    _futureTags = _getTags();
   }
 }

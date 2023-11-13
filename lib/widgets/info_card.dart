@@ -23,7 +23,7 @@ class InfoCard extends StatelessWidget {
               padding: EdgeInsets.all(Device.margin(context) * 2),
               child: SvgPicture.asset(
                 svg,
-                width: Device.column(context) * 3,
+                width: Device.column(context) * 2,
               ),
             ),
           ),

@@ -27,11 +27,16 @@ class User {
   @JsonKey(name: Keys.lastName)
   final String lastName;
   final String email;
+  @JsonKey(defaultValue: [])
   final List<Team> teams;
   @JsonKey(name: Keys.isEmailVerified)
   final bool isEmailVerified;
 
   Map<String, dynamic> toJson() => _$UserToJson(this);
+
+  String get fullName {
+    return '$firstName $lastName';
+  }
 
   @override
   String toString() {

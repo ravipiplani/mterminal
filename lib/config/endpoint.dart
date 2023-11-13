@@ -41,4 +41,7 @@ class Endpoint {
 
   static const secureShares = '/secure_shares/';
   static const secureShare = '/secure_shares/:id/';
+
+  static const teams = '/teams/';
+  static const team = '/teams/:id/';
 }
