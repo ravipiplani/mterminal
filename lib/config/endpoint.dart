@@ -21,6 +21,7 @@ class Endpoint {
   static const changePassword = '/users/:id/change_password/';
   static const changeEmail = '/users/:id/change_email/';
   static const resendVerificationLink = '/users/:id/resend_verification_link/';
+  static const roles = '/users/roles/';
 
   static const transactions = '/transactions/';
   static const transactionsCreateOrder = '/transactions/create_order/';
@@ -44,4 +45,7 @@ class Endpoint {
 
   static const teams = '/teams/';
   static const team = '/teams/:id/';
+  static const inviteUser = '/teams/:id/invite_user/';
+  static const cancelInvite = '/teams/:id/cancel_invite/';
+  static const acceptInvite = '/teams/join_team/';
 }

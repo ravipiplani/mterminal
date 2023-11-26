@@ -1,12 +1,12 @@
 part of 'team_bloc.dart';
 
 abstract class TeamState {
-  TeamState();
+  const TeamState();
 }
 
 class UninitializedState extends TeamState {}
 
-//Retrieve Team
+// Retrieve Team
 class RetrievingTeamState extends TeamState {}
 
 class TeamRetrievedState extends TeamState {
@@ -25,7 +25,7 @@ class RetrievingTeamErrorState extends TeamState {
   List<Object> get props => [message];
 }
 
-//Update Team
+// Update Team
 class UpdatingTeamState extends TeamState {}
 
 class TeamUpdatedState extends TeamState {
@@ -38,6 +38,63 @@ class TeamUpdatedState extends TeamState {
 
 class UpdatingTeamErrorState extends TeamState {
   UpdatingTeamErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+// Invite User
+class InvitingUserState extends TeamState {}
+
+class UserInvitedState extends TeamState {
+  UserInvitedState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class InvitingUserErrorState extends TeamState {
+  InvitingUserErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+// Cancel Invite
+class CancellingInviteState extends TeamState {}
+
+class InviteCancelledState extends TeamState {
+  InviteCancelledState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class CancellingInviteErrorState extends TeamState {
+  CancellingInviteErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+// Accept Team Invite
+class AcceptingTeamInviteState extends TeamState {}
+
+class TeamInviteAcceptedState extends TeamState {
+  TeamInviteAcceptedState({required this.isSignedUp});
+
+  final bool isSignedUp;
+
+  List<Object> get props => [isSignedUp];
+}
+
+class AcceptingTeamInviteErrorState extends TeamState {
+  AcceptingTeamInviteErrorState({required this.message});
 
   final String message;
 

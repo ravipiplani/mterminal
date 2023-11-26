@@ -19,7 +19,9 @@ class UserService {
       final data = response.data as Map<String, dynamic>;
       final user = User.fromJson(data);
       await Preferences.setString(Keys.user, jsonEncode(data));
-      await Preferences.setInt(Keys.selectedTeamId, user.teams.first.id);
+      if (Preferences.getInt(Keys.selectedTeamId) == null) {
+        await Preferences.setInt(Keys.selectedTeamId, user.teams.first.id);
+      }
       return User.fromJson(data);
     } on DioException catch (e) {
       throw ApiException(e.message);
@@ -45,6 +47,16 @@ class UserService {
   Future<void> resendVerificationLink({required int userId}) async {
     try {
       await _client.post(Endpoint.resendVerificationLink.replaceAll(':id', userId.toString()));
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> roles() async {
+    try {
+      final response = await _client.get(Endpoint.roles);
+      final data =  response.data as List;
+      return data.map((e) => e as Map<String, dynamic>).toList();
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

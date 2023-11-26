@@ -8,9 +8,11 @@ part of 'user.dart';
 
 User _$UserFromJson(Map<String, dynamic> json) => User(
       id: json['id'] as int,
-      lastLogin: DateTime.parse(json['last_login'] as String),
-      firstName: json['first_name'] as String,
-      lastName: json['last_name'] as String,
+      lastLogin: json['last_login'] == null
+          ? null
+          : DateTime.parse(json['last_login'] as String),
+      firstName: json['first_name'] as String?,
+      lastName: json['last_name'] as String?,
       email: json['email'] as String,
       teams: (json['teams'] as List<dynamic>?)
               ?.map((e) => Team.fromJson(e as Map<String, dynamic>))
@@ -21,7 +23,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'id': instance.id,
-      'last_login': instance.lastLogin.toIso8601String(),
+      'last_login': instance.lastLogin?.toIso8601String(),
       'first_name': instance.firstName,
       'last_name': instance.lastName,
       'email': instance.email,

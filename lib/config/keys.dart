@@ -80,6 +80,13 @@ class Keys {
   static const selectedTeamId = 'selected_team_id';
   static const teamId = 'team_id';
   static const teamUsers = 'team_users';
+  static const teamInvites = 'team_invites';
   static const roleLabel = 'role_label';
   static const createdAt = 'created_at';
+  static const role = 'role';
+  static const id = 'id';
+  static const label = 'label';
+  static const isSignedUp = 'is_signed_up';
+  static const teamInviteId = 'team_invite_id';
+  static const iid = 'iid';
 }

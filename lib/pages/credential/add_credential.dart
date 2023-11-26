@@ -12,7 +12,6 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../services/credential_service.dart';
-import '../../services/host_service.dart';
 import '../../utilities/get_mterminal.dart';
 
 class AddCredential extends StatefulWidget {

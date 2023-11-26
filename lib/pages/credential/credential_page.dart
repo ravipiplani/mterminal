@@ -15,7 +15,6 @@ import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:path/path.dart' as path;
 
 import '../../config/constants.dart';
-import '../../config/images.dart';
 import '../../config/keys.dart';
 import '../../config/lottie_files.dart';
 import '../../config/svgs.dart';
@@ -83,10 +82,7 @@ class _CredentialPageState extends State<CredentialPage> {
                   }
                   if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
                     return const Center(
-                      child: InfoCard(
-                        svg: SVGS.secureFiles,
-                        description: 'Add your server access keys here.'
-                      ),
+                      child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
                     );
                   }
                   _credentials = snapshot.data!;

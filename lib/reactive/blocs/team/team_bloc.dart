@@ -12,6 +12,9 @@ class TeamBloc extends Bloc<TeamEvent, TeamState> {
   TeamBloc() : super(UninitializedState()) {
     on<GetTeamEvent>(_onGetTeamEvent);
     on<UpdateTeamEvent>(_onUpdateTeamEvent);
+    on<InviteUserEvent>(_onInviteUserEvent);
+    on<CancelInviteEvent>(_onCancelInviteEvent);
+    on<AcceptTeamInviteEvent>(_onAcceptInviteEvent);
   }
 
   final _teamService = TeamService();
@@ -35,6 +38,36 @@ class TeamBloc extends Bloc<TeamEvent, TeamState> {
       emit(TeamUpdatedState(team: team));
     } on Exception catch (e) {
       emit(UpdatingTeamErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onInviteUserEvent(InviteUserEvent event, Emitter<TeamState> emit) async {
+    emit(InvitingUserState());
+    try {
+      final message = await _teamService.inviteUser(id: event.teamId, email: event.email, role: event.role);
+      emit(UserInvitedState(message: message));
+    } on Exception catch (e) {
+      emit(InvitingUserErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onCancelInviteEvent(CancelInviteEvent event, Emitter<TeamState> emit) async {
+    emit(CancellingInviteState());
+    try {
+      final message = await _teamService.cancelInvite(id: event.teamId, teamInviteId: event.teamInviteId);
+      emit(InviteCancelledState(message: message));
+    } on Exception catch (e) {
+      emit(CancellingInviteErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onAcceptInviteEvent(AcceptTeamInviteEvent event, Emitter<TeamState> emit) async {
+    emit(AcceptingTeamInviteState());
+    try {
+      final isSignedUp = await _teamService.acceptInvite(iid: event.iid, uid: event.uid, token: event.token);
+      emit(TeamInviteAcceptedState(isSignedUp: isSignedUp));
+    } on Exception catch (e) {
+      emit(AcceptingTeamInviteErrorState(message: e.toString()));
     }
   }
 }

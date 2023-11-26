@@ -15,6 +15,10 @@ Team _$TeamFromJson(Map<String, dynamic> json) => Team(
               ?.map((e) => TeamUser.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
+      teamInvites: (json['team_invites'] as List<dynamic>?)
+              ?.map((e) => TeamInvite.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$TeamToJson(Team instance) => <String, dynamic>{
@@ -22,4 +26,5 @@ Map<String, dynamic> _$TeamToJson(Team instance) => <String, dynamic>{
       'name': instance.name,
       'active_license': instance.activeLicense,
       'team_users': instance.teamUsers,
+      'team_invites': instance.teamInvites,
     };

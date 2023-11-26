@@ -8,6 +8,7 @@ import '../../utilities/preferences.dart';
 
 void showTeamChangeDialog(BuildContext context) {
   final selectedTeam = GetMterminal.selectedTeam();
+  print(selectedTeam);
   showDialog(
       context: context,
       builder: (context) {
@@ -23,7 +24,7 @@ void showTeamChangeDialog(BuildContext context) {
                 final isSelected = team.id == selectedTeam.id;
                 return ListTile(
                     title: Text(team.name),
-                    trailing: const Icon(Icons.done),
+                    trailing: isSelected ? const Icon(Icons.done) : null,
                     selected: isSelected,
                     onTap: () {
                       if (!isSelected) {

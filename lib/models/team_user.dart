@@ -1,17 +1,10 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import '../config/keys.dart';
-import 'license.dart';
+import 'role_type.dart';
 import 'user.dart';
 
 part 'team_user.g.dart';
-
-enum Role {
-  @JsonValue(1)
-  admin,
-  @JsonValue(2)
-  developer
-}
 
 @JsonSerializable()
 class TeamUser {
@@ -20,7 +13,7 @@ class TeamUser {
   factory TeamUser.fromJson(Map<String, dynamic> json) => _$TeamUserFromJson(json);
 
   final User user;
-  final Role role;
+  final RoleType role;
   @JsonKey(name: Keys.roleLabel)
   final String roleLabel;
   @JsonKey(name: Keys.createdAt)

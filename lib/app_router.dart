@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import 'config/keys.dart';
+import 'pages/auth/accept_team_invite_page.dart';
 import 'pages/auth/auto_login_page.dart';
 import 'pages/auth/email_verification_page.dart';
 import 'pages/auth/login_page.dart';
@@ -32,6 +33,7 @@ class AppRouter {
   static const authEmailVerificationPageRoute = '/auth/email_verification';
   static const authResetPasswordLinkPageRoute = '/auth/reset_password_link';
   static const authResetPasswordPageRoute = '/auth/reset_password';
+  static const authTeamInvitePageRoute = '/auth/team_invite';
 
   static const unprotectedRoutes = [authLoginPageRoute, authSignupPageRoute, authSignupSuccessPageRoute];
 }
@@ -95,6 +97,14 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         return _redirectToHome();
       }
       return _getPageRoute(ResetPasswordPage(uid: uid, token: token), settings);
+    case AppRouter.authTeamInvitePageRoute:
+      final iid = getQueryParam(Keys.iid);
+      final uid = getQueryParam(Keys.uid);
+      final token = getQueryParam(Keys.token);
+      if (iid == null || uid == null || token == null) {
+        return _redirectToHome();
+      }
+      return _getPageRoute(AcceptTeamInvitePage(iid: iid, uid: uid, token: token), settings);
     default:
       return _redirectToHome();
   }

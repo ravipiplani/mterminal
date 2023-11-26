@@ -9,9 +9,9 @@ part 'user.g.dart';
 class User {
   User({
     required this.id,
-    required this.lastLogin,
-    required this.firstName,
-    required this.lastName,
+    this.lastLogin,
+    this.firstName,
+    this.lastName,
     required this.email,
     required this.teams,
     required this.isEmailVerified
@@ -21,11 +21,11 @@ class User {
 
   final int id;
   @JsonKey(name: Keys.lastLogin)
-  final DateTime lastLogin;
+  final DateTime? lastLogin;
   @JsonKey(name: Keys.firstName)
-  final String firstName;
+  final String? firstName;
   @JsonKey(name: Keys.lastName)
-  final String lastName;
+  final String? lastName;
   final String email;
   @JsonKey(defaultValue: [])
   final List<Team> teams;
