@@ -49,3 +49,11 @@ class AcceptTeamInviteEvent extends TeamEvent {
 
   List<Object> get props => [iid, uid, token];
 }
+
+class CreateTeamEvent extends TeamEvent {
+  CreateTeamEvent({required this.name});
+
+  final String name;
+
+  List<Object> get props => [name];
+}

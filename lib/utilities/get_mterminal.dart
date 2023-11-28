@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../config/keys.dart';
+import '../models/alert.dart';
 import '../models/license.dart';
 import '../models/release_info.dart';
 import '../models/team.dart';
@@ -51,5 +52,13 @@ class GetMterminal {
     }
 
     return ReleaseInfo.fromJson(releaseInfoData.first);
+  }
+
+  static List<Alert> alerts() {
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    final alerts = jsonDecode(remoteConfig.getString(Keys.alerts)) as List;
+
+    final a = alerts.map((e) => Alert.fromJson(e)).toList();
+    return a.where((element) => element.expiryAt == null || element.expiryAt!.isAfter(DateTime.now())).toList();
   }
 }

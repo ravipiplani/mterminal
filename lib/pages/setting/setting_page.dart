@@ -6,7 +6,9 @@ import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/analytics.dart';
+import '../../utilities/get_mterminal.dart';
 import '../../widgets/app_update_card.dart';
+import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/plan_upgrade_card.dart';
@@ -114,6 +116,21 @@ class _SettingPageState extends State<SettingPage> {
             SizedBox(height: Device.margin(context)),
             Logo(onlyIcon: Device.isMobile(context)),
             SizedBox(height: Device.margin(context)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Chip(
+                  label: Text(GetMterminal.selectedTeam().name),
+                ),
+                IconButton(
+                  onPressed: () {
+                    showTeamChangeDialog(context);
+                  },
+                  icon: const Icon(Icons.change_circle_outlined),
+                  tooltip: 'Change Team',
+                )
+              ],
+            ),
             const AppUpdateCard(),
             Padding(
               padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),

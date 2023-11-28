@@ -89,4 +89,5 @@ class Keys {
   static const isSignedUp = 'is_signed_up';
   static const teamInviteId = 'team_invite_id';
   static const iid = 'iid';
+  static const alerts = 'alerts';
 }

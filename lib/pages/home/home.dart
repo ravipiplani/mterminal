@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
@@ -61,6 +63,8 @@ class _HomeState extends State<Home> {
                 if (context.watch<AppProvider>().isLoggedIn) const PlanUpgradeCard() else const LoginCard(),
                 SizedBox(height: Device.margin(context)),
                 const AppUpdateCard(),
+                SizedBox(height: Device.margin(context)),
+                _alerts
               ],
             ),
           ),
@@ -68,4 +72,20 @@ class _HomeState extends State<Home> {
       ),
     );
   }
+
+  Widget get _alerts => ListView(
+        shrinkWrap: true,
+        children: GetMterminal.alerts()
+            .map((alert) => Card(
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.notifications_active,
+                      color: alert.priorityColor,
+                    ),
+                    title: Text(alert.title),
+                    subtitle: Text(DateFormat(Keys.ddMMMMyHma).format(alert.createdAt)),
+                  ),
+                ))
+            .toList(),
+      );
 }

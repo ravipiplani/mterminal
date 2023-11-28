@@ -15,6 +15,7 @@ class TeamBloc extends Bloc<TeamEvent, TeamState> {
     on<InviteUserEvent>(_onInviteUserEvent);
     on<CancelInviteEvent>(_onCancelInviteEvent);
     on<AcceptTeamInviteEvent>(_onAcceptInviteEvent);
+    on<CreateTeamEvent>(_onCreateTeamEvent);
   }
 
   final _teamService = TeamService();
@@ -68,6 +69,16 @@ class TeamBloc extends Bloc<TeamEvent, TeamState> {
       emit(TeamInviteAcceptedState(isSignedUp: isSignedUp));
     } on Exception catch (e) {
       emit(AcceptingTeamInviteErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onCreateTeamEvent(CreateTeamEvent event, Emitter<TeamState> emit) async {
+    emit(CreatingTeamState());
+    try {
+      final team = await _teamService.create(name: event.name);
+      emit(TeamCreatedState(team: team));
+    } on Exception catch (e) {
+      emit(CreatingTeamErrorState(message: e.toString()));
     }
   }
 }

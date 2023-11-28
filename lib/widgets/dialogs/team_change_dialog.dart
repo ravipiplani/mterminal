@@ -8,7 +8,6 @@ import '../../utilities/preferences.dart';
 
 void showTeamChangeDialog(BuildContext context) {
   final selectedTeam = GetMterminal.selectedTeam();
-  print(selectedTeam);
   showDialog(
       context: context,
       builder: (context) {

@@ -2,30 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
 import '../../app_router.dart';
-import '../../config/endpoint.dart';
-import '../../config/keys.dart';
 import '../../layout/device.dart';
-import '../../models/app_device.dart';
-import '../../models/license.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/user_service.dart';
-import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/helper.dart';
-import '../../utilities/mterminal_sync.dart';
-import '../../utilities/preferences.dart';
 import '../../widgets/button_loader.dart';
-import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/installers.dart';
-import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
 import 'change_email.dart';
 import 'change_password.dart';
@@ -40,14 +29,12 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
-  late License _license;
   late Future<User> _futureUser;
 
   @override
   void initState() {
     try {
       _user = GetMterminal.user();
-      _license = GetMterminal.activeLicense();
       BlocProvider.of<AppDeviceBloc>(context).add(GetAppDevicesEvent());
     } on Exception {
       _user = null;
@@ -89,59 +76,11 @@ class _AccountPageState extends State<AccountPage> {
               SizedBox(height: Device.margin(context)),
               const Installers(),
             ],
-            SizedBox(height: Device.margin(context)),
-            _devicesView,
-            if (!kIsWeb && _license.subscriptionPlan.costPerMonth != 0) ...[SizedBox(height: Device.margin(context)), _syncCard]
           ],
         ),
       ),
     );
   }
-
-  Widget get _syncCard => TitleCard(
-      title: 'Sync',
-      child: ValueListenableBuilder(
-          valueListenable: MTerminalSync.syncInfo,
-          builder: (context, syncInfo, child) {
-            return Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ListTile(
-                        title: const Text('To seamlessly share the hosts with your team, sync your data with cloud.'),
-                        subtitle: Text(syncInfo.status == SyncStatus.failed
-                            ? 'Last sync failed.'
-                            : syncInfo.status == SyncStatus.completed
-                                ? 'Last synced on: ${DateFormat(Keys.ddMMMMyHmsa).format(syncInfo.lastSyncedOn!)}'
-                                : 'Not synced yet'),
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                      SizedBox(height: Device.margin(context)),
-                      FilledButton.tonal(
-                          onPressed: syncInfo.status == SyncStatus.inProgress
-                              ? null
-                              : () {
-                                  MTerminalSync.start;
-                                },
-                          child: Text(syncInfo.status == SyncStatus.inProgress ? 'Syncing...' : 'Sync Now')),
-                    ],
-                  ),
-                ),
-                if (syncInfo.status == SyncStatus.inProgress)
-                  const Column(
-                    children: [CircularProgressIndicator(), Text('Syncing...')],
-                  )
-                else
-                  Icon(
-                    Icons.sync,
-                    size: 72,
-                    color: Theme.of(context).colorScheme.primary,
-                  )
-              ],
-            );
-          }));
 
   Widget get _licenseView {
     return TitleCard(
@@ -151,35 +90,6 @@ class _AccountPageState extends State<AccountPage> {
         children: [
           Row(
             children: [
-              ActionChip(
-                onPressed: () {
-                  showDialog(
-                      context: context,
-                      builder: (context) {
-                        return Dialog(
-                            child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            PricingCard(
-                                showPrice: false,
-                                planName: _license.subscriptionPlan.name,
-                                planCostDisplay: _license.subscriptionPlan.planCostDisplay,
-                                helpText1: _license.subscriptionPlan.helpText1,
-                                helpText2: _license.subscriptionPlan.helpText2,
-                                buttonText: 'Active',
-                                description: _license.subscriptionPlan.description,
-                                features: _license.subscriptionPlan.features),
-                            Padding(
-                              padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
-                              child: FilledButton(onPressed: Get.back, child: const Text('OK')),
-                            )
-                          ],
-                        ));
-                      });
-                },
-                label: Text(_license.subscriptionPlan.name),
-              ),
-              const Spacer(),
               BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
                 if (state is LoggedOutState) {
                   context.read<AppProvider>().selectedNavigationRailIndex = 0;
@@ -195,24 +105,7 @@ class _AccountPageState extends State<AccountPage> {
                 );
               })
             ],
-          ),
-          SizedBox(height: Device.margin(context)),
-          if (GetMterminal.isLightCustomer)
-            FilledButton(
-                onPressed: () {
-                  Analytics.logButton(name: 'Upgrade');
-                  if (kIsWeb) {
-                    Get.toNamed(AppRouter.pricingPageRoute);
-                  } else {
-                    showPricingRedirectionDialog(context);
-                    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                    Helper.openUrl(url: uri.toString());
-                  }
-                },
-                child: const Text('Upgrade'))
-          else
-            Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate!)}'),
+          )
         ],
       ),
     );
@@ -270,26 +163,6 @@ class _AccountPageState extends State<AccountPage> {
             )
           ],
         ));
-  }
-
-  Widget get _devicesView {
-    return TitleCard(
-        title: 'Devices',
-        child: BlocBuilder<AppDeviceBloc, AppDeviceState>(builder: (context, state) {
-          final devices = <AppDevice>[];
-          if (state is AppDevicesRetrievedState) {
-            devices.addAll(state.appDevices);
-          }
-          return ListView(
-              shrinkWrap: true,
-              children: devices
-                  .map((device) => ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(device.name),
-                        subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                      ))
-                  .toList());
-        }));
   }
 
   void _logOut() {

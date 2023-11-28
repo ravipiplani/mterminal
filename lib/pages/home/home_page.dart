@@ -8,14 +8,9 @@ import '../../reactive/providers/app_provider.dart';
 import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/installers.dart';
 import '../../widgets/ssh_terminal.dart';
-import '../code_pilot/code_pilot_page.dart';
-import '../database/database_page.dart';
+import '../features/features_page.dart';
 import '../host/host_page.dart';
-import '../http/http_page.dart';
-import '../project/project_page.dart';
 import '../setting/setting_page.dart';
-import '../sftp/sftp_page.dart';
-import '../shortcut/shortcut_page.dart';
 import 'home.dart';
 import 'installer_view.dart';
 
@@ -41,13 +36,21 @@ class _HomePageState extends State<HomePage> {
   final _toolsNavigationItems = <ToolNavigationItem>[
     ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
     ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
-    ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
-    ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
-    ToolNavigationItem(key: 'database', icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
-    ToolNavigationItem(key: 'http', icon: const Icon(Icons.network_ping), label: 'HTTP'),
-    ToolNavigationItem(key: 'projects', icon: const Icon(Icons.branding_watermark), label: 'PROJECTS'),
-    ToolNavigationItem(key: 'code_pilot', icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
+    // ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
+    // ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
+    // ToolNavigationItem(key: 'database', icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
+    // ToolNavigationItem(key: 'http', icon: const Icon(Icons.network_ping), label: 'HTTP'),
+    // ToolNavigationItem(key: 'projects', icon: const Icon(Icons.branding_watermark), label: 'PROJECTS'),
+    // ToolNavigationItem(key: 'code_pilot', icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
     ToolNavigationItem(key: 'settings', icon: const Icon(Icons.settings), label: 'SETTINGS'),
+    ToolNavigationItem(
+        key: 'coming_soon',
+        icon: const Icon(
+          Icons.timer,
+          color: Colors.green,
+        ),
+        label: 'COMING SOON',
+        color: Colors.amber),
   ];
   late List<Widget> _tools;
   late SSHTerminal _terminal;
@@ -61,13 +64,14 @@ class _HomePageState extends State<HomePage> {
     _tools = [
       const Home(),
       isWeb ? installerView : const HostPage(),
-      isWeb ? installerView : const ShortcutPage(),
-      isWeb ? installerView : const SFTPPage(),
-      isWeb ? installerView : const DatabasePage(),
-      const HTTPPage(),
-      const ProjectPage(),
-      const CodePilotPage(),
+      // isWeb ? installerView : const ShortcutPage(),
+      // isWeb ? installerView : const SFTPPage(),
+      // isWeb ? installerView : const DatabasePage(),
+      // const HTTPPage(),
+      // const ProjectPage(),
+      // const CodePilotPage(),
       const SettingPage(),
+      const FeaturesPage()
     ];
     super.initState();
   }
@@ -184,7 +188,7 @@ class _HomePageState extends State<HomePage> {
               duration: const Duration(milliseconds: 400),
               curve: Curves.linearToEaseOut,
               decoration: BoxDecoration(
-                  color: tool.color?.withOpacity(0.7) ?? Theme.of(context).colorScheme.primaryContainer.withOpacity(isSelected ? 1 : 0.4),
+                  color: Theme.of(context).colorScheme.primaryContainer.withOpacity(isSelected ? 1 : 0.4),
                   borderRadius: const BorderRadius.all(Radius.circular(8))),
               child: tool.icon,
             ),

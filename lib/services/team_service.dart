@@ -11,6 +11,19 @@ import 'api_client.dart';
 class TeamService {
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
 
+  Future<Team> create({required String name}) async {
+    try {
+      final data = {
+        Keys.name: name
+      };
+      final response = await _client.post(Endpoint.teams, data: data);
+      final teamData = response.data as Map<String, dynamic>;
+      return Team.fromJson(teamData);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
   Future<Team> getById({required int id}) async {
     try {
       final response = await _client.get(Endpoint.team.replaceAll(':id', id.toString()));

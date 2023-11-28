@@ -100,3 +100,22 @@ class AcceptingTeamInviteErrorState extends TeamState {
 
   List<Object> get props => [message];
 }
+
+// Create Team
+class CreatingTeamState extends TeamState {}
+
+class TeamCreatedState extends TeamState {
+  TeamCreatedState({required this.team});
+
+  final Team team;
+
+  List<Object> get props => [team];
+}
+
+class CreatingTeamErrorState extends TeamState {
+  CreatingTeamErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
