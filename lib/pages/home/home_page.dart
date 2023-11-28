@@ -7,7 +7,6 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/installers.dart';
-import '../../widgets/ssh_terminal.dart';
 import '../features/features_page.dart';
 import '../host/host_page.dart';
 import '../setting/setting_page.dart';
@@ -53,7 +52,6 @@ class _HomePageState extends State<HomePage> {
         color: Colors.amber),
   ];
   late List<Widget> _tools;
-  late SSHTerminal _terminal;
 
   @override
   void initState() {
