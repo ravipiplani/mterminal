@@ -12,8 +12,9 @@ class SubscriptionPlan {
     required this.description,
     required this.features,
     required this.helpText1,
-    required this.helpText2,
+    this.helpText2,
     required this.costPerMonth,
+    required this.costUnit,
     required this.currency,
   });
 
@@ -26,9 +27,11 @@ class SubscriptionPlan {
   @JsonKey(name: Keys.helpText1)
   final String helpText1;
   @JsonKey(name: Keys.helpText2)
-  final String helpText2;
+  final String? helpText2;
   @JsonKey(name: Keys.costPerMonth)
   final double costPerMonth;
+  @JsonKey(name: Keys.costUnit)
+  final String costUnit;
   final String currency;
 
   Map<String, dynamic> toJson() => _$SubscriptionPlanToJson(this);
@@ -43,6 +46,6 @@ class SubscriptionPlan {
 
   @override
   String toString() {
-    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, currency: $currency}';
+    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, costUnit: $costUnit currency: $currency}';
   }
 }

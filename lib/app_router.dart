@@ -117,5 +117,5 @@ Route<dynamic> _redirectToHome() {
 bool get _isLoggedIn => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isLoggedIn;
 
 PageRoute _getPageRoute(Widget child, RouteSettings settings) {
-  return MaterialPageRoute(builder: (_) => SelectionArea(child: child), settings: RouteSettings(name: settings.name));
+  return MaterialPageRoute(builder: (_) => child, settings: RouteSettings(name: settings.name));
 }

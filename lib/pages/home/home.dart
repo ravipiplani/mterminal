@@ -36,21 +36,21 @@ class _HomeState extends State<Home> {
               children: [
                 if (context.watch<AppProvider>().isLoggedIn) ...[
                   Text('Hi, ${GetMterminal.user().firstName}', style: Theme.of(context).textTheme.headlineSmall),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Chip(
-                        label: Text(GetMterminal.selectedTeam().name),
-                      ),
-                      IconButton(
-                        onPressed: () {
-                          showTeamChangeDialog(context);
-                        },
-                        icon: const Icon(Icons.change_circle_outlined),
-                        tooltip: 'Change Team',
-                      )
-                    ],
-                  ),
+                  // Row(
+                  //   mainAxisAlignment: MainAxisAlignment.center,
+                  //   children: [
+                  //     Chip(
+                  //       label: Text(GetMterminal.selectedTeam().name),
+                  //     ),
+                  //     IconButton(
+                  //       onPressed: () {
+                  //         showTeamChangeDialog(context);
+                  //       },
+                  //       icon: const Icon(Icons.change_circle_outlined),
+                  //       tooltip: 'Change Team',
+                  //     )
+                  //   ],
+                  // ),
                   SizedBox(height: Device.margin(context) * 2),
                 ],
                 const Logo(),

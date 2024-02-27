@@ -87,8 +87,8 @@ class _TeamPageState extends State<TeamPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _teamHeaderView,
-              SizedBox(height: Device.margin(context)),
+              // _teamHeaderView,
+              // SizedBox(height: Device.margin(context)),
               _currentPlanView,
               SizedBox(height: Device.margin(context)),
               _teamMemberView,
@@ -130,7 +130,6 @@ class _TeamPageState extends State<TeamPage> {
   Widget get _currentPlanView => TitleCard(
       title: 'Current Plan',
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           ActionChip(
             onPressed: () {
@@ -141,15 +140,7 @@ class _TeamPageState extends State<TeamPage> {
                         child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        PricingCard(
-                            showPrice: false,
-                            planName: _license.subscriptionPlan.name,
-                            planCostDisplay: _license.subscriptionPlan.planCostDisplay,
-                            helpText1: _license.subscriptionPlan.helpText1,
-                            helpText2: _license.subscriptionPlan.helpText2,
-                            buttonText: 'Active',
-                            description: _license.subscriptionPlan.description,
-                            features: _license.subscriptionPlan.features),
+                        PricingCard(showPrice: false, subscriptionPlan: _license.subscriptionPlan),
                         Padding(
                           padding: EdgeInsets.only(bottom: Device.margin(context) * 2),
                           child: FilledButton(onPressed: Get.back, child: const Text('OK')),
@@ -160,6 +151,7 @@ class _TeamPageState extends State<TeamPage> {
             },
             label: Text(_license.subscriptionPlan.name),
           ),
+          SizedBox(width: Device.margin(context)),
           if (GetMterminal.isLightCustomer)
             ValueListenableBuilder<bool>(
                 valueListenable: _isAdminUser,
@@ -188,13 +180,17 @@ class _TeamPageState extends State<TeamPage> {
 
   Widget get _teamMemberView => TitleCard(
       title: 'Team',
-      child: BlocBuilder<TeamBloc, TeamState>(builder: (context, state) {
+      child: BlocConsumer<TeamBloc, TeamState>(listener: (context, state) {
+        if (state is TeamRetrievedState) {
+          final loggedInUser = state.team.teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
+          _isAdminUser.value = loggedInUser.role == RoleType.admin;
+        }
+      }, builder: (context, state) {
         final teamUsers = <TeamUser>[];
         if (state is TeamRetrievedState) {
           teamUsers.addAll(state.team.teamUsers);
           final loggedInUser = teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
-          _isAdminUser.value = loggedInUser.role == RoleType.admin;
-          _canDeleteAdminUser = _isAdminUser.value && teamUsers.where((teamUser) => teamUser.role == RoleType.admin).length > 1;
+          _canDeleteAdminUser = loggedInUser.role == RoleType.admin && teamUsers.where((teamUser) => teamUser.role == RoleType.admin).length > 1;
         }
         return ListView(
             shrinkWrap: true,
@@ -357,8 +353,7 @@ class _TeamPageState extends State<TeamPage> {
                   await UserService().me();
                   GetMterminal.snackBar(context, content: 'Team created successfully.');
                   Get.back();
-                }
-                else if (state is CreatingTeamErrorState) {
+                } else if (state is CreatingTeamErrorState) {
                   GetMterminal.snackBar(context, content: state.message);
                 }
               },

@@ -14,8 +14,9 @@ SubscriptionPlan _$SubscriptionPlanFromJson(Map<String, dynamic> json) =>
       features:
           (json['features'] as List<dynamic>).map((e) => e as String).toList(),
       helpText1: json['help_text1'] as String,
-      helpText2: json['help_text2'] as String,
+      helpText2: json['help_text2'] as String?,
       costPerMonth: (json['cost_per_month'] as num).toDouble(),
+      costUnit: json['cost_unit'] as String,
       currency: json['currency'] as String,
     );
 
@@ -28,5 +29,6 @@ Map<String, dynamic> _$SubscriptionPlanToJson(SubscriptionPlan instance) =>
       'help_text1': instance.helpText1,
       'help_text2': instance.helpText2,
       'cost_per_month': instance.costPerMonth,
+      'cost_unit': instance.costUnit,
       'currency': instance.currency,
     };

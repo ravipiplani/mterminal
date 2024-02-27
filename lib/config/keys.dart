@@ -33,6 +33,7 @@ class Keys {
   static const helpText1 = 'help_text1';
   static const helpText2 = 'help_text2';
   static const costPerMonth = 'cost_per_month';
+  static const costUnit = 'cost_unit';
   static const results = 'results';
   static const activeLicense = 'active_license';
   static const subscriptionPlan = 'subscription_plan';

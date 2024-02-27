@@ -3,106 +3,124 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 
 import '../app_router.dart';
+import '../config/keys.dart';
 import '../layout/device.dart';
+import '../models/license.dart';
+import '../models/subscription_plan.dart';
 import '../reactive/providers/app_provider.dart';
+import '../utilities/get_mterminal.dart';
 
 class PricingCard extends StatelessWidget {
-  const PricingCard(
-      {super.key,
-      this.showPrice = true,
-      required this.planName,
-      required this.planCostDisplay,
-      required this.helpText1,
-      required this.helpText2,
-      required this.buttonText,
-      required this.description,
-      required this.features,
-      this.color,
-      this.onPressed});
+  const PricingCard({super.key, this.showPrice = true, required this.subscriptionPlan});
 
   final bool showPrice;
-  final String planName;
-  final String planCostDisplay;
-  final String helpText1;
-  final String helpText2;
-  final String buttonText;
-  final String description;
-  final List<String> features;
-  final Color? color;
-  final VoidCallback? onPressed;
+  final SubscriptionPlan subscriptionPlan;
 
   @override
   Widget build(BuildContext context) {
     final watchAppProvider = context.watch<AppProvider>();
+    License? activeLicense;
+    try {
+      activeLicense = GetMterminal.user().teams.first.activeLicense;
+    } on Exception {
+      activeLicense = null;
+    }
+    final isSubscriptionPlanActive = activeLicense != null && activeLicense.subscriptionPlan.id == subscriptionPlan.id;
+    final cardColor = subscriptionPlan.costPerMonth != 0.0 ? Colors.green : null;
+
     return Padding(
       padding: EdgeInsets.all(Device.margin(context) * 2),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            planName,
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall!
-                .copyWith(color: color),
+            subscriptionPlan.description,
+            style: Theme.of(context).textTheme.headlineSmall!.copyWith(color: cardColor),
           ),
           if (showPrice) ...[
-            SizedBox(height: Device.margin(context) * 2),
-            Text(
-              planCostDisplay,
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineMedium!
-                  .copyWith(color: Colors.black),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  subscriptionPlan.planCostDisplay,
+                  style: Theme.of(context).textTheme.displaySmall!.copyWith(color: Colors.black),
+                ),
+                Text(
+                  ' / ${subscriptionPlan.costUnit}',
+                  style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Colors.grey),
+                ),
+              ],
             ),
             SizedBox(height: Device.margin(context) * 2),
             Text(
-              helpText1,
-              style: Theme.of(context).textTheme.bodySmall,
+              subscriptionPlan.helpText1,
+              style: Theme.of(context).textTheme.bodyLarge,
             ),
-            Text(
-              helpText2,
-              style: Theme.of(context).textTheme.bodySmall,
-            )
+            if (subscriptionPlan.helpText2 != null)
+              Text(
+                subscriptionPlan.helpText2!,
+                style: Theme.of(context).textTheme.bodySmall,
+              )
           ],
           SizedBox(height: Device.margin(context)),
           if (watchAppProvider.isLoggedIn)
             FilledButton(
-                onPressed: onPressed,
-                style: FilledButton.styleFrom(backgroundColor: color),
-                child: Text(buttonText))
-          else if (planCostDisplay.toLowerCase() == 'free')
+                onPressed: isSubscriptionPlanActive
+                    ? null
+                    : () {
+                        if (subscriptionPlan.costPerMonth > 0.0) {
+                          Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
+                            Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
+                          });
+                        }
+                      },
+                style: FilledButton.styleFrom(backgroundColor: cardColor),
+                child: Text(isSubscriptionPlanActive ? 'Active' : 'Choose & Activate'))
+          else if (subscriptionPlan.planCostDisplay.toLowerCase() == 'free')
             OutlinedButton(
                 onPressed: () {
                   Get.toNamed(AppRouter.authSignupPageRoute);
                 },
                 child: const Text('Get Started'))
           else
-            ElevatedButton(
+            FilledButton(
                 onPressed: () {
                   Get.toNamed(AppRouter.authSignupPageRoute);
                 },
                 child: const Text('Get Started')),
           SizedBox(height: Device.margin(context) * 2),
-          SizedBox(
-              width:
-                  Device.column(context) * (Device.isDesktop(context) ? 2 : 4),
-              child: Text(
-                description,
-                textAlign: TextAlign.center,
-              )),
-          SizedBox(height: Device.margin(context) * 2),
-          ...features.map((e) {
-            final values = e.split(':');
+          ...subscriptionPlan.features.map((e) {
+            final expandedValues = e.split(';');
+            final isDisabled = expandedValues.length > 1 && expandedValues[1] == 'No';
+            final values = expandedValues[0].split(':');
             return Container(
-              margin: EdgeInsets.only(bottom: Device.margin(context)),
-              child: FilterChip(
-                tooltip: values.length > 1 ? values[1] : null,
-                label: Text(values[0]),
-                selected: true,
-                onSelected: (v) {},
-              ),
-            );
+                margin: EdgeInsets.only(bottom: Device.margin(context)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isDisabled)
+                      const Icon(
+                        Icons.cancel,
+                        color: Colors.red,
+                      )
+                    else
+                      const Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                      ),
+                    SizedBox(width: Device.margin(context) / 2),
+                    Text(values[0]),
+                    if (values.length > 1)
+                      Tooltip(
+                          message: values[1],
+                          child: const Icon(
+                            Icons.info,
+                            color: Colors.grey,
+                          ))
+                  ],
+                ));
           }).toList()
         ],
       ),
