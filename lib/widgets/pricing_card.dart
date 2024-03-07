@@ -9,6 +9,7 @@ import '../models/license.dart';
 import '../models/subscription_plan.dart';
 import '../reactive/providers/app_provider.dart';
 import '../utilities/get_mterminal.dart';
+import 'dialogs/custom_licese_dialog.dart';
 
 class PricingCard extends StatelessWidget {
   const PricingCard({super.key, this.showPrice = true, required this.subscriptionPlan});
@@ -67,17 +68,22 @@ class PricingCard extends StatelessWidget {
           SizedBox(height: Device.margin(context)),
           if (watchAppProvider.isLoggedIn)
             FilledButton(
-                onPressed: isSubscriptionPlanActive
+                onPressed: isSubscriptionPlanActive && !activeLicense.subscriptionPlan.isTeamPlan
                     ? null
                     : () {
-                        if (subscriptionPlan.costPerMonth > 0.0) {
-                          Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
-                            Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
-                          });
+                        if (subscriptionPlan.isTeamPlan) {
+                          showCustomLicenseDialog(context, subscriptionPlan);
+                        } else if (subscriptionPlan.costPerMonth > 0.0) {
+                          Get.toNamed(AppRouter.paymentInitiatePageRoute,
+                              parameters: {Keys.subscriptionPlanId: subscriptionPlan.id.toString(), Keys.noOfSeats: subscriptionPlan.isTeamPlan ? '0' : '1'});
                         }
                       },
                 style: FilledButton.styleFrom(backgroundColor: cardColor),
-                child: Text(isSubscriptionPlanActive ? 'Active' : 'Choose & Activate'))
+                child: Text(isSubscriptionPlanActive
+                    ? activeLicense.subscriptionPlan.isTeamPlan
+                        ? 'Buy More Seats'
+                        : 'Active'
+                    : 'Choose & Activate'))
           else if (subscriptionPlan.planCostDisplay.toLowerCase() == 'free')
             OutlinedButton(
                 onPressed: () {

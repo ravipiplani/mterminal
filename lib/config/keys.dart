@@ -91,4 +91,7 @@ class Keys {
   static const teamInviteId = 'team_invite_id';
   static const iid = 'iid';
   static const alerts = 'alerts';
+  static const isTeamPlan = 'is_team_plan';
+  static const noOfSeats = 'no_of_seats';
+  static const assignedTo = 'assigned_to';
 }

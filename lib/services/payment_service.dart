@@ -11,9 +11,10 @@ import 'api_client.dart';
 class PaymentService {
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
 
-  Future<PaymentOrder> createOrder({required int subscriptionPlanId, int? invoiceId}) async {
+  Future<PaymentOrder> createOrder({required int subscriptionPlanId, required int noOfSeats, int? invoiceId}) async {
     try {
-      final response = await _client.post(Endpoint.transactionsCreateOrder, data: {Keys.subscriptionPlanId: subscriptionPlanId, Keys.invoiceId: invoiceId});
+      final response = await _client
+          .post(Endpoint.transactionsCreateOrder, data: {Keys.subscriptionPlanId: subscriptionPlanId, Keys.invoiceId: invoiceId, Keys.noOfSeats: noOfSeats});
       return PaymentOrder.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException(e.message);

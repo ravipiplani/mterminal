@@ -10,7 +10,7 @@ class Invoice {
       {required this.dueOn,
       required this.subscriptionPlanId,
       required this.startDate,
-      required this.endDate,
+      this.endDate,
       required this.isAttempted,
       required this.isPaid,
       required this.paidAt,
@@ -31,7 +31,7 @@ class Invoice {
   @JsonKey(name: Keys.startDate)
   final DateTime startDate;
   @JsonKey(name: Keys.endDate)
-  final DateTime endDate;
+  final DateTime? endDate;
   @JsonKey(name: Keys.isAttempted)
   final bool isAttempted;
   @JsonKey(name: Keys.isPaid)

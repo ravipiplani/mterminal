@@ -12,9 +12,10 @@ import '../../utilities/get_mterminal.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
 
 class PaymentInitiatePage extends StatefulWidget {
-  const PaymentInitiatePage({super.key, required this.subscriptionPlanId, this.invoiceId});
+  const PaymentInitiatePage({super.key, required this.subscriptionPlanId, this.invoiceId, required this.noOfSeats});
 
   final int subscriptionPlanId;
+  final int noOfSeats;
   final int? invoiceId;
 
   @override
@@ -24,7 +25,8 @@ class PaymentInitiatePage extends StatefulWidget {
 class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   @override
   void initState() {
-    BlocProvider.of<PaymentBloc>(context).add(CreatePaymentOrderEvent(subscriptionPlanId: widget.subscriptionPlanId, invoiceId: widget.invoiceId));
+    BlocProvider.of<PaymentBloc>(context)
+        .add(CreatePaymentOrderEvent(subscriptionPlanId: widget.subscriptionPlanId, invoiceId: widget.invoiceId, noOfSeats: widget.noOfSeats));
     super.initState();
   }
 
@@ -33,6 +35,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
     return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, state) async {
       if (state is CreatingPaymentOrderErrorState) {
         GetMterminal.snackBar(context, content: state.message);
+        Get.back();
       }
       if (state is PaymentOrderCreatedState) {
         final paymentGateway = PaymentGateway(

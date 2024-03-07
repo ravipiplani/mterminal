@@ -18,6 +18,7 @@ SubscriptionPlan _$SubscriptionPlanFromJson(Map<String, dynamic> json) =>
       costPerMonth: (json['cost_per_month'] as num).toDouble(),
       costUnit: json['cost_unit'] as String,
       currency: json['currency'] as String,
+      isTeamPlan: json['is_team_plan'] as bool,
     );
 
 Map<String, dynamic> _$SubscriptionPlanToJson(SubscriptionPlan instance) =>
@@ -31,4 +32,5 @@ Map<String, dynamic> _$SubscriptionPlanToJson(SubscriptionPlan instance) =>
       'cost_per_month': instance.costPerMonth,
       'cost_unit': instance.costUnit,
       'currency': instance.currency,
+      'is_team_plan': instance.isTeamPlan,
     };

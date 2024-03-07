@@ -59,11 +59,18 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:
       final subscriptionPlanId = getQueryParam(Keys.subscriptionPlanId);
+      final noOfSeats = getQueryParam(Keys.noOfSeats);
       final invoiceId = getQueryParam(Keys.invoiceId);
-      if (subscriptionPlanId == null) {
+      if (subscriptionPlanId == null || noOfSeats == null) {
         return _redirectToHome();
       }
-      return _getPageRoute(PaymentInitiatePage(subscriptionPlanId: int.parse(subscriptionPlanId), invoiceId: int.tryParse(invoiceId ?? '')), settings);
+      return _getPageRoute(
+          PaymentInitiatePage(
+            subscriptionPlanId: int.parse(subscriptionPlanId),
+            invoiceId: int.tryParse(invoiceId ?? ''),
+            noOfSeats: int.parse(noOfSeats),
+          ),
+          settings);
     case AppRouter.paymentSuccessPageRoute:
       return _getPageRoute(const PaymentSuccessPage(), settings);
     case AppRouter.paymentFailurePageRoute:

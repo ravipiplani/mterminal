@@ -15,6 +15,10 @@ License _$LicenseFromJson(Map<String, dynamic> json) => License(
           ? null
           : DateTime.parse(json['end_date'] as String),
       isMonthly: json['is_monthly'] as bool,
+      seats: (json['seats'] as List<dynamic>?)
+              ?.map((e) => Seat.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$LicenseToJson(License instance) => <String, dynamic>{
@@ -23,4 +27,5 @@ Map<String, dynamic> _$LicenseToJson(License instance) => <String, dynamic>{
       'start_date': instance.startDate.toIso8601String(),
       'end_date': instance.endDate?.toIso8601String(),
       'is_monthly': instance.isMonthly,
+      'seats': instance.seats,
     };

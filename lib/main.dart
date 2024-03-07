@@ -168,7 +168,7 @@ class _MTerminalAppState extends State<MTerminalApp> with WindowListener {
         child: GetMaterialApp(
           title: kAppName,
           theme: kLightTheme,
-          darkTheme: kDarkTheme,
+          // darkTheme: kDarkTheme,
           debugShowCheckedModeBanner: false,
           navigatorObservers: <NavigatorObserver>[observer],
           // home: const SignupSuccessPage(),

@@ -24,6 +24,7 @@ import '../../utilities/get_mterminal.dart';
 import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
 import '../../utilities/preferences.dart';
+import '../../widgets/dialogs/custom_licese_dialog.dart';
 import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/pricing_card.dart';
@@ -42,7 +43,6 @@ class _TeamPageState extends State<TeamPage> {
   late bool _canDeleteAdminUser;
   final _cancelInviteTeamBloc = TeamBloc();
   late License _license;
-  final _isAdminUser = ValueNotifier(false);
 
   @override
   void initState() {
@@ -59,28 +59,6 @@ class _TeamPageState extends State<TeamPage> {
 
   Widget get _body {
     return Scaffold(
-      floatingActionButton: ValueListenableBuilder<bool>(
-          valueListenable: _isAdminUser,
-          builder: (context, isAdminUser, child) {
-            if (!isAdminUser) {
-              return const SizedBox();
-            }
-            return FloatingActionButton.extended(
-              onPressed: () {
-                showModalSideSheet(
-                    context: context,
-                    width: Device.isMobile(context) ? Device.width(context) : null,
-                    barrierDismissible: true,
-                    withCloseControll: false,
-                    body: InviteUser(
-                      validate: (email) {},
-                    ));
-              },
-              label: const Text('Invite User'),
-              icon: const Icon(Icons.person_add),
-            );
-          }),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       body: SingleChildScrollView(
         child: Container(
           padding: EdgeInsets.all(Device.margin(context)),
@@ -153,59 +131,67 @@ class _TeamPageState extends State<TeamPage> {
           ),
           SizedBox(width: Device.margin(context)),
           if (GetMterminal.isLightCustomer)
-            ValueListenableBuilder<bool>(
-                valueListenable: _isAdminUser,
-                builder: (context, isAdminUser, child) {
-                  if (!isAdminUser) {
-                    return const SizedBox();
+            FilledButton(
+                onPressed: () {
+                  Analytics.logButton(name: 'Upgrade');
+                  if (kIsWeb) {
+                    Get.toNamed(AppRouter.pricingPageRoute);
+                  } else {
+                    showPricingRedirectionDialog(context);
+                    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+                        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+                    Helper.openUrl(url: uri.toString());
                   }
-                  return FilledButton(
-                      onPressed: () {
-                        Analytics.logButton(name: 'Upgrade');
-                        if (kIsWeb) {
-                          Get.toNamed(AppRouter.pricingPageRoute);
-                        } else {
-                          showPricingRedirectionDialog(context);
-                          final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                              {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                          Helper.openUrl(url: uri.toString());
-                        }
-                      },
-                      child: const Text('Upgrade'));
-                })
+                },
+                child: const Text('Upgrade'))
           else
-            Text('Plan expires on ${DateFormat(Keys.ddMMMMy).format(_license.endDate!)}'),
+            Text('Perpetual license. Updates available until ${DateFormat(Keys.ddMMMMy).format(_license.startDate.add(const Duration(days: 365)))}'),
         ],
       ));
 
   Widget get _teamMemberView => TitleCard(
       title: 'Team',
-      child: BlocConsumer<TeamBloc, TeamState>(listener: (context, state) {
-        if (state is TeamRetrievedState) {
-          final loggedInUser = state.team.teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
-          _isAdminUser.value = loggedInUser.role == RoleType.admin;
-        }
-      }, builder: (context, state) {
-        final teamUsers = <TeamUser>[];
-        if (state is TeamRetrievedState) {
-          teamUsers.addAll(state.team.teamUsers);
-          final loggedInUser = teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
-          _canDeleteAdminUser = loggedInUser.role == RoleType.admin && teamUsers.where((teamUser) => teamUser.role == RoleType.admin).length > 1;
-        }
-        return ListView(
-            shrinkWrap: true,
-            padding: EdgeInsets.all(Device.margin(context)),
-            children: teamUsers.map((teamUser) {
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text("${teamUser.user.fullName.capitalize ?? 'Name'} (${teamUser.roleLabel})"),
-                subtitle: Text(teamUser.user.email),
-                trailing: _canDeleteAdminUser || (_isAdminUser.value && teamUser.role == RoleType.developer)
-                    ? IconButton(icon: const Icon(Icons.delete), onPressed: () {})
-                    : null,
-              );
-            }).toList());
-      }));
+      desc: _license.seatLabel,
+      actions: [
+        TextButton.icon(
+            onPressed: () {
+              if (_license.areSeatsAvailable) {
+                showModalSideSheet(
+                    context: context,
+                    width: Device.isMobile(context) ? Device.width(context) : null,
+                    barrierDismissible: true,
+                    withCloseControll: false,
+                    body: InviteUser(
+                      validate: (email) {},
+                    ));
+              } else {
+                // showCustomLicenseDialog(context);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: const Text('Add User'))
+      ],
+      child: BlocConsumer<TeamBloc, TeamState>(
+          listener: (context, state) {},
+          builder: (context, state) {
+            final teamUsers = <TeamUser>[];
+            if (state is TeamRetrievedState) {
+              teamUsers.addAll(state.team.teamUsers);
+              final loggedInUser = teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
+              _canDeleteAdminUser = loggedInUser.role == RoleType.admin && teamUsers.where((teamUser) => teamUser.role == RoleType.admin).length > 1;
+            }
+            return ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.all(Device.margin(context)),
+                children: teamUsers.map((teamUser) {
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text("${teamUser.user.fullName.capitalize ?? 'Name'} (${teamUser.roleLabel})"),
+                    subtitle: Text(teamUser.user.email),
+                    trailing: _canDeleteAdminUser ? IconButton(icon: const Icon(Icons.delete), onPressed: () {}) : null,
+                  );
+                }).toList());
+          }));
 
   Widget get _teamInviteView => BlocBuilder<TeamBloc, TeamState>(builder: (context, state) {
         final teamInvites = <TeamInvite>[];
