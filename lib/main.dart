@@ -37,7 +37,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (!kIsWeb) {
-    AppIdentifier.initialize;
+    await AppIdentifier.initialize;
   }
 
   Preferences.instance;

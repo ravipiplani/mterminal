@@ -49,7 +49,7 @@ class Helper {
     if (kIsWeb) {
       final webBrowserInfo = await deviceInfo.webBrowserInfo;
       device = {
-        'browserName': describeEnum(webBrowserInfo.browserName),
+        'browserName': webBrowserInfo.browserName.name,
         'appCodeName': webBrowserInfo.appCodeName,
         'appName': webBrowserInfo.appName,
         'appVersion': webBrowserInfo.appVersion,
@@ -158,7 +158,7 @@ class Helper {
     ));
     appProvider.selectedTerminal = key;
     appProvider.selectedNavigationRailIndex = null;
-    appProvider.isDockPinned = false;
+    appProvider.isDockPinned = true;
     appProvider.isDockHidden = true;
     return true;
   }

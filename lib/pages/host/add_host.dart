@@ -142,7 +142,6 @@ class _AddHostState extends State<AddHost> {
                           name: Keys.credentialId,
                           enabled: snapshot.connectionState == ConnectionState.done,
                           decoration: const InputDecoration(label: Text('Credential')),
-                          initialValue: credentials.isNotEmpty ? credentials.first.id : null,
                           items: credentials.isNotEmpty
                               ? credentials.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
                               : []);
@@ -168,7 +167,6 @@ class _AddHostState extends State<AddHost> {
                           name: Keys.tagId,
                           enabled: snapshot.connectionState == ConnectionState.done,
                           decoration: const InputDecoration(label: Text('Tag')),
-                          initialValue: tags.isNotEmpty ? tags.first.id : null,
                           items: tags.isNotEmpty ? tags.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList() : []);
                     }),
                 TextButton(

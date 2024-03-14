@@ -7,7 +7,6 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/app_update_card.dart';
-import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/plan_upgrade_card.dart';

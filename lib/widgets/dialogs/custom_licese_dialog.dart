@@ -12,9 +12,9 @@ void showCustomLicenseDialog(BuildContext context, SubscriptionPlan subscription
       context: context,
       builder: (dialogContext) {
         final license = GetMterminal.activeLicense();
-        final minimumNoOfSeats = license.subscriptionPlan.isTeamPlan ? 1.0 : 3.0;
+        final minimumNoOfSeats = license.subscriptionPlan.isTeamPlan ? 1.0 : 2.0;
         int noOfSeats = minimumNoOfSeats.toInt();
-        double amount = subscriptionPlan.costPerMonth * 3;
+        double amount = subscriptionPlan.costPerMonth * minimumNoOfSeats;
         return StatefulBuilder(builder: (context, setDialogState) {
           return AlertDialog(
             icon: const Icon(Icons.event_seat),
@@ -25,8 +25,8 @@ void showCustomLicenseDialog(BuildContext context, SubscriptionPlan subscription
                 Slider.adaptive(
                     value: noOfSeats.toDouble(),
                     min: 1,
-                    max: 20,
-                    divisions: 20,
+                    max: 50,
+                    divisions: 50,
                     onChanged: (value) {
                       final seats = value < minimumNoOfSeats ? minimumNoOfSeats.toInt() : value.toInt();
                       setDialogState(() {
@@ -44,7 +44,7 @@ void showCustomLicenseDialog(BuildContext context, SubscriptionPlan subscription
                       parameters: {Keys.subscriptionPlanId: subscriptionPlan.id.toString(), Keys.noOfSeats: noOfSeats.toString()});
                 }, child: Text('Pay $amount + 18% GST')),
                 SizedBox(height: Device.margin(context)),
-                Text('To switch to custom license, you need to buy minimum 3 seats.', style: Theme.of(context).textTheme.labelSmall,),
+                Text('To switch to custom license, you need to buy minimum $minimumNoOfSeats seats.', style: Theme.of(context).textTheme.labelSmall,),
               ],
             ),
           );

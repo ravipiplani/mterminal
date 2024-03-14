@@ -12,11 +12,8 @@ class FeaturesPage extends StatefulWidget {
 class _FeaturesPageState extends State<FeaturesPage> {
   final _features = {
     'SHORTCUTS': 'One-Click Script Execution on Remote Servers',
-    'SFTP': 'One-Click Script Execution on Remote Servers',
-    'DATABASE': 'Connect and Query Any Database with Ease',
-    'HTTP': 'Your Gateway to RESTful Efficiency',
-    'PROJECTS': 'Kanban Boards at Your Fingertips',
-    'CODE PILOT': 'Your AI Co-Pilot for Problem Solving'
+    'DRONE': 'Offers real-time monitoring of server performance and resource utilisation.',
+    'THEME': 'Customise settings, themes, and configurations according to your preferences'
   };
 
   @override

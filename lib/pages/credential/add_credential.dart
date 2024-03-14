@@ -136,9 +136,9 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
       data.addAll(_addKeyForm.currentState!.value);
       try {
         if (widget.credential != null) {
-          await _credentialService.update(id: widget.credential!.id, details: data);
+          _credentialService.update(id: widget.credential!.id, details: data);
         } else {
-          await _credentialService.insert(details: data);
+          _credentialService.insert(details: data);
         }
         _goBack();
         GetMterminal.snackBar(context, content: 'Key ${widget.credential != null ? 'updated' : 'added'} successfully.');
@@ -188,10 +188,11 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
                   child: const Text('Cancel')),
               ElevatedButton(
                   onPressed: () async {
-                    await _credentialService.delete(id: widget.credential!.id);
-                    Get.back();
-                    _goBack();
-                    GetMterminal.snackBar(context, content: 'Credential deleted successfully.');
+                    _credentialService.delete(id: widget.credential!.id).then((value) {
+                      Get.back();
+                      _goBack();
+                      GetMterminal.snackBar(context, content: 'Credential deleted successfully.');
+                    });
                   },
                   child: const Text('Delete'))
             ],

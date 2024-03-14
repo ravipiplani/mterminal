@@ -9,7 +9,7 @@ final ThemeData kLightTheme = _buildLightTheme();
 final ThemeData kDarkTheme = _buildDarkTheme();
 
 ThemeData _buildLightTheme() {
-  final base = ThemeData.light().copyWith(useMaterial3: true, colorScheme: lightColorScheme, textTheme: GoogleFonts.baloo2TextTheme());
+  final base = ThemeData.light(useMaterial3: true).copyWith(colorScheme: lightColorScheme, textTheme: GoogleFonts.baloo2TextTheme());
   return base.copyWith(
     appBarTheme: base.appBarTheme.copyWith(color: Colors.transparent, elevation: 0),
     tabBarTheme: base.tabBarTheme.copyWith(
@@ -21,5 +21,5 @@ ThemeData _buildLightTheme() {
 }
 
 ThemeData _buildDarkTheme() {
-  return ThemeData(useMaterial3: true, colorScheme: darkColorScheme, primaryColor: kPrimaryDark, textTheme: GoogleFonts.baloo2TextTheme());
+  return ThemeData.dark(useMaterial3: true).copyWith(colorScheme: darkColorScheme, primaryColor: kPrimaryDark, textTheme: GoogleFonts.baloo2TextTheme());
 }

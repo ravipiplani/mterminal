@@ -127,7 +127,7 @@ class _TeamPageState extends State<TeamPage> {
                     ));
                   });
             },
-            label: Text(_license.subscriptionPlan.name),
+            label: Text(_license.subscriptionPlan.description),
           ),
           SizedBox(width: Device.margin(context)),
           if (GetMterminal.isLightCustomer)
@@ -151,7 +151,6 @@ class _TeamPageState extends State<TeamPage> {
 
   Widget get _teamMemberView => TitleCard(
       title: 'Team',
-      desc: _license.seatLabel,
       actions: [
         TextButton.icon(
             onPressed: () {
@@ -164,8 +163,10 @@ class _TeamPageState extends State<TeamPage> {
                     body: InviteUser(
                       validate: (email) {},
                     ));
+              } else if (_license.subscriptionPlan.costPerMonth == 0) {
+                Get.toNamed(AppRouter.pricingPageRoute);
               } else {
-                // showCustomLicenseDialog(context);
+                showCustomLicenseDialog(context, _license.subscriptionPlan);
               }
             },
             icon: const Icon(Icons.add),
@@ -180,17 +181,37 @@ class _TeamPageState extends State<TeamPage> {
               final loggedInUser = teamUsers.firstWhere((teamUser) => teamUser.user.id == GetMterminal.user().id);
               _canDeleteAdminUser = loggedInUser.role == RoleType.admin && teamUsers.where((teamUser) => teamUser.role == RoleType.admin).length > 1;
             }
-            return ListView(
-                shrinkWrap: true,
-                padding: EdgeInsets.all(Device.margin(context)),
-                children: teamUsers.map((teamUser) {
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text("${teamUser.user.fullName.capitalize ?? 'Name'} (${teamUser.roleLabel})"),
-                    subtitle: Text(teamUser.user.email),
-                    trailing: _canDeleteAdminUser ? IconButton(icon: const Icon(Icons.delete), onPressed: () {}) : null,
-                  );
-                }).toList());
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(children: [
+                  Chip(
+                    label: Text('${_license.totalSeats} Total Seats'),
+                  ),
+                  SizedBox(width: Device.margin(context)),
+                  Chip(
+                    label: Text('${_license.occupiedSeats} Used Seats'),
+                  ),
+                  SizedBox(width: Device.margin(context)),
+                  Chip(
+                    label: Text('${_license.totalSeats - _license.occupiedSeats} Seats Available'),
+                    labelStyle: TextStyle(color: _license.areSeatsAvailable ? Colors.green : Colors.red),
+                  ),
+                ]),
+                SizedBox(height: Device.margin(context)),
+                ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    children: teamUsers.map((teamUser) {
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text("${teamUser.user.fullName.capitalize ?? 'Name'} (${teamUser.roleLabel})"),
+                        subtitle: Text(teamUser.user.email),
+                        trailing: _canDeleteAdminUser ? IconButton(icon: const Icon(Icons.delete), onPressed: () {}) : null,
+                      );
+                    }).toList()),
+              ],
+            );
           }));
 
   Widget get _teamInviteView => BlocBuilder<TeamBloc, TeamState>(builder: (context, state) {

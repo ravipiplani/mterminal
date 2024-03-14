@@ -148,7 +148,7 @@ class _HomePageState extends State<HomePage> {
                     cursor: SystemMouseCursors.click,
                     child: GestureDetector(
                       onTap: () {
-                        _readAppProvider.isDockPinned = !_readAppProvider.isDockPinned;
+                        // _readAppProvider.isDockPinned = !_readAppProvider.isDockPinned;
                       },
                       child: SizedBox(
                         width: Device.margin(context) * 2,

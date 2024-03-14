@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dartssh2/dartssh2.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
@@ -120,7 +119,7 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
             session.resizeTerminal(width, height, pixelWidth, pixelHeight);
           };
           terminal.onOutput = (data) {
-            session.write(utf8.encode(data) as Uint8List);
+            session.write(utf8.encode(data));
           };
           session.stdout.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);
           session.stderr.cast<List<int>>().transform(const Utf8Decoder()).listen(terminal.write);

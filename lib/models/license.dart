@@ -26,16 +26,12 @@ class License {
 
   Map<String, dynamic> toJson() => _$LicenseToJson(this);
 
-  int get _totalSeats => subscriptionPlan.isTeamPlan ? seats.length : 1;
+  int get totalSeats => subscriptionPlan.isTeamPlan ? seats.length : 1;
 
-  int get _occupiedSeats => subscriptionPlan.isTeamPlan ? seats.where((seat) => seat.assignedTo != null).length : 1;
-
-  String get seatLabel {
-    return 'Seats: $_occupiedSeats/$_totalSeats';
-  }
+  int get occupiedSeats => subscriptionPlan.isTeamPlan ? seats.where((seat) => seat.assignedTo != null).length : 1;
 
   bool get areSeatsAvailable {
-    return _occupiedSeats < _totalSeats;
+    return occupiedSeats < totalSeats;
   }
 
   @override
