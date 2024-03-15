@@ -65,8 +65,7 @@ class _TeamPageState extends State<TeamPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // _teamHeaderView,
-              // SizedBox(height: Device.margin(context)),
+              if (GetMterminal.user().teams.length > 1) ...[_teamHeaderView, SizedBox(height: Device.margin(context))],
               _currentPlanView,
               SizedBox(height: Device.margin(context)),
               _teamMemberView,
@@ -95,13 +94,13 @@ class _TeamPageState extends State<TeamPage> {
             icon: const Icon(Icons.change_circle_outlined),
             tooltip: 'Change Team',
           ),
-          const Spacer(),
-          TextButton.icon(
-              onPressed: () {
-                _createTeamDialog();
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Create Team'))
+          // const Spacer(),
+          // TextButton.icon(
+          //     onPressed: () {
+          //       _createTeamDialog();
+          //     },
+          //     icon: const Icon(Icons.add),
+          //     label: const Text('Create Team'))
         ],
       );
 

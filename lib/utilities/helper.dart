@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
@@ -185,6 +186,17 @@ class Helper {
       home = envVars['UserProfile'];
     }
     return home;
+  }
+
+  static String generateSecurePassword({int length = 12}) {
+    var a = '';
+    var y = Iterable.generate(42, (int x) => 48 + x++).toList();
+    for (int x = 1; x <= length; x++) {
+      int r = Random().nextInt(y.length);
+      int w = y[r];
+      a += String.fromCharCode(w);
+    }
+    return a;
   }
 }
 

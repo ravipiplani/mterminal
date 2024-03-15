@@ -28,6 +28,7 @@ import '../../services/credential_service.dart';
 import '../../services/secure_share_service.dart';
 import '../../utilities/crypto.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/helper.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/info_card.dart';
@@ -167,9 +168,10 @@ class _CredentialPageState extends State<CredentialPage> {
                 SizedBox(height: Device.margin(context)),
                 if (state.secureShares.isEmpty) ...[
                   FilledButton.icon(onPressed: _enableSecureShare, icon: const Icon(Icons.security), label: const Text('Secure Share')),
+                  SizedBox(height: Device.margin(context) / 2),
                   Text(
                     'Encrypted time-bound sharing',
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: Theme.of(context).textTheme.labelMedium,
                   )
                 ] else if (state.secureShares.first.createdBy == _user.id)
                   SizedBox(
@@ -277,7 +279,7 @@ class _CredentialPageState extends State<CredentialPage> {
                         )
                       : FormBuilder(
                           key: _enableSecureShareFormKey,
-                          initialValue: const {Keys.isSingleUse: false},
+                          initialValue: {Keys.isSingleUse: false, Keys.password: Helper.generateSecurePassword()},
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [

@@ -27,7 +27,7 @@ class GetMterminal {
   }
 
   static License activeLicense() {
-    return user().teams.first.activeLicense;
+    return user().teams.firstWhere((element) => element.id == selectedTeam().id).activeLicense;
   }
 
   static bool get isLightCustomer {
