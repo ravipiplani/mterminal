@@ -54,11 +54,11 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(Device.isDesktop(context) ? 0 : Device.margin(context)),
+          padding: EdgeInsets.all(Device.isMobile(context) ? Device.margin(context) : 0),
           child: Center(
             heightFactor: 1.0,
             child: SizedBox(
-              width: Device.isDesktop(context) ? Device.width(context) / 3 : Device.width(context),
+              width: Device.isMobile(context) ? Device.width(context) : Device.width(context) / 3,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

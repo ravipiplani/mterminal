@@ -109,11 +109,11 @@ class _HomePageState extends State<HomePage> {
   Widget get _dock => AnimatedPositioned(
         duration: const Duration(milliseconds: 400),
         curve: Curves.linearToEaseOut,
-        width: Device.isDesktop(context) ? null : Device.width(context),
+        width: Device.isMobile(context) ? Device.width(context) : null,
         top: !_watchAppProvider.isDockPinned && _watchAppProvider.isDockHidden
-            ? Device.isDesktop(context)
-                ? -100
-                : -200
+            ? Device.isMobile(context)
+                ? -200
+                : -100
             : _watchAppProvider.isDockCollapsed
                 ? 2
                 : Device.column(context),
@@ -148,14 +148,14 @@ class _HomePageState extends State<HomePage> {
                     cursor: SystemMouseCursors.click,
                     child: GestureDetector(
                       onTap: () {
-                        // _readAppProvider.isDockPinned = !_readAppProvider.isDockPinned;
+                        _readAppProvider.isDockPinned = !_readAppProvider.isDockPinned;
                       },
                       child: SizedBox(
                         width: Device.margin(context) * 2,
                         child: Container(
                             height: Device.margin(context) / 2,
                             decoration: BoxDecoration(
-                                color: _watchAppProvider.isDockPinned ? Colors.green.withOpacity(0.3) : Colors.white.withOpacity(0.3),
+                                color: _watchAppProvider.isDockPinned ? Colors.green.withOpacity(0.8) : Colors.white.withOpacity(0.8),
                                 borderRadius: const BorderRadius.all(Radius.circular(8)))),
                       ),
                     ),

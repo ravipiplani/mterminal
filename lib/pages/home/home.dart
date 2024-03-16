@@ -53,8 +53,9 @@ class _HomeState extends State<Home> {
                   SizedBox(height: Device.margin(context) * 2),
                 ],
                 const Logo(),
+                SizedBox(height: Device.margin(context)),
                 Text(
-                  'Super Charge your Development',
+                  'Remote servers management made easy',
                   style: Theme.of(context).textTheme.headlineMedium,
                   textAlign: TextAlign.center,
                 ),

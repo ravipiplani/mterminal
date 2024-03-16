@@ -201,6 +201,7 @@ class _TeamPageState extends State<TeamPage> {
                 ListView(
                     shrinkWrap: true,
                     padding: EdgeInsets.all(Device.margin(context)),
+                    physics: const NeverScrollableScrollPhysics(),
                     children: teamUsers.map((teamUser) {
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -310,6 +311,7 @@ class _TeamPageState extends State<TeamPage> {
           }
           return ListView(
               shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
               children: devices
                   .map((device) => ListTile(
                         contentPadding: EdgeInsets.zero,

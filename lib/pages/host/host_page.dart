@@ -54,7 +54,7 @@ class _HostPageState extends State<HostPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
+                if (!Device.isMobile(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
                 Expanded(
                     child: IndexedStack(
                   index: _readAppProvider.selectedTerminal != null
@@ -89,81 +89,83 @@ class _HostPageState extends State<HostPage> {
   }
 
   Widget get _hosts {
-    return Container(
-      margin: EdgeInsets.only(top: Device.dockMargin(context)),
-      padding: Device.isDesktop(context) ? EdgeInsets.zero : EdgeInsets.all(Device.margin(context)),
-      child: Device(
-        child: FutureBuilder<List<Host>>(
-            future: _futureHosts,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                return const Center(child: InfoCard(svg: SVGS.addTask, description: 'Seamless SSH Connections: Reach Remote Hosts with One Click using Hosts'));
-              }
-              final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
-              return SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: groupedHosts.keys.map((tagName) {
-                    final hosts = groupedHosts[tagName];
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              tagName != null ? '#$tagName' : 'Uncategorized',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
-                            if (tagName != null)
+    return SingleChildScrollView(
+      child: Container(
+        margin: EdgeInsets.only(top: Device.dockMargin(context)),
+        padding: Device.isDesktop(context) ? EdgeInsets.zero : EdgeInsets.all(Device.margin(context)),
+        child: Device(
+          child: FutureBuilder<List<Host>>(
+              future: _futureHosts,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+                  return const Center(child: InfoCard(svg: SVGS.addTask, description: 'Seamless SSH Connections: Reach Remote Hosts with One Click using Hosts'));
+                }
+                final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: groupedHosts.keys.map((tagName) {
+                      final hosts = groupedHosts[tagName];
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
                               Text(
-                                ' (Tag)',
-                                style: Theme.of(context).textTheme.titleSmall!.copyWith(color: Colors.grey[500]),
+                                tagName != null ? '#$tagName' : 'Uncategorized',
+                                style: Theme.of(context).textTheme.titleLarge,
                               ),
-                          ],
-                        ),
-                        Wrap(
-                          children: hosts!
-                              .map((host) => Container(
-                                    width: 360,
-                                    margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
-                                    child: ActionTile(
-                                        title: host.name,
-                                        subTitle: host.tag != null ? '#${host.tag!.name}' : '',
-                                        leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
-                                        actions: [
-                                          IconButton(
-                                              onPressed: () {
-                                                showModalSideSheet(
-                                                    context: context,
-                                                    width: Device.isMobile(context) ? Device.width(context) : null,
-                                                    barrierDismissible: true,
-                                                    withCloseControll: false,
-                                                    body: AddHost(host: host, callback: _addHostCallback));
-                                              },
-                                              icon: Icon(
-                                                Icons.edit,
-                                                color: Theme.of(context).disabledColor,
-                                              ))
-                                        ],
-                                        trailingIcon: Icons.arrow_forward,
-                                        onIconPressed: () {
-                                          final hostConnected = Helper.activateTerminal(appProvider: _readAppProvider, host: host);
-                                          if (!hostConnected) {
-                                            _showConnectionLimitError;
-                                          }
-                                        }),
-                                  ))
-                              .toList(),
-                        )
-                      ],
-                    );
-                  }).toList(),
-                ),
-              );
-            }),
+                              if (tagName != null)
+                                Text(
+                                  ' (Tag)',
+                                  style: Theme.of(context).textTheme.titleSmall!.copyWith(color: Colors.grey[500]),
+                                ),
+                            ],
+                          ),
+                          Wrap(
+                            children: hosts!
+                                .map((host) => Container(
+                                      width: 360,
+                                      margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                                      child: ActionTile(
+                                          title: host.name,
+                                          subTitle: host.tag != null ? '#${host.tag!.name}' : '',
+                                          leading: CircleAvatar(child: Text(host.name[0].toUpperCase())),
+                                          actions: [
+                                            IconButton(
+                                                onPressed: () {
+                                                  showModalSideSheet(
+                                                      context: context,
+                                                      width: Device.isMobile(context) ? Device.width(context) : null,
+                                                      barrierDismissible: true,
+                                                      withCloseControll: false,
+                                                      body: AddHost(host: host, callback: _addHostCallback));
+                                                },
+                                                icon: Icon(
+                                                  Icons.edit,
+                                                  color: Theme.of(context).disabledColor,
+                                                ))
+                                          ],
+                                          trailingIcon: Icons.arrow_forward,
+                                          onIconPressed: () {
+                                            final hostConnected = Helper.activateTerminal(appProvider: _readAppProvider, host: host);
+                                            if (!hostConnected) {
+                                              _showConnectionLimitError;
+                                            }
+                                          }),
+                                    ))
+                                .toList(),
+                          )
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                );
+              }),
+        ),
       ),
     );
   }

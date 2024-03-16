@@ -68,53 +68,55 @@ class _CredentialPageState extends State<CredentialPage> {
   Widget build(BuildContext context) {
     _watchAppProvider = context.watch<AppProvider>();
     return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.all(Device.margin(context)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
-            SizedBox(height: Device.margin(context)),
-            FutureBuilder<List<Credential>>(
-                future: _futureCredentials,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                    return const Center(
-                      child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(Device.margin(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
+              SizedBox(height: Device.margin(context)),
+              FutureBuilder<List<Credential>>(
+                  future: _futureCredentials,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+                      return const Center(
+                        child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
+                      );
+                    }
+                    _credentials = snapshot.data!;
+                    return SingleChildScrollView(
+                      child: Wrap(
+                        children: _credentials
+                            .map((credential) => Container(
+                                  width: 360,
+                                  margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                                  child: ActionTile(
+                                      title: credential.name,
+                                      subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
+                                      leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
+                                      trailingIcon: Icons.edit,
+                                      onTap: () {
+                                        showModalSideSheet(
+                                            context: context,
+                                            withCloseControll: false,
+                                            width: Device.isMobile(context) ? Device.width(context) : null,
+                                            barrierDismissible: true,
+                                            body: AddCredential(
+                                              credential: credential,
+                                              callback: _refresh,
+                                            ));
+                                      }),
+                                ))
+                            .toList(),
+                      ),
                     );
-                  }
-                  _credentials = snapshot.data!;
-                  return SingleChildScrollView(
-                    child: Wrap(
-                      children: _credentials
-                          .map((credential) => Container(
-                                width: 360,
-                                margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
-                                child: ActionTile(
-                                    title: credential.name,
-                                    subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
-                                    leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
-                                    trailingIcon: Icons.edit,
-                                    onTap: () {
-                                      showModalSideSheet(
-                                          context: context,
-                                          withCloseControll: false,
-                                          width: Device.isMobile(context) ? Device.width(context) : null,
-                                          barrierDismissible: true,
-                                          body: AddCredential(
-                                            credential: credential,
-                                            callback: _refresh,
-                                          ));
-                                    }),
-                              ))
-                          .toList(),
-                    ),
-                  );
-                }),
-          ],
+                  }),
+            ],
+          ),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -173,28 +175,23 @@ class _CredentialPageState extends State<CredentialPage> {
                     'Encrypted time-bound sharing',
                     style: Theme.of(context).textTheme.labelMedium,
                   )
-                ] else if (state.secureShares.first.createdBy == _user.id)
+                ] else
                   SizedBox(
                     width: Device.isDesktop(context) ? 500 : null,
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.security),
-                      title: const Text('Secure Share Enabled'),
-                      subtitle: Text('Will expire by ${DateFormat(Keys.ddMMMMyHmsa).format(state.secureShares.first.expiryAt.toLocal())}'),
-                      trailing: FilledButton(
-                          onPressed: () {
-                            _disableSecureShare(state.secureShares.first);
-                          },
-                          child: const Text('Disable')),
-                    ),
-                  )
-                else
-                  SizedBox(
-                    width: Device.isDesktop(context) ? 500 : null,
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.security),
-                      title: const Text('Secure Share Enabled'),
+                      title: Row(
+                        children: [
+                          const Text('Secure Share Enabled'),
+                          if (state.secureShares.first.createdBy == _user.id)
+                            TextButton(
+                                onPressed: () {
+                                  _disableSecureShare(state.secureShares.first);
+                                },
+                                child: const Text('Disable'))
+                        ],
+                      ),
                       subtitle: Text('Will expire by ${DateFormat(Keys.ddMMMMyHmsa).format(state.secureShares.first.expiryAt.toLocal())}'),
                       trailing: FilledButton(
                           onPressed: () {
