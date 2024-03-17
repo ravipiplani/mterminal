@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -144,7 +145,7 @@ class _TeamPageState extends State<TeamPage> {
                 },
                 child: const Text('Upgrade'))
           else
-            Text('Perpetual license. Updates available until ${DateFormat(Keys.ddMMMMy).format(_license.startDate.add(const Duration(days: 365)))}'),
+            Expanded(child: Text('Perpetual license. Updates available until ${DateFormat(Keys.ddMMMMy).format(_license.startDate.add(const Duration(days: 365)))}')),
         ],
       ));
 
@@ -183,20 +184,23 @@ class _TeamPageState extends State<TeamPage> {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(children: [
-                  Chip(
-                    label: Text('${_license.totalSeats} Total Seats'),
-                  ),
-                  SizedBox(width: Device.margin(context)),
-                  Chip(
-                    label: Text('${_license.occupiedSeats} Used Seats'),
-                  ),
-                  SizedBox(width: Device.margin(context)),
-                  Chip(
-                    label: Text('${_license.totalSeats - _license.occupiedSeats} Seats Available'),
-                    labelStyle: TextStyle(color: _license.areSeatsAvailable ? Colors.green : Colors.red),
-                  ),
-                ]),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    Chip(
+                      label: Text('${_license.totalSeats} Total Seats'),
+                    ),
+                    SizedBox(width: Device.margin(context)),
+                    Chip(
+                      label: Text('${_license.occupiedSeats} Used Seats'),
+                    ),
+                    SizedBox(width: Device.margin(context)),
+                    Chip(
+                      label: Text('${_license.totalSeats - _license.occupiedSeats} Seats Available'),
+                      labelStyle: TextStyle(color: _license.areSeatsAvailable ? Colors.green : Colors.red),
+                    ),
+                  ]),
+                ),
                 SizedBox(height: Device.margin(context)),
                 ListView(
                     shrinkWrap: true,

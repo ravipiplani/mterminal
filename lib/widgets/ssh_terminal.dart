@@ -184,7 +184,8 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
                   ),
                   Text(
                     'No credentials are mapped to this host. Update credential to connect.',
-                    style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Theme.of(context).colorScheme.error),
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Theme.of(context).colorScheme.onErrorContainer),
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(height: Device.margin(context)),
                   FilledButton.tonal(

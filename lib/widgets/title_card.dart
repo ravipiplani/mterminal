@@ -33,7 +33,7 @@ class TitleCard extends StatelessWidget {
               ],
             ),
             if (desc != null) Text(desc!, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: textColor)),
-            SizedBox(height: Device.margin(context)),
+            SizedBox(height: Device.margin(context) / 2),
             child
           ],
         ),

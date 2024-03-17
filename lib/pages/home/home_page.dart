@@ -90,18 +90,20 @@ class _HomePageState extends State<HomePage> {
           kTertiaryDark,
         ],
       )),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return ScaleTransition(scale: animation, child: child);
-            },
-            child: FadeIndexedStack(index: _toolsNavigationItems.indexWhere((tool) => tool.key == _watchAppProvider.selectedTool), children: _tools),
-          ),
-          _dock
-        ],
+      child: SafeArea(
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return ScaleTransition(scale: animation, child: child);
+              },
+              child: FadeIndexedStack(index: _toolsNavigationItems.indexWhere((tool) => tool.key == _watchAppProvider.selectedTool), children: _tools),
+            ),
+            _dock
+          ],
+        ),
       ),
     );
   }
@@ -181,8 +183,8 @@ class _HomePageState extends State<HomePage> {
           children: [
             AnimatedContainer(
               padding: EdgeInsets.all(Device.margin(context)),
-              height: _watchAppProvider.isDockCollapsed ? 60 : 100,
-              width: _watchAppProvider.isDockCollapsed ? 60 : 100,
+              height: Device.isDesktop(context) ? 100 : 60,
+              width: Device.isDesktop(context) ? 100 : 60,
               duration: const Duration(milliseconds: 400),
               curve: Curves.linearToEaseOut,
               decoration: BoxDecoration(
@@ -190,7 +192,7 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: const BorderRadius.all(Radius.circular(8))),
               child: tool.icon,
             ),
-            SizedBox(height: _watchAppProvider.isDockCollapsed ? 4 : 8),
+            SizedBox(height: Device.isDesktop(context) ? 8 : 4),
             Text(
               tool.label,
               style: Theme.of(context).textTheme.labelSmall,

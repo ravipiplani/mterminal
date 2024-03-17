@@ -69,54 +69,53 @@ class _CredentialPageState extends State<CredentialPage> {
     _watchAppProvider = context.watch<AppProvider>();
     return Scaffold(
       body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
-              SizedBox(height: Device.margin(context)),
-              FutureBuilder<List<Credential>>(
-                  future: _futureCredentials,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                      return const Center(
-                        child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
-                      );
-                    }
-                    _credentials = snapshot.data!;
-                    return SingleChildScrollView(
-                      child: Wrap(
-                        children: _credentials
-                            .map((credential) => Container(
-                                  width: 360,
-                                  margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
-                                  child: ActionTile(
-                                      title: credential.name,
-                                      subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
-                                      leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
-                                      trailingIcon: Icons.edit,
-                                      onTap: () {
-                                        showModalSideSheet(
-                                            context: context,
-                                            withCloseControll: false,
-                                            width: Device.isMobile(context) ? Device.width(context) : null,
-                                            barrierDismissible: true,
-                                            body: AddCredential(
-                                              credential: credential,
-                                              callback: _refresh,
-                                            ));
-                                      }),
-                                ))
-                            .toList(),
-                      ),
+        padding: EdgeInsets.all(Device.margin(context)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
+            SizedBox(height: Device.margin(context)),
+            FutureBuilder<List<Credential>>(
+                future: _futureCredentials,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
+                    return const Center(
+                      child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
                     );
-                  }),
-            ],
-          ),
+                  }
+                  _credentials = snapshot.data!;
+                  return SingleChildScrollView(
+                    child: Wrap(
+                      children: _credentials
+                          .map((credential) => Container(
+                                width: 360,
+                                margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                                child: ActionTile(
+                                    title: credential.name,
+                                    subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
+                                    leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
+                                    trailingIcon: Icons.edit,
+                                    onTap: () {
+                                      showModalSideSheet(
+                                          context: context,
+                                          withCloseControll: false,
+                                          width: Device.isMobile(context) ? Device.width(context) : null,
+                                          barrierDismissible: true,
+                                          body: AddCredential(
+                                            credential: credential,
+                                            callback: _refresh,
+                                          ));
+                                    }),
+                              ))
+                          .toList(),
+                    ),
+                  );
+                }),
+            Padding(padding: EdgeInsets.only(bottom: Device.margin(context) * 4))
+          ],
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,

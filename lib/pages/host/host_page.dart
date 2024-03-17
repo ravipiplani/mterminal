@@ -54,7 +54,7 @@ class _HostPageState extends State<HostPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (!Device.isMobile(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
+                if (Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalNavigation(_readAppProvider),
                 Expanded(
                     child: IndexedStack(
                   index: _readAppProvider.selectedTerminal != null
@@ -67,10 +67,10 @@ class _HostPageState extends State<HostPage> {
               ],
             ),
           ),
-          if (Device.isMobile(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalPicker,
+          if (!Device.isDesktop(context) && _readAppProvider.activeTerminals.isNotEmpty) _terminalPicker,
         ],
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButton: _readAppProvider.selectedTerminal == null
           ? FloatingActionButton.extended(
               onPressed: () async {
@@ -101,7 +101,8 @@ class _HostPageState extends State<HostPage> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                  return const Center(child: InfoCard(svg: SVGS.addTask, description: 'Seamless SSH Connections: Reach Remote Hosts with One Click using Hosts'));
+                  return const Center(
+                      child: InfoCard(svg: SVGS.addTask, description: 'Seamless SSH Connections: Reach Remote Hosts with One Click using Hosts'));
                 }
                 final groupedHosts = snapshot.data!.groupBy((p0) => p0.tag?.name);
                 return SingleChildScrollView(
@@ -256,36 +257,44 @@ class _HostPageState extends State<HostPage> {
       width: Device.width(context),
       height: 34,
       child: Material(
+        color: Theme.of(context).colorScheme.primaryContainer!.withOpacity(0.4),
         child: ListView(
-          reverse: true,
-          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
           shrinkWrap: true,
           scrollDirection: Axis.horizontal,
-          children: _readAppProvider.activeTerminals.map((sshTerminal) {
-            final index = (sshTerminal.key as ValueKey<int>).value;
-            return Container(
-              margin: EdgeInsets.only(left: Device.margin(context)),
-              child: InputChip(
-                selected: context.watch<AppProvider>().selectedTerminal == index,
-                label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-                onSelected: (bool value) {
-                  if (value) {
-                    _readAppProvider.selectedNavigationRailIndex = null;
-                    _readAppProvider.selectedTerminal = index;
-                  }
-                },
-                showCheckmark: false,
-                deleteButtonTooltipMessage: 'Disconnect',
-                onDeleted: () {
-                  _readAppProvider.selectedTerminal = null;
-                  _readAppProvider.selectedNavigationRailIndex = 0;
-                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                },
+          children: [
+            InputChip(
+                selected: context.watch<AppProvider>().selectedTerminal == null,
+                label: const Icon(Icons.computer),
                 shape: const RoundedRectangleBorder(side: BorderSide.none),
                 side: BorderSide.none,
-              ),
-            );
-          }).toList(),
+                onSelected: (value) {
+                  _readAppProvider.selectedTerminal = null;
+                }),
+            ..._readAppProvider.activeTerminals.map((sshTerminal) {
+              final index = (sshTerminal.key as ValueKey<int>).value;
+              return Container(
+                // margin: EdgeInsets.only(right: Device.margin(context)),
+                child: InputChip(
+                  selected: context.watch<AppProvider>().selectedTerminal == index,
+                  label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+                  onSelected: (bool value) {
+                    if (value) {
+                      _readAppProvider.selectedNavigationRailIndex = null;
+                      _readAppProvider.selectedTerminal = index;
+                    }
+                  },
+                  deleteButtonTooltipMessage: 'Disconnect',
+                  onDeleted: () {
+                    _readAppProvider.selectedTerminal = null;
+                    _readAppProvider.selectedNavigationRailIndex = 0;
+                    _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                  },
+                  shape: const RoundedRectangleBorder(side: BorderSide.none),
+                  side: BorderSide.none,
+                ),
+              );
+            }).toList()
+          ],
         ),
       ),
     );
