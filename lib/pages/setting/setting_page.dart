@@ -9,7 +9,6 @@ import '../../utilities/analytics.dart';
 import '../../widgets/app_update_card.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
-import '../../widgets/plan_upgrade_card.dart';
 import '../account/account_page.dart';
 import '../billing/billing_page.dart';
 import '../credential/credential_page.dart';
@@ -103,52 +102,50 @@ class _SettingPageState extends State<SettingPage> {
 
   Widget get _navigationRail {
     return NavigationRail(
-      extended: Device.isDesktop(context),
-      useIndicator: true,
-      backgroundColor: Colors.white.withOpacity(0.1),
-      selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
-      leading: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-        child: Column(
-          children: [
-            SizedBox(height: Device.margin(context)),
-            Logo(onlyIcon: Device.isMobile(context)),
-            SizedBox(height: Device.margin(context)),
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.center,
-            //   children: [
-            //     Chip(
-            //       label: Text(GetMterminal.selectedTeam().name),
-            //     ),
-            //     IconButton(
-            //       onPressed: () {
-            //         showTeamChangeDialog(context);
-            //       },
-            //       icon: const Icon(Icons.change_circle_outlined),
-            //       tooltip: 'Change Team',
-            //     )
-            //   ],
-            // ),
-            const AppUpdateCard(),
-            Padding(
-              padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
-              child: Divider(
-                color: Theme.of(context).colorScheme.secondaryContainer,
+        extended: Device.isDesktop(context),
+        useIndicator: true,
+        backgroundColor: Colors.white.withOpacity(0.1),
+        selectedLabelTextStyle: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+        leading: Padding(
+          padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+          child: Column(
+            children: [
+              SizedBox(height: Device.margin(context)),
+              Logo(onlyIcon: Device.isMobile(context)),
+              SizedBox(height: Device.margin(context)),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: [
+              //     Chip(
+              //       label: Text(GetMterminal.selectedTeam().name),
+              //     ),
+              //     IconButton(
+              //       onPressed: () {
+              //         showTeamChangeDialog(context);
+              //       },
+              //       icon: const Icon(Icons.change_circle_outlined),
+              //       tooltip: 'Change Team',
+              //     )
+              //   ],
+              // ),
+              const AppUpdateCard(),
+              Padding(
+                padding: EdgeInsets.only(top: Device.margin(context), bottom: Device.margin(context) * 2),
+                child: Divider(
+                  color: Theme.of(context).colorScheme.secondaryContainer,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-      destinations: _navigationRailDestinations,
-      selectedIndex: _selectedNavigationRailIndex,
-      onDestinationSelected: (index) {
-        Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
-        setState(() {
-          _selectedNavigationRailIndex = index;
+        destinations: _navigationRailDestinations,
+        selectedIndex: _selectedNavigationRailIndex,
+        onDestinationSelected: (index) {
+          Analytics.logButton(name: (_navigationRailDestinations[index].label as Text).data ?? index.toString());
+          setState(() {
+            _selectedNavigationRailIndex = index;
+          });
         });
-      },
-      trailing: const PlanUpgradeCard(),
-    );
   }
 
   Widget get _bottomNavigationBar => Container(

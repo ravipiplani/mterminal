@@ -14,7 +14,7 @@ class AppUpdateCard extends StatefulWidget {
 }
 
 class _AppUpdateCardState extends State<AppUpdateCard> {
-  late Future<ReleaseInfo> _futureReleaseInfo;
+  late Future<ReleaseInfo?> _futureReleaseInfo;
   late PackageInfo _packageInfo;
 
   @override
@@ -29,7 +29,7 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
   Widget build(BuildContext context) {
     return kIsWeb
         ? const SizedBox()
-        : FutureBuilder<ReleaseInfo>(
+        : FutureBuilder<ReleaseInfo?>(
             future: _futureReleaseInfo,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
@@ -62,7 +62,7 @@ class _AppUpdateCardState extends State<AppUpdateCard> {
             });
   }
 
-  Future<ReleaseInfo> _getReleaseInfo() async {
+  Future<ReleaseInfo?> _getReleaseInfo() async {
     _packageInfo = await PackageInfo.fromPlatform();
     final releaseInfo = await GetMterminal.releaseInfo();
     return releaseInfo;

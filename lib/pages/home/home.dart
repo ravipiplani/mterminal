@@ -60,7 +60,7 @@ class _HomeState extends State<Home> {
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: Device.margin(context) * 2),
-                if (context.watch<AppProvider>().isLoggedIn) const PlanUpgradeCard() else const LoginCard(),
+                if (!context.watch<AppProvider>().isLoggedIn) const LoginCard(),
                 SizedBox(height: Device.margin(context)),
                 const AppUpdateCard(),
                 SizedBox(height: Device.margin(context)),

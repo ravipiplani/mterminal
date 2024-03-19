@@ -183,8 +183,8 @@ class _HomePageState extends State<HomePage> {
           children: [
             AnimatedContainer(
               padding: EdgeInsets.all(Device.margin(context)),
-              height: Device.isDesktop(context) ? 100 : 60,
-              width: Device.isDesktop(context) ? 100 : 60,
+              height: 60,
+              width: 60,
               duration: const Duration(milliseconds: 400),
               curve: Curves.linearToEaseOut,
               decoration: BoxDecoration(
@@ -192,7 +192,7 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: const BorderRadius.all(Radius.circular(8))),
               child: tool.icon,
             ),
-            SizedBox(height: Device.isDesktop(context) ? 8 : 4),
+            const SizedBox(height: 4),
             Text(
               tool.label,
               style: Theme.of(context).textTheme.labelSmall,

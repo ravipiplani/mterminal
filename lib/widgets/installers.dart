@@ -13,7 +13,7 @@ class Installers extends StatefulWidget {
 }
 
 class _InstallersState extends State<Installers> {
-  late Future<ReleaseInfo> _futureReleaseInfo;
+  late Future<ReleaseInfo?> _futureReleaseInfo;
 
   @override
   void initState() {
@@ -25,10 +25,10 @@ class _InstallersState extends State<Installers> {
   Widget build(BuildContext context) {
     return TitleCard(
         title: 'Installers',
-        child: FutureBuilder<ReleaseInfo>(
+        child: FutureBuilder<ReleaseInfo?>(
             future: _futureReleaseInfo,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.done) {
+              if (snapshot.connectionState == ConnectionState.done && snapshot.data != null) {
                 final releaseInfo = snapshot.data!;
                 return ListTile(
                   leading: const Icon(Icons.install_desktop),

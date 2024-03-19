@@ -40,15 +40,13 @@ class GetMterminal {
     key.showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true, action: action));
   }
 
-  static Future<ReleaseInfo> releaseInfo() async {
+  static Future<ReleaseInfo?> releaseInfo() async {
     final remoteConfig = FirebaseRemoteConfig.instance;
     final latestVersions = jsonDecode(remoteConfig.getString(Keys.latestVersions)) as List;
     final releaseInfoData = latestVersions.where((element) => element['platform'] == defaultTargetPlatform.name).toList();
 
     if (releaseInfoData.isEmpty) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions are not supported for this platform.',
-      );
+      return null;
     }
 
     return ReleaseInfo.fromJson(releaseInfoData.first);

@@ -22,7 +22,7 @@ class AppRouter {
   AppRouter._();
 
   static const homePageRoute = '/';
-  static const pricingPageRoute = '/pricing';
+  static const pricingPageRoute = '/activate-powers';
   static const paymentInitiatePageRoute = '/payment/initiate';
   static const paymentSuccessPageRoute = '/payment/success';
   static const paymentFailurePageRoute = '/payment/failure';
