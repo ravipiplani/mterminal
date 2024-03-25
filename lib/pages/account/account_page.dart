@@ -19,6 +19,8 @@ import '../../widgets/title_card.dart';
 import 'change_email.dart';
 import 'change_password.dart';
 
+enum DeleteAccountState { started, confirmed, otpSent, deleteInitiated }
+
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
 
@@ -76,6 +78,7 @@ class _AccountPageState extends State<AccountPage> {
               SizedBox(height: Device.margin(context)),
               const Installers(),
             ],
+            _deleteAccountView
           ],
         ),
       ),
@@ -163,6 +166,93 @@ class _AccountPageState extends State<AccountPage> {
             )
           ],
         ));
+  }
+
+  Widget get _deleteAccountView {
+    bool confirmAccountDelete = false;
+    DeleteAccountState currentState = DeleteAccountState.started;
+    String? otp;
+    return Container(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: TextButton(
+        onPressed: () {
+          showDialog(
+              context: context,
+              builder: (dialogContext) {
+                return StatefulBuilder(builder: (dialogContext, setDialogState) {
+                  return AlertDialog(
+                    icon: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
+                    title: const Text('Are you sure you want to delete your account?'),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'This will result in following irreversible actions:',
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(Device.margin(context)),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('All the hosts connection details added by you will be permanently deleted.'),
+                              Text('All the users added by you will be permanently deleted.'),
+                              Text('All the teams created by you will be permanently deleted.'),
+                              Text('All the account details - including your email and contact details will be permanently removed from the system.')
+                            ],
+                          ),
+                        ),
+                        TextFormField(
+                          onChanged: (value) {
+                            final confirmed = value.toLowerCase() == 'delete account';
+                            setDialogState(() {
+                              confirmAccountDelete = confirmed;
+                            });
+                            GetMterminal.snackBar(dialogContext, content: 'abcd');
+                          },
+                          decoration: const InputDecoration(labelText: "Type 'Delete Account' to confirm"),
+                        ),
+                        if (currentState == DeleteAccountState.confirmed) ...[
+                          SizedBox(height: Device.margin(context)),
+                          TextFormField(
+                            onChanged: (value) {
+                              otp = value;
+                            },
+                            decoration: const InputDecoration(labelText: "OTP"),
+                          )
+                        ],
+                      ],
+                    ),
+                    actions: [
+                      FilledButton(onPressed: Get.back, child: const Text('NO, I WANT TO KEEP IT')),
+                      if (currentState == DeleteAccountState.started)
+                        FilledButton(
+                          onPressed: confirmAccountDelete
+                              ? () {
+                                  setDialogState(() {
+                                    currentState = DeleteAccountState.confirmed;
+                                  });
+                                }
+                              : null,
+                          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+                          child: const Text('CONTINUE TO DELETE'),
+                        ),
+                      if (currentState == DeleteAccountState.confirmed)
+                        FilledButton(
+                          onPressed: () {
+                            if (otp != null && otp!.isNotEmpty) {}
+                          },
+                          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+                          child: const Text('UMM! DELETE MY ACCOUNT'),
+                        ),
+                    ],
+                  );
+                });
+              });
+        },
+        child: Text('DELETE ACCOUNT', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      ),
+    );
   }
 
   void _logOut() {
