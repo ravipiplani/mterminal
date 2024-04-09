@@ -31,3 +31,11 @@ class ResendEmailVerificationLinkEvent extends UserEvent {
 
   List<Object> get props => [userId];
 }
+
+class DeleteAccountEvent extends UserEvent {
+  DeleteAccountEvent({required this.password});
+
+  final String password;
+
+  List<Object> get props => [password];
+}

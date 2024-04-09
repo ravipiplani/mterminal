@@ -7,6 +7,7 @@ import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/exceptions/api_exception.dart';
 import '../models/user.dart';
+import '../utilities/get_mterminal.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';
 
@@ -55,8 +56,18 @@ class UserService {
   Future<List<Map<String, dynamic>>> roles() async {
     try {
       final response = await _client.get(Endpoint.roles);
-      final data =  response.data as List;
+      final data = response.data as List;
       return data.map((e) => e as Map<String, dynamic>).toList();
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<String> deleteAccount({required String password}) async {
+    try {
+      final response = await _client.post(Endpoint.deleteAccount.replaceAll(':id', GetMterminal.user().id.toString()), data: {Keys.password: password});
+      final responseData = response.data as Map<String, dynamic>;
+      return responseData[Keys.message];
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

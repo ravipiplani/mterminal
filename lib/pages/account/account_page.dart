@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
 import '../../app_router.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
@@ -15,11 +17,12 @@ import '../../services/user_service.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/installers.dart';
+import '../../widgets/obscure_visibility_icon.dart';
 import '../../widgets/title_card.dart';
 import 'change_email.dart';
 import 'change_password.dart';
 
-enum DeleteAccountState { started, confirmed, otpSent, deleteInitiated }
+enum DeleteAccountState { started, confirmed, deleteInitiated }
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -171,7 +174,9 @@ class _AccountPageState extends State<AccountPage> {
   Widget get _deleteAccountView {
     bool confirmAccountDelete = false;
     DeleteAccountState currentState = DeleteAccountState.started;
-    String? otp;
+    String? password;
+    final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+    bool obscurePassword = true;
     return Container(
       padding: EdgeInsets.all(Device.margin(context)),
       child: TextButton(
@@ -180,72 +185,105 @@ class _AccountPageState extends State<AccountPage> {
               context: context,
               builder: (dialogContext) {
                 return StatefulBuilder(builder: (dialogContext, setDialogState) {
-                  return AlertDialog(
-                    icon: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
-                    title: const Text('Are you sure you want to delete your account?'),
-                    content: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'This will result in following irreversible actions:',
-                          style: Theme.of(context).textTheme.bodyLarge,
-                        ),
-                        Padding(
-                          padding: EdgeInsets.all(Device.margin(context)),
-                          child: const Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('All the hosts connection details added by you will be permanently deleted.'),
-                              Text('All the users added by you will be permanently deleted.'),
-                              Text('All the teams created by you will be permanently deleted.'),
-                              Text('All the account details - including your email and contact details will be permanently removed from the system.')
+                  return ScaffoldMessenger(
+                    key: scaffoldMessengerKey,
+                    child: Scaffold(
+                      body: AlertDialog(
+                        icon: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
+                        title: const Text('Are you sure you want to delete your account?'),
+                        content: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'This will result in following irreversible actions:',
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                            Padding(
+                              padding: EdgeInsets.all(Device.margin(context)),
+                              child: const Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('All the hosts connection details added by you will be permanently deleted.'),
+                                  Text('All the users added by you will be permanently deleted.'),
+                                  Text('All the teams created by you will be permanently deleted.'),
+                                  Text('All the account details - including your email and contact details will be permanently removed from the system.')
+                                ],
+                              ),
+                            ),
+                            TextFormField(
+                              onChanged: (value) {
+                                final confirmed = value.toLowerCase() == 'delete account';
+                                setDialogState(() {
+                                  confirmAccountDelete = confirmed;
+                                });
+                              },
+                              decoration: const InputDecoration(labelText: "Type 'Delete Account' to confirm"),
+                            ),
+                            if (currentState == DeleteAccountState.confirmed) ...[
+                              SizedBox(height: Device.margin(context)),
+                              FormBuilderTextField(
+                                name: Keys.password,
+                                obscureText: obscurePassword,
+                                obscuringCharacter: '*',
+                                decoration: InputDecoration(
+                                    label: const Text('Password'),
+                                    helperText: 'Please enter your account password to proceed.',
+                                    suffixIcon: ObscureVisibilityIcon(
+                                      isObscure: obscurePassword,
+                                      onPressed: () {
+                                        setDialogState(() {
+                                          obscurePassword = !obscurePassword;
+                                        });
+                                      },
+                                    )),
+                                onChanged: (value) {
+                                  password = value;
+                                },
+                              )
                             ],
-                          ),
+                          ],
                         ),
-                        TextFormField(
-                          onChanged: (value) {
-                            final confirmed = value.toLowerCase() == 'delete account';
-                            setDialogState(() {
-                              confirmAccountDelete = confirmed;
-                            });
-                            GetMterminal.snackBar(dialogContext, content: 'abcd');
-                          },
-                          decoration: const InputDecoration(labelText: "Type 'Delete Account' to confirm"),
-                        ),
-                        if (currentState == DeleteAccountState.confirmed) ...[
-                          SizedBox(height: Device.margin(context)),
-                          TextFormField(
-                            onChanged: (value) {
-                              otp = value;
-                            },
-                            decoration: const InputDecoration(labelText: "OTP"),
-                          )
+                        actions: [
+                          FilledButton(onPressed: Get.back, child: const Text('NO, I WANT TO KEEP IT')),
+                          if (currentState == DeleteAccountState.started)
+                            FilledButton(
+                              onPressed: confirmAccountDelete
+                                  ? () {
+                                      setDialogState(() {
+                                        currentState = DeleteAccountState.confirmed;
+                                      });
+                                    }
+                                  : null,
+                              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+                              child: const Text('CONTINUE TO DELETE'),
+                            ),
+                          if (currentState == DeleteAccountState.confirmed)
+                            BlocConsumer<UserBloc, UserState>(listener: (context, state) {
+                              if (state is AccountDeletedState) {
+                                GetMterminal.snackBar(context, content: state.message, state: scaffoldMessengerKey.currentState);
+                                Future.delayed(const Duration(seconds: 1)).then((value) {
+                                  _logOut();
+                                });
+                              }
+                              if (state is DeletingAccountErrorState) {
+                                GetMterminal.snackBar(context, content: state.message, state: scaffoldMessengerKey.currentState);
+                              }
+                            }, builder: (context, state) {
+                              return FilledButton(
+                                onPressed: state is DeletingAccountState
+                                    ? null
+                                    : () {
+                                        if (password != null && password!.isNotEmpty) {
+                                          BlocProvider.of<UserBloc>(context).add(DeleteAccountEvent(password: password!));
+                                        }
+                                      },
+                                style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+                                child: Text(state is DeletingAccountState ? 'DELETING ACCOUNT...' : 'UMM! DELETE MY ACCOUNT'),
+                              );
+                            }),
                         ],
-                      ],
+                      ),
                     ),
-                    actions: [
-                      FilledButton(onPressed: Get.back, child: const Text('NO, I WANT TO KEEP IT')),
-                      if (currentState == DeleteAccountState.started)
-                        FilledButton(
-                          onPressed: confirmAccountDelete
-                              ? () {
-                                  setDialogState(() {
-                                    currentState = DeleteAccountState.confirmed;
-                                  });
-                                }
-                              : null,
-                          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-                          child: const Text('CONTINUE TO DELETE'),
-                        ),
-                      if (currentState == DeleteAccountState.confirmed)
-                        FilledButton(
-                          onPressed: () {
-                            if (otp != null && otp!.isNotEmpty) {}
-                          },
-                          style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-                          child: const Text('UMM! DELETE MY ACCOUNT'),
-                        ),
-                    ],
                   );
                 });
               });

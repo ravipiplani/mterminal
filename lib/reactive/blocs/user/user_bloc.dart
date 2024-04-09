@@ -14,6 +14,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     on<ChangePasswordEvent>(_onChangePasswordEvent);
     on<ChangeEmailEvent>(_onChangeEmailEvent);
     on<ResendEmailVerificationLinkEvent>(_onResendEmailVerificationLinkEvent);
+    on<DeleteAccountEvent>(_onDeleteAccountEvent);
   }
 
   final _userService = UserService();
@@ -57,6 +58,16 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(EmailVerificationLinkResentState());
     } on Exception catch (e) {
       emit(ResendingEmailVerificationLinkErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteAccountEvent(DeleteAccountEvent event, Emitter<UserState> emit) async {
+    emit(DeletingAccountState());
+    try {
+      final message = await _userService.deleteAccount(password: event.password);
+      emit(AccountDeletedState(message: message));
+    } on Exception catch (e) {
+      emit(DeletingAccountErrorState(message: e.toString()));
     }
   }
 }

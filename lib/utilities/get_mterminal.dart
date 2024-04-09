@@ -35,9 +35,9 @@ class GetMterminal {
     return license.subscriptionPlan.costPerMonth == 0;
   }
 
-  static void snackBar(BuildContext context, {required String content, ScaffoldMessengerState? key, SnackBarAction? action}) {
-    key ??= ScaffoldMessenger.of(context);
-    key.showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true, action: action));
+  static void snackBar(BuildContext context, {required String content, ScaffoldMessengerState? state, SnackBarAction? action}) {
+    state ??= ScaffoldMessenger.of(context);
+    state.showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true, action: action));
   }
 
   static Future<ReleaseInfo?> releaseInfo() async {

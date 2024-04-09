@@ -63,3 +63,22 @@ class ResendingEmailVerificationLinkErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+//Delete Account
+class DeletingAccountState extends UserState {}
+
+class AccountDeletedState extends UserState {
+  AccountDeletedState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class DeletingAccountErrorState extends UserState {
+  DeletingAccountErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
