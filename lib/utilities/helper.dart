@@ -125,6 +125,7 @@ class Helper {
   }
 
   static bool _canConnectToHost({required AppProvider appProvider}) {
+    return true;
     final noOfRemoteActiveTerminals = appProvider.activeTerminals.where((sshTerminal) => sshTerminal.host != null).length;
     if (!appProvider.isLoggedIn) {
       return noOfRemoteActiveTerminals < 2;
