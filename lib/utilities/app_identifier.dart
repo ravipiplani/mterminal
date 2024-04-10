@@ -26,6 +26,7 @@ mixin AppIdentifier {
       const uuid = Uuid();
       final uniqueID = uuid.v4();
       await file.writeAsString(uniqueID, flush: true);
+      _id = uniqueID;
     }
   }
 }
