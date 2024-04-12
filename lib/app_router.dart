@@ -59,6 +59,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const HomePage(), settings);
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:
+      return _getPageRoute(const HomePage(), settings);
       final subscriptionPlanId = getQueryParam(Keys.subscriptionPlanId);
       final noOfSeats = getQueryParam(Keys.noOfSeats);
       final invoiceId = getQueryParam(Keys.invoiceId);
