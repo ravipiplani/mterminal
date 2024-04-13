@@ -18,6 +18,7 @@ import '../../utilities/helper.dart';
 import '../../utilities/preferences.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/info_card.dart';
+import '../../widgets/plan_upgrade_card.dart';
 import 'add_host.dart';
 
 class HostPage extends StatefulWidget {
@@ -198,14 +199,7 @@ class _HostPageState extends State<HostPage> {
           actions: [
             FilledButton(
                 onPressed: () {
-                  Analytics.logButton(name: 'Upgrade');
-                  if (kIsWeb) {
-                    Get.toNamed(AppRouter.pricingPageRoute);
-                  } else {
-                    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                    Helper.openUrl(url: uri.toString());
-                  }
+                  upgradePlan(context);
                 },
                 child: const Text('UPGRADE'))
           ],

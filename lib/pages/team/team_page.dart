@@ -28,6 +28,7 @@ import '../../utilities/preferences.dart';
 import '../../widgets/dialogs/custom_licese_dialog.dart';
 import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/dialogs/team_change_dialog.dart';
+import '../../widgets/plan_upgrade_card.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
 import 'invite_user.dart';
@@ -133,15 +134,7 @@ class _TeamPageState extends State<TeamPage> {
           if (GetMterminal.isLightCustomer)
             FilledButton(
                 onPressed: () {
-                  Analytics.logButton(name: 'Upgrade');
-                  if (kIsWeb) {
-                    Get.toNamed(AppRouter.pricingPageRoute);
-                  } else {
-                    showPricingRedirectionDialog(context);
-                    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-                        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-                    Helper.openUrl(url: uri.toString());
-                  }
+                  upgradePlan(context);
                 },
                 child: const Text('Upgrade'))
           else
@@ -163,10 +156,8 @@ class _TeamPageState extends State<TeamPage> {
                     body: InviteUser(
                       validate: (email) {},
                     ));
-              } else if (_license.subscriptionPlan.costPerMonth == 0) {
-                Get.toNamed(AppRouter.pricingPageRoute);
               } else {
-                showCustomLicenseDialog(context, _license.subscriptionPlan);
+                upgradePlan(context);
               }
             },
             icon: const Icon(Icons.add),

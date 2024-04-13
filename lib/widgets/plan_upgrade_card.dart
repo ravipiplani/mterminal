@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -45,23 +47,26 @@ class _PlanUpgradeCardState extends State<PlanUpgradeCard> {
                 isDark: true,
                 child: ElevatedButton(
                   onPressed: () {
-                    _upgrade(context);
+                    upgradePlan(context);
                   },
                   child: const Text('UPGRADE'),
                 )),
           )
         : const SizedBox();
   }
+}
 
-  void _upgrade(BuildContext context) {
-    Analytics.logButton(name: 'Upgrade');
-    if (kIsWeb) {
-      Get.toNamed(AppRouter.pricingPageRoute);
-    } else {
-      showPricingRedirectionDialog(context);
-      final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
-          {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
-      Helper.openUrl(url: uri.toString());
-    }
+void upgradePlan(BuildContext context) {
+  Analytics.logButton(name: 'Upgrade');
+  if (kIsWeb) {
+    Get.toNamed(AppRouter.pricingPageRoute);
+  } else if (Platform.isMacOS || Platform.isIOS) {
+    // TODO: in-app payment
+  }
+  else {
+    showPricingRedirectionDialog(context);
+    final uri = Uri.http(Endpoint.app, AppRouter.authAutoLoginPageRoute,
+        {Keys.refresh: Preferences.getString(Keys.refreshToken), Keys.redirectTo: AppRouter.pricingPageRoute});
+    Helper.openUrl(url: uri.toString());
   }
 }
