@@ -7,6 +7,7 @@ import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/app_update_card.dart';
+import '../../widgets/in_app_purchase_card.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/plan_upgrade_card.dart';
@@ -61,6 +62,7 @@ class _HomeState extends State<Home> {
                 ),
                 SizedBox(height: Device.margin(context) * 2),
                 if (context.watch<AppProvider>().isLoggedIn) const PlanUpgradeCard() else const LoginCard(),
+                InAppPurchaseCard(),
                 SizedBox(height: Device.margin(context)),
                 const AppUpdateCard(),
                 SizedBox(height: Device.margin(context)),
