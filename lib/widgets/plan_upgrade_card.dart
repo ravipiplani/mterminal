@@ -58,10 +58,8 @@ class _PlanUpgradeCardState extends State<PlanUpgradeCard> {
 
 void upgradePlan(BuildContext context) {
   Analytics.logButton(name: 'Upgrade');
-  if (kIsWeb) {
+  if (kIsWeb || Platform.isMacOS || Platform.isIOS) {
     Get.toNamed(AppRouter.pricingPageRoute);
-  } else if (Platform.isMacOS || Platform.isIOS) {
-    // TODO: in-app payment
   }
   else {
     showPricingRedirectionDialog(context);

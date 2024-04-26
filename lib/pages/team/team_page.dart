@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,8 +7,6 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
-import '../../app_router.dart';
-import '../../config/endpoint.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/app_device.dart';
@@ -20,13 +17,8 @@ import '../../models/team_user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/team/team_bloc.dart';
 import '../../services/user_service.dart';
-import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
-import '../../utilities/helper.dart';
 import '../../utilities/mterminal_sync.dart';
-import '../../utilities/preferences.dart';
-import '../../widgets/dialogs/custom_licese_dialog.dart';
-import '../../widgets/dialogs/pricing_redirection_dialog.dart';
 import '../../widgets/dialogs/team_change_dialog.dart';
 import '../../widgets/plan_upgrade_card.dart';
 import '../../widgets/pricing_card.dart';
@@ -138,7 +130,9 @@ class _TeamPageState extends State<TeamPage> {
                 },
                 child: const Text('Upgrade'))
           else
-            Expanded(child: Text('Perpetual license. Updates available until ${DateFormat(Keys.ddMMMMy).format(_license.startDate.add(const Duration(days: 365)))}')),
+            Expanded(
+                child:
+                    Text('Perpetual license. Updates available until ${DateFormat(Keys.ddMMMMy).format(_license.startDate.add(const Duration(days: 365)))}')),
         ],
       ));
 

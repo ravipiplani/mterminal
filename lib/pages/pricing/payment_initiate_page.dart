@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -6,6 +8,7 @@ import 'package:lottie/lottie.dart';
 import '../../app_router.dart';
 import '../../config/keys.dart';
 import '../../config/lottie_files.dart';
+import '../../models/payment_order.dart';
 import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../services/user_service.dart';
 import '../../utilities/get_mterminal.dart';
@@ -23,10 +26,20 @@ class PaymentInitiatePage extends StatefulWidget {
 }
 
 class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
+  late int _gateway;
+  late bool _isAppleDevice;
+
   @override
   void initState() {
-    BlocProvider.of<PaymentBloc>(context)
-        .add(CreatePaymentOrderEvent(subscriptionPlanId: widget.subscriptionPlanId, invoiceId: widget.invoiceId, noOfSeats: widget.noOfSeats));
+    _isAppleDevice = Platform.isIOS || Platform.isMacOS;
+    _gateway = _isAppleDevice ? 2 : 1;
+
+    if (_isAppleDevice) {
+      _initializeInAppPurchase();
+    }
+
+    BlocProvider.of<PaymentBloc>(context).add(
+        CreatePaymentOrderEvent(gateway: _gateway, subscriptionPlanId: widget.subscriptionPlanId, invoiceId: widget.invoiceId, noOfSeats: widget.noOfSeats));
     super.initState();
   }
 
@@ -38,17 +51,22 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         Get.back();
       }
       if (state is PaymentOrderCreatedState) {
-        final paymentGateway = PaymentGateway(
-            context: context,
-            type: PaymentGatewayType.razorpay,
-            gatewayKey: state.paymentOrder.key,
-            amount: state.paymentOrder.amount,
-            currency: state.paymentOrder.currency,
-            onSuccess: (orderId, paymentId, signature) {
-              BlocProvider.of<PaymentBloc>(context)
-                  .add(CapturePaymentEvent(data: {Keys.orderId: state.paymentOrder.orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
-            });
-        paymentGateway.openGateway(token: state.paymentOrder.orderId);
+        if (state.paymentOrder.gateway == Gateway.apple) {
+
+        }
+        else {
+          final paymentGateway = PaymentGateway(
+              context: context,
+              type: PaymentGatewayType.razorpay,
+              gatewayKey: state.paymentOrder.key,
+              amount: state.paymentOrder.amount,
+              currency: state.paymentOrder.currency,
+              onSuccess: (orderId, paymentId, signature) {
+                BlocProvider.of<PaymentBloc>(context)
+                    .add(CapturePaymentEvent(data: {Keys.orderId: state.paymentOrder.orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
+              });
+          paymentGateway.openGateway(token: state.paymentOrder.orderId);
+        }
       }
 
       if (state is CapturingPaymentErrorState) {

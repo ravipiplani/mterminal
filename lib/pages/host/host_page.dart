@@ -1,21 +1,14 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:xterm/ui.dart';
 
-import '../../app_router.dart';
-import '../../config/endpoint.dart';
-import '../../config/keys.dart';
 import '../../config/svgs.dart';
 import '../../layout/device.dart';
 import '../../models/host.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/host_service.dart';
-import '../../utilities/analytics.dart';
 import '../../utilities/helper.dart';
-import '../../utilities/preferences.dart';
 import '../../widgets/action_tile.dart';
 import '../../widgets/info_card.dart';
 import '../../widgets/plan_upgrade_card.dart';
@@ -251,7 +244,7 @@ class _HostPageState extends State<HostPage> {
       width: Device.width(context),
       height: 34,
       child: Material(
-        color: Theme.of(context).colorScheme.primaryContainer!.withOpacity(0.4),
+        color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.4),
         child: ListView(
           shrinkWrap: true,
           scrollDirection: Axis.horizontal,

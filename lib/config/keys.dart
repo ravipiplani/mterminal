@@ -94,4 +94,5 @@ class Keys {
   static const isTeamPlan = 'is_team_plan';
   static const noOfSeats = 'no_of_seats';
   static const assignedTo = 'assigned_to';
+  static const gateway = 'gateway';
 }

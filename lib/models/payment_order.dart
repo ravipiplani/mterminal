@@ -4,10 +4,18 @@ import '../config/keys.dart';
 
 part 'payment_order.g.dart';
 
+enum Gateway {
+  @JsonValue(1)
+  razorpay,
+  @JsonValue(2)
+  apple
+}
+
 @JsonSerializable()
 class PaymentOrder {
   PaymentOrder(this.currency, {
     required this.id,
+    required this.gateway,
     required this.orderId,
     required this.amount,
     required this.key,
@@ -16,6 +24,7 @@ class PaymentOrder {
   factory PaymentOrder.fromJson(Map<String, dynamic> json) => _$PaymentOrderFromJson(json);
 
   final int id;
+  final Gateway gateway;
   @JsonKey(name: Keys.orderId)
   final String orderId;
   final int amount;
@@ -26,6 +35,6 @@ class PaymentOrder {
 
   @override
   String toString() {
-    return 'PaymentOrder{id: $id, orderId: $orderId, amount: $amount, currency: $currency key: $key}';
+    return 'PaymentOrder{id: $id, gateway: $gateway, orderId: $orderId, amount: $amount, currency: $currency key: $key}';
   }
 }
