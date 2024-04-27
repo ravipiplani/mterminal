@@ -21,9 +21,9 @@ class PaymentService {
     }
   }
 
-  Future<void> capturePayment({required Map<String, dynamic> data}) async {
+  Future<void> capturePayment({required int transactionId, required Map<String, dynamic> data}) async {
     try {
-      await _client.post(Endpoint.transactionsCapture, data: data);
+      await _client.post(Endpoint.transactionsCapture.replaceAll(':id', transactionId.toString()), data: data);
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

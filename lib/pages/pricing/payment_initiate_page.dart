@@ -1,8 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
+import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../app_router.dart';
@@ -15,9 +19,10 @@ import '../../utilities/get_mterminal.dart';
 import '../../utilities/payment_gateway/payment_gateway.dart';
 
 class PaymentInitiatePage extends StatefulWidget {
-  const PaymentInitiatePage({super.key, required this.subscriptionPlanId, this.invoiceId, required this.noOfSeats});
+  const PaymentInitiatePage({super.key, required this.subscriptionPlanId, this.invoiceId, required this.noOfSeats, this.appleLineItemID});
 
   final int subscriptionPlanId;
+  final String? appleLineItemID;
   final int noOfSeats;
   final int? invoiceId;
 
@@ -28,11 +33,20 @@ class PaymentInitiatePage extends StatefulWidget {
 class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   late int _gateway;
   late bool _isAppleDevice;
+  late InAppPurchase _inAppPurchase;
+  late StreamSubscription<List<PurchaseDetails>> _subscription;
+  late bool _isAppStoreAvailable;
+  late List<String> _kProductIds;
+  List<ProductDetails> _products = [];
+  late PaymentOrder _paymentOrder;
+
+  final String yearlyPlan = 'PRO';
 
   @override
   void initState() {
     _isAppleDevice = Platform.isIOS || Platform.isMacOS;
     _gateway = _isAppleDevice ? 2 : 1;
+    _kProductIds = <String>[yearlyPlan];
 
     if (_isAppleDevice) {
       _initializeInAppPurchase();
@@ -44,6 +58,16 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   }
 
   @override
+  void dispose() {
+    if (Platform.isIOS) {
+      var iosPlatformAddition = _inAppPurchase.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>();
+      iosPlatformAddition.setDelegate(null);
+    }
+    _subscription.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocConsumer<PaymentBloc, PaymentState>(listener: (context, state) async {
       if (state is CreatingPaymentOrderErrorState) {
@@ -51,10 +75,14 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         Get.back();
       }
       if (state is PaymentOrderCreatedState) {
+        _paymentOrder = state.paymentOrder;
         if (state.paymentOrder.gateway == Gateway.apple) {
-
-        }
-        else {
+          final purchaseParam = PurchaseParam(
+            productDetails: _products.firstWhere((element) => element.id == widget.appleLineItemID),
+            applicationUserName: null,
+          );
+          _inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
+        } else {
           final paymentGateway = PaymentGateway(
               context: context,
               type: PaymentGatewayType.razorpay,
@@ -63,7 +91,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
               currency: state.paymentOrder.currency,
               onSuccess: (orderId, paymentId, signature) {
                 BlocProvider.of<PaymentBloc>(context)
-                    .add(CapturePaymentEvent(data: {Keys.orderId: state.paymentOrder.orderId, Keys.paymentId: paymentId, Keys.signature: signature}));
+                    .add(CapturePaymentEvent(transactionId: _paymentOrder.id, data: {Keys.paymentId: paymentId, Keys.signature: signature}));
               });
           paymentGateway.openGateway(token: state.paymentOrder.orderId);
         }
@@ -93,5 +121,85 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
     } else {
       return const CircularProgressIndicator();
     }
+  }
+
+  void _initializeInAppPurchase() {
+    _inAppPurchase = InAppPurchase.instance;
+    final Stream<List<PurchaseDetails>> purchaseStream = _inAppPurchase.purchaseStream;
+    _subscription = purchaseStream.listen((purchaseDetails) {
+      _listenToPurchaseStream(purchaseDetails);
+    }, onDone: () {
+      _subscription.cancel();
+    }, onError: (error) {
+      _subscription.resume();
+    });
+    _initStoreInfo();
+  }
+
+  Future<void> _initStoreInfo() async {
+    _isAppStoreAvailable = await _inAppPurchase.isAvailable();
+    if (!_isAppStoreAvailable) {
+      return;
+    }
+
+    if (Platform.isIOS) {
+      var iosPlatformAddition = _inAppPurchase.getPlatformAddition<InAppPurchaseStoreKitPlatformAddition>();
+      await iosPlatformAddition.setDelegate(ExamplePaymentQueueDelegate());
+    }
+
+    ProductDetailsResponse productDetailResponse = await _inAppPurchase.queryProductDetails(_kProductIds.toSet());
+    if (productDetailResponse.error != null) {
+      return;
+    }
+
+    if (productDetailResponse.productDetails.isEmpty) {
+      return;
+    }
+
+    _products = productDetailResponse.productDetails;
+  }
+
+  Future<void> _listenToPurchaseStream(List<PurchaseDetails> purchaseDetails) async {
+    for (final purchaseDetail in purchaseDetails) {
+      if (purchaseDetail.status == PurchaseStatus.pending) {
+        // showPendingUI();
+      } else {
+        if (purchaseDetail.status == PurchaseStatus.error) {
+          GetMterminal.snackBar(context, content: purchaseDetail.error?.message ?? 'Payment failed.');
+          Get.offAllNamed(AppRouter.paymentFailurePageRoute);
+        } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
+          BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
+              transactionId: _paymentOrder.id,
+              data: {Keys.paymentId: purchaseDetail.purchaseID, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));
+          // bool valid = await _verifyPurchase(purchaseDetail);
+          // if (valid) {
+          //   deliverProduct(purchaseDetail);
+          // } else {
+          //   _handleInvalidPurchase(purchaseDetail);
+          //   return;
+          // }
+        }
+        if (purchaseDetail.pendingCompletePurchase) {
+          await _inAppPurchase.completePurchase(purchaseDetail);
+        }
+      }
+    }
+  }
+}
+
+/// Example implementation of the
+/// [`SKPaymentQueueDelegate`](https://developer.apple.com/documentation/storekit/skpaymentqueuedelegate?language=objc).
+///
+/// The payment queue delegate can be implementated to provide information
+/// needed to complete transactions.
+class ExamplePaymentQueueDelegate implements SKPaymentQueueDelegateWrapper {
+  @override
+  bool shouldContinueTransaction(SKPaymentTransactionWrapper transaction, SKStorefrontWrapper storefront) {
+    return true;
+  }
+
+  @override
+  bool shouldShowPriceConsent() {
+    return false;
   }
 }

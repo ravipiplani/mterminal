@@ -61,12 +61,14 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final subscriptionPlanId = getQueryParam(Keys.subscriptionPlanId);
       final noOfSeats = getQueryParam(Keys.noOfSeats);
       final invoiceId = getQueryParam(Keys.invoiceId);
+      final appleLineItemID = getQueryParam(Keys.appleLineItemID);
       if (subscriptionPlanId == null || noOfSeats == null) {
         return _redirectToHome();
       }
       return _getPageRoute(
           PaymentInitiatePage(
             subscriptionPlanId: int.parse(subscriptionPlanId),
+            appleLineItemID: appleLineItemID,
             invoiceId: int.tryParse(invoiceId ?? ''),
             noOfSeats: int.parse(noOfSeats),
           ),

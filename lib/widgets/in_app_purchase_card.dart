@@ -211,7 +211,7 @@ class _InAppPurchaseCardState extends State<InAppPurchaseCard> {
         PurchaseDetails? previousPurchase = purchases[productDetails.id];
         return ListTile(
             title: Text(
-              productDetails.title,
+              productDetails.id,
             ),
             subtitle: Text(
               productDetails.description,

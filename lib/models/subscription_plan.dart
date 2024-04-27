@@ -16,7 +16,8 @@ class SubscriptionPlan {
     required this.costPerMonth,
     required this.costUnit,
     required this.currency,
-    required this.isTeamPlan
+    required this.isTeamPlan,
+    this.appleLineItemID
   });
 
   factory SubscriptionPlan.fromJson(Map<String, dynamic> json) => _$SubscriptionPlanFromJson(json);
@@ -36,6 +37,8 @@ class SubscriptionPlan {
   final String currency;
   @JsonKey(name: Keys.isTeamPlan)
   final bool isTeamPlan;
+  @JsonKey(name: Keys.appleLineItemID)
+  final String? appleLineItemID;
 
   Map<String, dynamic> toJson() => _$SubscriptionPlanToJson(this);
 
@@ -49,6 +52,6 @@ class SubscriptionPlan {
 
   @override
   String toString() {
-    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, costUnit: $costUnit currency: $currency, isTeamPlan: $isTeamPlan}';
+    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, costUnit: $costUnit currency: $currency, isTeamPlan: $isTeamPlan, appleLineItemID: $appleLineItemID}';
   }
 }

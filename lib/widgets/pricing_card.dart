@@ -74,8 +74,11 @@ class PricingCard extends StatelessWidget {
                         if (subscriptionPlan.isTeamPlan) {
                           showCustomLicenseDialog(context, subscriptionPlan);
                         } else if (subscriptionPlan.costPerMonth > 0.0) {
-                          Get.toNamed(AppRouter.paymentInitiatePageRoute,
-                              parameters: {Keys.subscriptionPlanId: subscriptionPlan.id.toString(), Keys.noOfSeats: subscriptionPlan.isTeamPlan ? '0' : '1'});
+                          Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
+                            Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
+                            Keys.appleLineItemID: subscriptionPlan.appleLineItemID.toString(),
+                            Keys.noOfSeats: subscriptionPlan.isTeamPlan ? '0' : '1'
+                          });
                         }
                       },
                 style: FilledButton.styleFrom(backgroundColor: cardColor),

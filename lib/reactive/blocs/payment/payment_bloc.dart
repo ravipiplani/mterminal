@@ -32,7 +32,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   Future<void> _onVerifyPaymentEvent(CapturePaymentEvent event, Emitter<PaymentState> emit) async {
     emit(CapturingPaymentState());
     try {
-      await _paymentService.capturePayment(data: event.data);
+      await _paymentService.capturePayment(transactionId: event.transactionId, data: event.data);
       emit(PaymentCapturedState());
     } on Exception catch (e) {
       emit(CapturingPaymentErrorState(message: e.toString()));

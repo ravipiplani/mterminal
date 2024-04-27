@@ -16,8 +16,9 @@ class CreatePaymentOrderEvent extends PaymentEvent {
 }
 
 class CapturePaymentEvent extends PaymentEvent {
-  CapturePaymentEvent({required this.data});
+  CapturePaymentEvent({required this.transactionId, required this.data});
 
+  final int transactionId;
   final Map<String, dynamic> data;
 
   List<Object> get props => [data];

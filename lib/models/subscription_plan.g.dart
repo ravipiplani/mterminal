@@ -19,6 +19,7 @@ SubscriptionPlan _$SubscriptionPlanFromJson(Map<String, dynamic> json) =>
       costUnit: json['cost_unit'] as String,
       currency: json['currency'] as String,
       isTeamPlan: json['is_team_plan'] as bool,
+      appleLineItemID: json['apple_line_item_id'] as String?,
     );
 
 Map<String, dynamic> _$SubscriptionPlanToJson(SubscriptionPlan instance) =>
@@ -33,4 +34,5 @@ Map<String, dynamic> _$SubscriptionPlanToJson(SubscriptionPlan instance) =>
       'cost_unit': instance.costUnit,
       'currency': instance.currency,
       'is_team_plan': instance.isTeamPlan,
+      'apple_line_item_id': instance.appleLineItemID,
     };

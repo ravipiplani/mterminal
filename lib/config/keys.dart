@@ -95,4 +95,5 @@ class Keys {
   static const noOfSeats = 'no_of_seats';
   static const assignedTo = 'assigned_to';
   static const gateway = 'gateway';
+  static const appleLineItemID = 'apple_line_item_id';
 }

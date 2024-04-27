@@ -2,11 +2,11 @@ class Endpoint {
   Endpoint._();
 
   static const website = 'https://mterminal.app';
-  static const app = 'me.mterminal.app';
-  // static const app = 'localhost:50000';
+  // static const app = 'me.mterminal.app';
+  static const app = 'localhost:50000';
 
-  // static const baseUrl = 'http://0.0.0.0:8000';
-  static const baseUrl = 'https://api.mterminal.app';
+  static const baseUrl = 'http://0.0.0.0:8000';
+  // static const baseUrl = 'https://api.mterminal.app';
 
   //Auth
   static const authSignUp = '/auth/signup/';
@@ -26,7 +26,7 @@ class Endpoint {
 
   static const transactions = '/transactions/';
   static const transactionsCreateOrder = '/transactions/create_order/';
-  static const transactionsCapture = '/transactions/capture/';
+  static const transactionsCapture = '/transactions/:id/capture/';
 
   static const subscriptionPlans = '/subscription_plans/';
 
