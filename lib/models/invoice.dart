@@ -14,7 +14,7 @@ class Invoice {
       required this.isAttempted,
       required this.isPaid,
       required this.paidAt,
-      required this.url,
+      this.url,
       required this.id,
       required this.amount,
       required this.number});
@@ -38,7 +38,7 @@ class Invoice {
   final bool isPaid;
   @JsonKey(name: Keys.paidAt)
   final DateTime? paidAt;
-  final String url;
+  final String? url;
 
   Map<String, dynamic> toJson() => _$InvoiceToJson(this);
 

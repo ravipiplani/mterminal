@@ -29,6 +29,7 @@ import 'reactive/providers/app_provider.dart';
 import 'reactive/providers/local_terminal_page_provider.dart';
 import 'utilities/analytics.dart';
 import 'utilities/app_identifier.dart';
+import 'utilities/app_store.dart';
 import 'utilities/db.dart';
 import 'utilities/preferences.dart';
 import 'widgets/platform_impl/url_strategy/url_strategy.dart';
@@ -46,6 +47,10 @@ void main() async {
 
   if (!kIsWeb) {
     await DB.initialize;
+  }
+
+  if (Platform.isMacOS || Platform.isIOS) {
+    await AppStore.initialize;
   }
 
   if (!kIsWeb && (Platform.isMacOS || Platform.isWindows || Platform.isLinux)) {

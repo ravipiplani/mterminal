@@ -10,7 +10,7 @@ PaymentOrder _$PaymentOrderFromJson(Map<String, dynamic> json) => PaymentOrder(
       json['currency'] as String,
       id: json['id'] as int,
       gateway: $enumDecode(_$GatewayEnumMap, json['gateway']),
-      orderId: json['order_id'] as String,
+      orderId: json['order_id'] as String?,
       amount: json['amount'] as int,
       key: json['key'] as String,
     );

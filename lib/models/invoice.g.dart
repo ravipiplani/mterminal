@@ -18,7 +18,7 @@ Invoice _$InvoiceFromJson(Map<String, dynamic> json) => Invoice(
       paidAt: json['paid_at'] == null
           ? null
           : DateTime.parse(json['paid_at'] as String),
-      url: json['url'] as String,
+      url: json['url'] as String?,
       id: json['id'] as int,
       amount: json['amount'] as int,
       number: json['number'] as String,

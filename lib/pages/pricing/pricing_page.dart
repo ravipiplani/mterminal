@@ -6,6 +6,7 @@ import '../../app_router.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/subscription_plan/subscription_plan_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
+import '../../widgets/gradient_container.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/mterminal_bottom_app_bar.dart';
 import '../../widgets/pricing_card.dart';
@@ -32,6 +33,7 @@ class _PricingPageState extends State<PricingPage> {
     _margin = Device.margin(context);
     _watchAppProvider = context.watch<AppProvider>();
     return Scaffold(
+      // backgroundColor: Colors.white,
       floatingActionButton: _watchAppProvider.isLoggedIn
           ? FloatingActionButton.extended(
               onPressed: () {
@@ -48,55 +50,57 @@ class _PricingPageState extends State<PricingPage> {
       floatingActionButtonLocation: FloatingActionButtonLocation.endContained,
       bottomNavigationBar: const MTerminalBottomAppBar(),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(_margin),
-          child: Device(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Logo(),
-                Container(
-                  margin: EdgeInsets.symmetric(vertical: _margin * 2),
-                  child: Text(
-                    'Try mTerminal for free. Forever.',
-                    style: Device.isDesktop(context) ? Theme.of(context).textTheme.displaySmall : Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+        child: GradientContainer(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(_margin),
+            child: Device(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Logo(),
+                  Container(
+                    margin: EdgeInsets.symmetric(vertical: _margin * 2),
+                    child: Text(
+                      'Try mTerminal for free. Forever.',
+                      style: Device.isDesktop(context) ? Theme.of(context).textTheme.displaySmall : Theme.of(context).textTheme.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-                Container(
-                  margin: EdgeInsets.symmetric(vertical: _margin),
-                  child: Text(
-                    'Or buy a perpetual license for professionals. No subscriptions attached.',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+                  Container(
+                    margin: EdgeInsets.symmetric(vertical: _margin),
+                    child: Text(
+                      'Or buy a perpetual license for professionals. No subscriptions attached.',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-                SizedBox(height: _margin * 2),
-                BlocBuilder<SubscriptionPlanBloc, SubscriptionPlanState>(builder: (context, state) {
-                  if (state is RetrievingSubscriptionPlansState) {
-                    return const Center(child: CircularProgressIndicator());
-                  } else if (state is SubscriptionPlansRetrievedState) {
-                    return GridView.count(
-                        shrinkWrap: true,
-                        crossAxisCount: Device.isDesktop(context) ? 3 : 1,
-                        childAspectRatio: 0.8,
-                        crossAxisSpacing: _margin,
-                        mainAxisSpacing: _margin,
-                        children: state.subscriptionPlans.map((subscriptionPlan) {
-                          return Card(
-                            child: Container(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: Device.isDesktop(context) ? _margin : 0, vertical: Device.isDesktop(context) ? 0 : _margin),
-                              child: PricingCard(subscriptionPlan: subscriptionPlan),
-                            ),
-                          );
-                        }).toList());
-                  } else if (state is RetrievingSubscriptionPlansErrorState) {
-                    return ErrorWidget(Exception(state.message));
-                  }
-                  return Container();
-                })
-              ],
+                  SizedBox(height: _margin * 2),
+                  BlocBuilder<SubscriptionPlanBloc, SubscriptionPlanState>(builder: (context, state) {
+                    if (state is RetrievingSubscriptionPlansState) {
+                      return const Center(child: CircularProgressIndicator());
+                    } else if (state is SubscriptionPlansRetrievedState) {
+                      return GridView.count(
+                          shrinkWrap: true,
+                          crossAxisCount: Device.isDesktop(context) ? 3 : 1,
+                          childAspectRatio: 0.6,
+                          crossAxisSpacing: _margin,
+                          mainAxisSpacing: _margin,
+                          children: state.subscriptionPlans.map((subscriptionPlan) {
+                            return Card(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: Device.isDesktop(context) ? _margin : 0, vertical: Device.isDesktop(context) ? 0 : _margin),
+                                child: PricingCard(subscriptionPlan: subscriptionPlan),
+                              ),
+                            );
+                          }).toList());
+                    } else if (state is RetrievingSubscriptionPlansErrorState) {
+                      return ErrorWidget(Exception(state.message));
+                    }
+                    return Container();
+                  })
+                ],
+              ),
             ),
           ),
         ),

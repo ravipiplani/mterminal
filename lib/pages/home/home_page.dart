@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../config/colors.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../widgets/fade_indexed_stack.dart';
+import '../../widgets/gradient_container.dart';
 import '../../widgets/installers.dart';
 import '../features/features_page.dart';
 import '../host/host_page.dart';
@@ -77,19 +77,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     _watchAppProvider = context.watch<AppProvider>();
-    return Container(
-      width: Device.width(context),
-      height: Device.height(context),
-      decoration: const BoxDecoration(
-          gradient: LinearGradient(
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-        stops: [0.5, 0.9],
-        colors: [
-          kPrimaryDark,
-          kTertiaryDark,
-        ],
-      )),
+    return GradientContainer(
       child: SafeArea(
         child: Stack(
           alignment: Alignment.topCenter,

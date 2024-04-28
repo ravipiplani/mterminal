@@ -16,7 +16,7 @@ class PaymentOrder {
   PaymentOrder(this.currency, {
     required this.id,
     required this.gateway,
-    required this.orderId,
+    this.orderId,
     required this.amount,
     required this.key,
   });
@@ -26,7 +26,7 @@ class PaymentOrder {
   final int id;
   final Gateway gateway;
   @JsonKey(name: Keys.orderId)
-  final String orderId;
+  final String? orderId;
   final int amount;
   final String currency;
   final String key;

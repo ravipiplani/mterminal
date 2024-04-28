@@ -59,9 +59,11 @@ class _BillingPageState extends State<BillingPage> {
               return ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: GestureDetector(
-                    onTap: () {
-                      Helper.openUrl(url: invoice.url);
-                    },
+                    onTap: invoice.url == null
+                        ? null
+                        : () {
+                            Helper.openUrl(url: invoice.url!);
+                          },
                     child: Text(
                       'Invoice #${invoice.number}',
                       style: TextStyle(color: Theme.of(context).colorScheme.primary, decoration: TextDecoration.underline),
@@ -78,9 +80,11 @@ class _BillingPageState extends State<BillingPage> {
                 isThreeLine: true,
                 trailing: invoice.isPaid
                     ? TextButton(
-                        onPressed: () {
-                          Helper.openUrl(url: invoice.url);
-                        },
+                        onPressed: invoice.url == null
+                            ? null
+                            : () {
+                                Helper.openUrl(url: invoice.url!);
+                              },
                         child: const Text('View Invoice'))
                     : FilledButton.tonal(
                         onPressed: () {
