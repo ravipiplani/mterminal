@@ -49,7 +49,7 @@ void main() async {
     await DB.initialize;
   }
 
-  if (Platform.isMacOS || Platform.isIOS) {
+  if (!kIsWeb && (Platform.isMacOS || Platform.isIOS)) {
     await AppStore.initialize;
   }
 
