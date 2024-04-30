@@ -3,27 +3,35 @@ import 'dart:convert';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../app_router.dart';
 import '../config/keys.dart';
 import '../models/alert.dart';
 import '../models/license.dart';
 import '../models/release_info.dart';
 import '../models/team.dart';
 import '../models/user.dart';
+import 'helper.dart';
 import 'preferences.dart';
 
 class GetMterminal {
   GetMterminal._();
 
   static User user() {
-    final userData = Preferences.getString(Keys.user);
-    return User.fromJson(jsonDecode(userData));
+    try {
+      final userData = Preferences.getString(Keys.user);
+      return User.fromJson(jsonDecode(userData));
+    } on Exception {
+      Helper.logOut();
+      Get.offAllNamed(AppRouter.homePageRoute);
+      throw Exception('Logged out. Bad user state found in app.');
+    }
   }
 
   static Team selectedTeam() {
     final selectedTeamId = Preferences.getInt(Keys.selectedTeamId);
-    final u = user();
-    return u.teams.firstWhere((team) => team.id == selectedTeamId);
+    return user().teams.firstWhere((team) => team.id == selectedTeamId);
   }
 
   static License activeLicense() {
