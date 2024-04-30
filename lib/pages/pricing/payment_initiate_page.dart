@@ -70,7 +70,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         if (state.paymentOrder.gateway == Gateway.apple) {
           final purchaseParam = PurchaseParam(
             productDetails: AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID),
-            applicationUserName: null,
+            applicationUserName: GetMterminal.user().uuid,
           );
           AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
         } else {
@@ -93,7 +93,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       }
       if (state is PaymentCapturedState) {
         await UserService().me();
-        if (_purchaseDetail.pendingCompletePurchase) {
+        if (AppStore.isAppleDevice && _purchaseDetail.pendingCompletePurchase) {
           await AppStore.inAppPurchase.completePurchase(_purchaseDetail);
         }
         Get.offAllNamed(AppRouter.paymentSuccessPageRoute);

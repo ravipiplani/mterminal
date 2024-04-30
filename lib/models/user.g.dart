@@ -8,6 +8,7 @@ part of 'user.dart';
 
 User _$UserFromJson(Map<String, dynamic> json) => User(
       id: json['id'] as int,
+      uuid: json['uuid'] as String,
       lastLogin: json['last_login'] == null
           ? null
           : DateTime.parse(json['last_login'] as String),
@@ -23,6 +24,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'id': instance.id,
+      'uuid': instance.uuid,
       'last_login': instance.lastLogin?.toIso8601String(),
       'first_name': instance.firstName,
       'last_name': instance.lastName,

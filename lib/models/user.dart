@@ -9,6 +9,7 @@ part 'user.g.dart';
 class User {
   User({
     required this.id,
+    required this.uuid,
     this.lastLogin,
     this.firstName,
     this.lastName,
@@ -20,6 +21,7 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
   final int id;
+  final String uuid;
   @JsonKey(name: Keys.lastLogin)
   final DateTime? lastLogin;
   @JsonKey(name: Keys.firstName)
@@ -40,6 +42,6 @@ class User {
 
   @override
   String toString() {
-    return 'User{id: $id, lastLogin: $lastLogin, firstName: $firstName, lastName: $lastName, email: $email, teams: $teams, isEmailVerified: $isEmailVerified}';
+    return 'User{id: $id, uuid: $uuid, lastLogin: $lastLogin, firstName: $firstName, lastName: $lastName, email: $email, teams: $teams, isEmailVerified: $isEmailVerified}';
   }
 }
