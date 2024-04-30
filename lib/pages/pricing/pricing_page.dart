@@ -82,9 +82,10 @@ class _PricingPageState extends State<PricingPage> {
                       return GridView.count(
                           shrinkWrap: true,
                           crossAxisCount: Device.isDesktop(context) ? 3 : 1,
-                          childAspectRatio: 0.6,
+                          childAspectRatio: Device.isDesktop(context) ? 0.6 : 1.2,
                           crossAxisSpacing: _margin,
                           mainAxisSpacing: _margin,
+                          physics: const NeverScrollableScrollPhysics(),
                           children: state.subscriptionPlans.map((subscriptionPlan) {
                             return Card(
                               child: Container(

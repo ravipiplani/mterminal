@@ -63,6 +63,7 @@ void main() async {
       final width = size.width / ratio;
       final windowOptions = WindowOptions(
           size: Size(max(width, 1200), size.height),
+          minimumSize: const Size(600, 400),
           backgroundColor: Colors.transparent,
           skipTaskbar: false,
           titleBarStyle: TitleBarStyle.hidden,
