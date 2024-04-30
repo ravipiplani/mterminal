@@ -39,12 +39,20 @@ void showCustomLicenseDialog(BuildContext context, SubscriptionPlan subscription
                   style: Theme.of(context).textTheme.displaySmall,
                 ),
                 SizedBox(height: Device.margin(context)),
-                FilledButton(onPressed: () {
-                  Get.toNamed(AppRouter.paymentInitiatePageRoute,
-                      parameters: {Keys.subscriptionPlanId: subscriptionPlan.id.toString(), Keys.noOfSeats: noOfSeats.toString()});
-                }, child: Text('Pay $amount + 18% GST')),
+                FilledButton(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.paymentInitiatePageRoute, parameters: {
+                        Keys.subscriptionPlanId: subscriptionPlan.id.toString(),
+                        Keys.noOfSeats: noOfSeats.toString(),
+                        Keys.appleLineItemID: subscriptionPlan.appleLineItemID.toString(),
+                      });
+                    },
+                    child: Text('Pay $amount + 18% GST')),
                 SizedBox(height: Device.margin(context)),
-                Text('To switch to custom license, you need to buy minimum $minimumNoOfSeats seats.', style: Theme.of(context).textTheme.labelSmall,),
+                Text(
+                  'To switch to custom license, you need to buy minimum $minimumNoOfSeats seats.',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ],
             ),
           );

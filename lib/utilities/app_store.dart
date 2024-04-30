@@ -5,9 +5,9 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
-
 mixin AppStore {
   static const String _yearlyPlan = 'PRO';
+  static const String _customPlan = 'PROM';
   static late List<String> _kProductIds;
   static List<ProductDetails> products = [];
   static late InAppPurchase inAppPurchase;
@@ -16,7 +16,7 @@ mixin AppStore {
 
   static Future<void> get initialize async {
     isAppleDevice = true;
-    _kProductIds = [_yearlyPlan];
+    _kProductIds = [_yearlyPlan, _customPlan];
     inAppPurchase = InAppPurchase.instance;
     isAppStoreAvailable = await inAppPurchase.isAvailable();
 
@@ -39,6 +39,12 @@ mixin AppStore {
     }
 
     products = productDetailResponse.productDetails;
+
+    // final paymentWrapper = SKPaymentQueueWrapper();
+    // final transactions = await paymentWrapper.transactions();
+    // transactions.forEach((transaction) async {
+    //   await paymentWrapper.finishTransaction(transaction);
+    // });
   }
 }
 

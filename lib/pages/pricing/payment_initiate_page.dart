@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../app_router.dart';
@@ -68,10 +69,11 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         await Future.delayed(const Duration(seconds: 2));
         _paymentOrder = state.paymentOrder;
         if (state.paymentOrder.gateway == Gateway.apple) {
-          final purchaseParam = PurchaseParam(
-            productDetails: AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID),
-            applicationUserName: GetMterminal.user().uuid,
-          );
+          final purchaseParam = AppStorePurchaseParam(
+              productDetails: AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID),
+              applicationUserName: GetMterminal.user().uuid,
+              quantity: widget.noOfSeats,
+              simulatesAskToBuyInSandbox: true);
           AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
         } else {
           final paymentGateway = PaymentGateway(
@@ -129,9 +131,11 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
     }, onError: (error) {
       _subscription.resume();
     });
+    AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
   }
 
   Future<void> _listenToPurchaseStream(List<PurchaseDetails> purchaseDetails) async {
+    print('purchaseDetails $purchaseDetails');
     for (final purchaseDetail in purchaseDetails) {
       if (purchaseDetail.status == PurchaseStatus.pending) {
         // showPendingUI();
@@ -144,13 +148,6 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
           BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
               transactionId: _paymentOrder.id,
               data: {Keys.paymentId: purchaseDetail.purchaseID, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));
-          // bool valid = await _verifyPurchase(purchaseDetail);
-          // if (valid) {
-          //   deliverProduct(purchaseDetail);
-          // } else {
-          //   _handleInvalidPurchase(purchaseDetail);
-          //   return;
-          // }
         }
       }
     }
