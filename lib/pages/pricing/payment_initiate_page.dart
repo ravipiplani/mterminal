@@ -136,8 +136,8 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       if (purchaseDetail.status == PurchaseStatus.pending) {
         // showPendingUI();
       } else {
-        if (purchaseDetail.status == PurchaseStatus.error) {
-          GetMterminal.snackBar(context, content: purchaseDetail.error?.message ?? 'Payment failed.');
+        if (purchaseDetail.status == PurchaseStatus.error || purchaseDetail.status == PurchaseStatus.canceled) {
+          GetMterminal.snackBar(context, content: 'Payment failed.');
           Get.offAllNamed(AppRouter.paymentFailurePageRoute);
         } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
           _purchaseDetail = purchaseDetail;

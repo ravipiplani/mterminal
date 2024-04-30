@@ -30,8 +30,14 @@ class GetMterminal {
   }
 
   static Team selectedTeam() {
-    final selectedTeamId = Preferences.getInt(Keys.selectedTeamId);
-    return user().teams.firstWhere((team) => team.id == selectedTeamId);
+    try {
+      final selectedTeamId = Preferences.getInt(Keys.selectedTeamId);
+      return user().teams.firstWhere((team) => team.id == selectedTeamId);
+    } on StateError {
+      Helper.logOut();
+      Get.offAllNamed(AppRouter.homePageRoute);
+      throw Exception('Logged out. Bad user state found in app.');
+    }
   }
 
   static License activeLicense() {
