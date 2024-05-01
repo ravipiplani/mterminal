@@ -68,7 +68,7 @@ class PricingCard extends StatelessWidget {
           SizedBox(height: Device.margin(context)),
           if (watchAppProvider.isLoggedIn)
             FilledButton(
-                onPressed: isSubscriptionPlanActive && !activeLicense.subscriptionPlan.isTeamPlan
+                onPressed: activeLicense != null && subscriptionPlan.sequence < activeLicense.subscriptionPlan.sequence
                     ? null
                     : () {
                         if (subscriptionPlan.isTeamPlan) {

@@ -185,6 +185,14 @@ class _TeamPageState extends State<TeamPage> {
                       label: Text('${_license.totalSeats - _license.occupiedSeats} Seats Available'),
                       labelStyle: TextStyle(color: _license.areSeatsAvailable ? Colors.green : Colors.red),
                     ),
+                    SizedBox(width: Device.margin(context)),
+                    ActionChip(
+                      label: const Text('Add Seats'),
+                      onPressed: () {
+                        upgradePlan(context);
+                      },
+                      avatar: const Icon(Icons.add),
+                    ),
                   ]),
                 ),
                 SizedBox(height: Device.margin(context)),

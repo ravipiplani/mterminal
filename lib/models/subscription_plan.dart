@@ -6,19 +6,19 @@ part 'subscription_plan.g.dart';
 
 @JsonSerializable()
 class SubscriptionPlan {
-  SubscriptionPlan({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.features,
-    required this.helpText1,
-    this.helpText2,
-    required this.costPerMonth,
-    required this.costUnit,
-    required this.currency,
-    required this.isTeamPlan,
-    this.appleLineItemID
-  });
+  SubscriptionPlan(
+      {required this.id,
+      required this.name,
+      required this.description,
+      required this.features,
+      required this.helpText1,
+      this.helpText2,
+      required this.costPerMonth,
+      required this.costUnit,
+      required this.currency,
+      required this.isTeamPlan,
+      this.appleLineItemID,
+      required this.sequence});
 
   factory SubscriptionPlan.fromJson(Map<String, dynamic> json) => _$SubscriptionPlanFromJson(json);
 
@@ -39,6 +39,7 @@ class SubscriptionPlan {
   final bool isTeamPlan;
   @JsonKey(name: Keys.appleLineItemID)
   final String? appleLineItemID;
+  final int sequence;
 
   Map<String, dynamic> toJson() => _$SubscriptionPlanToJson(this);
 
@@ -52,6 +53,6 @@ class SubscriptionPlan {
 
   @override
   String toString() {
-    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, costUnit: $costUnit currency: $currency, isTeamPlan: $isTeamPlan, appleLineItemID: $appleLineItemID}';
+    return 'SubscriptionPlan{id: $id, name: $name, description: $description, features: $features, helpText1: $helpText1, helpText2: $helpText2, costPerMonth: $costPerMonth, costUnit: $costUnit currency: $currency, isTeamPlan: $isTeamPlan, appleLineItemID: $appleLineItemID, sequence: $sequence}';
   }
 }
