@@ -72,8 +72,7 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
           final purchaseParam = AppStorePurchaseParam(
               productDetails: AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID),
               applicationUserName: GetMterminal.user().uuid,
-              quantity: widget.noOfSeats,
-              simulatesAskToBuyInSandbox: true);
+              quantity: widget.noOfSeats);
           AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
         } else {
           final paymentGateway = PaymentGateway(
@@ -131,17 +130,18 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
     }, onError: (error) {
       _subscription.resume();
     });
-    AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
+    // AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
   }
 
   Future<void> _listenToPurchaseStream(List<PurchaseDetails> purchaseDetails) async {
-    print('purchaseDetails $purchaseDetails');
     for (final purchaseDetail in purchaseDetails) {
       if (purchaseDetail.status == PurchaseStatus.pending) {
         // showPendingUI();
       } else {
         if (purchaseDetail.status == PurchaseStatus.error || purchaseDetail.status == PurchaseStatus.canceled) {
-          GetMterminal.snackBar(context, content: 'Payment failed.');
+          if (purchaseDetail.pendingCompletePurchase) {
+            AppStore.inAppPurchase.completePurchase(purchaseDetail);
+          }
           Get.offAllNamed(AppRouter.paymentFailurePageRoute);
         } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
           _purchaseDetail = purchaseDetail;

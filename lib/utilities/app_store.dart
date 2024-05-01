@@ -43,7 +43,8 @@ mixin AppStore {
     // final paymentWrapper = SKPaymentQueueWrapper();
     // final transactions = await paymentWrapper.transactions();
     // transactions.forEach((transaction) async {
-    //   await paymentWrapper.finishTransaction(transaction);
+    //   // await paymentWrapper.finishTransaction(transaction);
+    //   print(transaction);
     // });
   }
 }
