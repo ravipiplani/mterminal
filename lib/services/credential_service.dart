@@ -13,7 +13,7 @@ class CredentialService {
   final _teamId = Preferences.getInt(Keys.selectedTeamId);
 
   Future<List<Credential>> get({bool includeDeleted = false}) async {
-    final credentials = await _database.query(_table, where: 'team_id = ? and deleted_at is ?', whereArgs: [_teamId, null]);
+    final credentials = await _database.query(_table, where: 'team_id is ? and deleted_at is ?', whereArgs: [_teamId, null]);
     return credentials.map((e) => Credential.fromJson(e)).toList();
   }
 

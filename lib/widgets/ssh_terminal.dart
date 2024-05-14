@@ -234,8 +234,8 @@ class _SSHTerminalState extends State<SSHTerminal> with AutomaticKeepAliveClient
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Lottie.asset(LottieFiles.connectingDots),
-          Text('Connecting', style: Theme.of(context).textTheme.displaySmall),
-          if (widget.host != null) Text(widget.host!.name, style: Theme.of(context).textTheme.titleLarge)
+          Text('Connecting', style: Theme.of(context).textTheme.headlineMedium),
+          if (widget.host != null) Text(widget.host!.name, style: Theme.of(context).textTheme.titleSmall)
         ],
       ));
 
