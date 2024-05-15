@@ -36,12 +36,18 @@ class GetMterminal {
     } on StateError {
       Helper.logOut();
       Get.offAllNamed(AppRouter.homePageRoute);
-      throw Exception('Logged out. Bad user state found in app.');
+      throw Exception('Logged out. Bad team state found in app.');
     }
   }
 
   static License activeLicense() {
-    return user().teams.firstWhere((element) => element.id == selectedTeam().id).activeLicense;
+    try {
+      return user().teams.firstWhere((element) => element.id == selectedTeam().id).activeLicense;
+    } on StateError {
+      Helper.logOut();
+      Get.offAllNamed(AppRouter.homePageRoute);
+      throw Exception('Logged out. Bad license state found in app.');
+    }
   }
 
   static bool get isLightCustomer {

@@ -6,7 +6,7 @@ import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
 mixin AppStore {
-  static const String _yearlyPlan = 'PRO';
+  static const String _yearlyPlan = 'PRO_CONSUMABLE';
   static const String _customPlan = 'PROM';
   static late List<String> _kProductIds;
   static List<ProductDetails> products = [];
