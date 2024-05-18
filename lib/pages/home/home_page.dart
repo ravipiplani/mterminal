@@ -22,7 +22,9 @@ class ToolNavigationItem {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  const HomePage({super.key, required this.tab});
+
+  final String tab;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -62,7 +64,7 @@ class _HomePageState extends State<HomePage> {
           children: [
             Navigator(
               key: _navKey,
-              initialRoute: 'home',
+              initialRoute: widget.tab,
               onGenerateRoute: (settings) {
                 late Widget page;
                 if (settings.name == 'home') {

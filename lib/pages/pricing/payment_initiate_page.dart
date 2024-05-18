@@ -67,15 +67,12 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         _paymentOrder = state.paymentOrder;
         if (state.paymentOrder.gateway == Gateway.apple) {
           final productDetails = AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID);
-          final purchaseParam = AppStorePurchaseParam(
-              productDetails: productDetails,
-              applicationUserName: GetMterminal.user().uuid,
-              quantity: widget.noOfSeats);
+          final purchaseParam =
+              AppStorePurchaseParam(productDetails: productDetails, applicationUserName: GetMterminal.user().uuid, quantity: widget.noOfSeats);
           if (AppStore.isConsumable(productDetails.id)) {
-            AppStore.inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
-          }
-          else {
-            AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
+            AppStore.inAppPurchase.buyConsumable(purchaseParam: purchaseParam).catchError(_handleStoreBuyError);
+          } else {
+            AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam).catchError(_handleStoreBuyError);
           }
         } else {
           final paymentGateway = PaymentGateway(
@@ -127,13 +124,10 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   void _initializeInAppPurchase() {
     final Stream<List<PurchaseDetails>> purchaseStream = AppStore.inAppPurchase.purchaseStream;
     _subscription = purchaseStream.listen((purchaseDetails) {
-      AppStore.listenToPurchaseStream(
+      AppStore.handlePurchases(
           purchaseDetails: purchaseDetails,
           onSuccess: (purchaseDetail) {
             _purchaseDetail = purchaseDetail;
-            if (_purchaseDetail.pendingCompletePurchase) {
-              AppStore.inAppPurchase.completePurchase(_purchaseDetail);
-            }
             BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
                 transactionId: _paymentOrder.id,
                 data: {Keys.paymentId: purchaseDetail.purchaseID!, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));
@@ -146,5 +140,29 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
     }, onError: (error) {
       _subscription.resume();
     });
+  }
+
+  bool _handleStoreBuyError(dynamic err) {
+    var errorMessage = 'Something went wrong. Please try again.';
+    if (err.code == 'storekit_duplicate_product_object') {
+      errorMessage = 'There is already a purchase in progress. Please try again. Thanks';
+    }
+    showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            icon: const Icon(Icons.warning),
+            title: const Text('Purchase Failed'),
+            content: Text(errorMessage),
+            actions: [
+              TextButton(
+                  onPressed: () {
+                    Get.offAllNamed(AppRouter.homePageRoute, parameters: {Keys.tab: 'settings'});
+                  },
+                  child: const Text('Go to Settings tab'))
+            ],
+          );
+        });
+    return true;
   }
 }

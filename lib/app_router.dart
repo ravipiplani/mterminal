@@ -54,7 +54,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 
   switch (uriData.path) {
     case AppRouter.homePageRoute:
-      return _getPageRoute(const HomePage(), settings);
+      final tab = getQueryParam(Keys.tab);
+      return _getPageRoute(HomePage(tab: tab ?? 'home'), settings);
     case AppRouter.pricingPageRoute:
       return _getPageRoute(const PricingPage(), settings);
     case AppRouter.paymentInitiatePageRoute:

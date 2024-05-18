@@ -48,19 +48,18 @@ mixin AppStore {
     final transactions = await paymentWrapper.transactions();
     for (final transaction in transactions) {
       if (transaction.payment.productIdentifier == 'PROS') {
-        print('transaction $transaction');
-        // await paymentWrapper.finishTransaction(transaction);
+        // print('transaction $transaction');
+        await paymentWrapper.finishTransaction(transaction);
       }
     }
   }
 
-  static Future<void> listenToPurchaseStream(
+  static Future<void> handlePurchases(
       {required List<PurchaseDetails> purchaseDetails, required Function(PurchaseDetails) onSuccess, required VoidCallback onFailure}) async {
     for (final purchaseDetail in purchaseDetails) {
       if (!_kProductIds.contains(purchaseDetail.productID)) {
         continue;
       }
-      print('${purchaseDetail.verificationData.localVerificationData} ${purchaseDetail.productID} ${purchaseDetail.status} ${purchaseDetail.purchaseID}');
       if (purchaseDetail.status == PurchaseStatus.pending) {
         // showPendingUI();
       } else {
@@ -70,6 +69,9 @@ mixin AppStore {
           }
           onFailure();
         } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
+          if (purchaseDetail.pendingCompletePurchase) {
+            AppStore.inAppPurchase.completePurchase(purchaseDetail);
+          }
           onSuccess(purchaseDetail);
         }
       }

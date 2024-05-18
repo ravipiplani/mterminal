@@ -118,7 +118,6 @@ class _AccountPageState extends State<AccountPage> {
               if (AppStore.isAppleDevice)
                 TextButton(
                     onPressed: () async {
-                      print(DateTime.fromMillisecondsSinceEpoch(1715837484000));
                       BlocProvider.of<PaymentBloc>(context).add(UninitializedPaymentEvent());
                       _restoreStatus.value = RestoreStatus.processing;
                       AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
@@ -383,7 +382,7 @@ class _AccountPageState extends State<AccountPage> {
                       children: [if (isLoading) const CircularProgressIndicator() else Text(body)],
                     ),
                     actions: [
-                      if (restoreStatus == RestoreStatus.nothingToRestore)
+                      if (restoreStatus == RestoreStatus.nothingToRestore || state is RestoringPurchaseErrorState)
                         TextButton(
                             onPressed: () {
                               upgradePlan(context);
@@ -408,7 +407,7 @@ class _AccountPageState extends State<AccountPage> {
       if (purchaseDetails.isEmpty) {
         _restoreStatus.value = RestoreStatus.nothingToRestore;
       }
-      AppStore.listenToPurchaseStream(
+      AppStore.handlePurchases(
           purchaseDetails: purchaseDetails,
           onSuccess: (purchaseDetail) {
             _restoreStatus.value = RestoreStatus.success;
