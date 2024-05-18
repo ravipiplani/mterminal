@@ -37,3 +37,16 @@ class CapturingPaymentErrorState extends PaymentState {
 
   List<Object> get props => [message];
 }
+
+//Verify Payment
+class RestoringPurchaseState extends PaymentState {}
+
+class PurchaseRestoredState extends PaymentState {}
+
+class RestoringPurchaseErrorState extends PaymentState {
+  RestoringPurchaseErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

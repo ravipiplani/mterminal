@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
-import '../../widgets/fade_indexed_stack.dart';
 import '../../widgets/gradient_container.dart';
 import '../../widgets/installers.dart';
 import '../features/features_page.dart';
@@ -35,12 +34,6 @@ class _HomePageState extends State<HomePage> {
   final _toolsNavigationItems = <ToolNavigationItem>[
     ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
     ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
-    // ToolNavigationItem(key: 'shortcuts', icon: const Icon(Icons.switch_access_shortcut), label: 'SHORTCUTS'),
-    // ToolNavigationItem(key: 'sftp', icon: const Icon(Icons.file_open), label: 'SFTP'),
-    // ToolNavigationItem(key: 'database', icon: const Icon(Icons.dataset_outlined), label: 'DATABASE'),
-    // ToolNavigationItem(key: 'http', icon: const Icon(Icons.network_ping), label: 'HTTP'),
-    // ToolNavigationItem(key: 'projects', icon: const Icon(Icons.branding_watermark), label: 'PROJECTS'),
-    // ToolNavigationItem(key: 'code_pilot', icon: const Icon(Icons.smart_toy), label: 'CODE PILOT'),
     ToolNavigationItem(key: 'settings', icon: const Icon(Icons.settings), label: 'SETTINGS'),
     ToolNavigationItem(
         key: 'coming_soon',
@@ -51,26 +44,11 @@ class _HomePageState extends State<HomePage> {
         label: 'COMING SOON',
         color: Colors.amber),
   ];
-  late List<Widget> _tools;
+  final _navKey = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
     _readAppProvider = context.read<AppProvider>();
-    const isWeb = kIsWeb;
-    const installer = Installers();
-    const installerView = InstallerView(child: installer);
-    _tools = [
-      const Home(),
-      isWeb ? installerView : const HostPage(),
-      // isWeb ? installerView : const ShortcutPage(),
-      // isWeb ? installerView : const SFTPPage(),
-      // isWeb ? installerView : const DatabasePage(),
-      // const HTTPPage(),
-      // const ProjectPage(),
-      // const CodePilotPage(),
-      const SettingPage(),
-      const FeaturesPage()
-    ];
     super.initState();
   }
 
@@ -82,12 +60,37 @@ class _HomePageState extends State<HomePage> {
         child: Stack(
           alignment: Alignment.topCenter,
           children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (Widget child, Animation<double> animation) {
-                return ScaleTransition(scale: animation, child: child);
+            Navigator(
+              key: _navKey,
+              initialRoute: 'home',
+              onGenerateRoute: (settings) {
+                late Widget page;
+                if (settings.name == 'home') {
+                  page = const Home();
+                } else if (settings.name == 'hosts') {
+                  page = kIsWeb ? const InstallerView(child: Installers()) : const HostPage();
+                } else if (settings.name == 'settings') {
+                  page = const SettingPage();
+                } else if (settings.name == 'coming_soon') {
+                  page = const FeaturesPage();
+                } else {
+                  throw Exception('Unknown route: ${settings.name}');
+                }
+
+                return PageRouteBuilder<dynamic>(
+                  transitionDuration: const Duration(microseconds: 1000),
+                  pageBuilder: (context, animation, secondaryAnimation) {
+                    return page;
+                  },
+                  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: child,
+                    );
+                  },
+                  settings: settings,
+                );
               },
-              child: FadeIndexedStack(index: _toolsNavigationItems.indexWhere((tool) => tool.key == _watchAppProvider.selectedTool), children: _tools),
             ),
             _dock
           ],
@@ -164,6 +167,7 @@ class _HomePageState extends State<HomePage> {
       child: GestureDetector(
         onTap: () {
           _readAppProvider.selectedTool = tool.key;
+          _navKey.currentState!.pushReplacementNamed(tool.key);
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,

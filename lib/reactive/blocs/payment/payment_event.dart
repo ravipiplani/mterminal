@@ -2,7 +2,7 @@ part of 'payment_bloc.dart';
 
 abstract class PaymentEvent {}
 
-class UninitializedEvent extends PaymentEvent {}
+class UninitializedPaymentEvent extends PaymentEvent {}
 
 class CreatePaymentOrderEvent extends PaymentEvent {
   CreatePaymentOrderEvent({this.invoiceId, required this.gateway, required this.subscriptionPlanId, required this.noOfSeats});
@@ -25,3 +25,13 @@ class CapturePaymentEvent extends PaymentEvent {
 }
 
 class GetTransactionsEvent extends PaymentEvent {}
+
+class RestorePurchaseEvent extends PaymentEvent {
+  RestorePurchaseEvent({required this.productId, required this.purchaseId, required this.signature});
+
+  final String productId;
+  final String purchaseId;
+  final String signature;
+
+  List<Object> get props => [productId, purchaseId, signature];
+}

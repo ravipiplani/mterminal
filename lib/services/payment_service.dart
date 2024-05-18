@@ -28,4 +28,16 @@ class PaymentService {
       throw ApiException(e.message);
     }
   }
+
+  Future<void> restorePurchase({required String productId, required String purchaseId, required String signature}) async {
+    try {
+      await _client.post(Endpoint.transactionsRestorePurchase, data: {
+        Keys.productId: productId,
+        Keys.purchaseId: purchaseId,
+        Keys.signature: signature
+      });
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

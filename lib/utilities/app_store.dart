@@ -1,13 +1,17 @@
 import 'dart:async' show Future;
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart';
 import 'package:in_app_purchase_storekit/store_kit_wrappers.dart';
 
 mixin AppStore {
-  static const String _yearlyPlan = 'PRO_CONSUMABLE';
+  static const String _yearlyPlan = 'PROS';
   static const String _customPlan = 'PROM';
+
+  static final List<String> _consumableProducts = [_customPlan];
+
   static late List<String> _kProductIds;
   static List<ProductDetails> products = [];
   static late InAppPurchase inAppPurchase;
@@ -40,12 +44,40 @@ mixin AppStore {
 
     products = productDetailResponse.productDetails;
 
-    // final paymentWrapper = SKPaymentQueueWrapper();
-    // final transactions = await paymentWrapper.transactions();
-    // transactions.forEach((transaction) async {
-    //   // await paymentWrapper.finishTransaction(transaction);
-    //   print(transaction);
-    // });
+    final paymentWrapper = SKPaymentQueueWrapper();
+    final transactions = await paymentWrapper.transactions();
+    for (final transaction in transactions) {
+      if (transaction.payment.productIdentifier == 'PROS') {
+        print('transaction $transaction');
+        // await paymentWrapper.finishTransaction(transaction);
+      }
+    }
+  }
+
+  static Future<void> listenToPurchaseStream(
+      {required List<PurchaseDetails> purchaseDetails, required Function(PurchaseDetails) onSuccess, required VoidCallback onFailure}) async {
+    for (final purchaseDetail in purchaseDetails) {
+      if (!_kProductIds.contains(purchaseDetail.productID)) {
+        continue;
+      }
+      print('${purchaseDetail.verificationData.localVerificationData} ${purchaseDetail.productID} ${purchaseDetail.status} ${purchaseDetail.purchaseID}');
+      if (purchaseDetail.status == PurchaseStatus.pending) {
+        // showPendingUI();
+      } else {
+        if (purchaseDetail.status == PurchaseStatus.error || purchaseDetail.status == PurchaseStatus.canceled) {
+          if (purchaseDetail.pendingCompletePurchase) {
+            inAppPurchase.completePurchase(purchaseDetail);
+          }
+          onFailure();
+        } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
+          onSuccess(purchaseDetail);
+        }
+      }
+    }
+  }
+
+  static bool isConsumable(String productId) {
+    return _consumableProducts.contains(productId);
   }
 }
 

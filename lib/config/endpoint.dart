@@ -27,6 +27,7 @@ class Endpoint {
   static const transactions = '/transactions/';
   static const transactionsCreateOrder = '/transactions/create_order/';
   static const transactionsCapture = '/transactions/:id/capture/';
+  static const transactionsRestorePurchase = '/transactions/restore_purchase/';
 
   static const subscriptionPlans = '/subscription_plans/';
 

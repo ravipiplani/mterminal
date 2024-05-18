@@ -96,4 +96,6 @@ class Keys {
   static const assignedTo = 'assigned_to';
   static const gateway = 'gateway';
   static const appleLineItemID = 'apple_line_item_id';
+  static const purchaseId = 'purchase_id';
+  static const productId = 'product_id';
 }

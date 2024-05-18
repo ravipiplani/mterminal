@@ -35,6 +35,6 @@ class PaymentOrder {
 
   @override
   String toString() {
-    return 'PaymentOrder{id: $id, gateway: $gateway, orderId: $orderId, amount: $amount, currency: $currency key: $key}';
+    return 'PaymentOrder{id: $id, gateway: $gateway, orderId: $orderId, amount: $amount, currency: $currency, key: $key}';
   }
 }

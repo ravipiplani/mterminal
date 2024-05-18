@@ -37,8 +37,6 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   late PaymentOrder _paymentOrder;
   late PurchaseDetails _purchaseDetail;
 
-  final String yearlyPlan = 'PRO';
-
   @override
   void initState() {
     _gateway = AppStore.isAppleDevice ? 2 : 1;
@@ -66,14 +64,19 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
         Get.back();
       }
       if (state is PaymentOrderCreatedState) {
-        await Future.delayed(const Duration(seconds: 2));
         _paymentOrder = state.paymentOrder;
         if (state.paymentOrder.gateway == Gateway.apple) {
+          final productDetails = AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID);
           final purchaseParam = AppStorePurchaseParam(
-              productDetails: AppStore.products.firstWhere((element) => element.id == widget.appleLineItemID),
+              productDetails: productDetails,
               applicationUserName: GetMterminal.user().uuid,
               quantity: widget.noOfSeats);
-          AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
+          if (AppStore.isConsumable(productDetails.id)) {
+            AppStore.inAppPurchase.buyConsumable(purchaseParam: purchaseParam);
+          }
+          else {
+            AppStore.inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
+          }
         } else {
           final paymentGateway = PaymentGateway(
               context: context,
@@ -88,15 +91,8 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
           paymentGateway.openGateway(token: state.paymentOrder.orderId!);
         }
       }
-
-      if (state is CapturingPaymentErrorState) {
-        GetMterminal.snackBar(context, content: state.message);
-      }
       if (state is PaymentCapturedState) {
         await UserService().me();
-        if (AppStore.isAppleDevice && _purchaseDetail.pendingCompletePurchase) {
-          await AppStore.inAppPurchase.completePurchase(_purchaseDetail);
-        }
         Get.offAllNamed(AppRouter.paymentSuccessPageRoute);
       }
     }, builder: (context, state) {
@@ -106,7 +102,14 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
 
   Widget _body(PaymentState state) {
     if (state is CapturingPaymentErrorState) {
-      return Text(state.message);
+      return StatusView(
+        lottie: LottieFiles.error,
+        title: state.message,
+        buttonText: 'Go to Home',
+        onPressed: () {
+          Get.offAllNamed(AppRouter.homePageRoute);
+        },
+      );
     } else if (state is PaymentCapturedState) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -124,32 +127,24 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   void _initializeInAppPurchase() {
     final Stream<List<PurchaseDetails>> purchaseStream = AppStore.inAppPurchase.purchaseStream;
     _subscription = purchaseStream.listen((purchaseDetails) {
-      _listenToPurchaseStream(purchaseDetails);
+      AppStore.listenToPurchaseStream(
+          purchaseDetails: purchaseDetails,
+          onSuccess: (purchaseDetail) {
+            _purchaseDetail = purchaseDetail;
+            if (_purchaseDetail.pendingCompletePurchase) {
+              AppStore.inAppPurchase.completePurchase(_purchaseDetail);
+            }
+            BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
+                transactionId: _paymentOrder.id,
+                data: {Keys.paymentId: purchaseDetail.purchaseID!, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));
+          },
+          onFailure: () {
+            Get.offAllNamed(AppRouter.paymentFailurePageRoute);
+          });
     }, onDone: () {
       _subscription.cancel();
     }, onError: (error) {
       _subscription.resume();
     });
-    // AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
-  }
-
-  Future<void> _listenToPurchaseStream(List<PurchaseDetails> purchaseDetails) async {
-    for (final purchaseDetail in purchaseDetails) {
-      if (purchaseDetail.status == PurchaseStatus.pending) {
-        // showPendingUI();
-      } else {
-        if (purchaseDetail.status == PurchaseStatus.error || purchaseDetail.status == PurchaseStatus.canceled) {
-          if (purchaseDetail.pendingCompletePurchase) {
-            AppStore.inAppPurchase.completePurchase(purchaseDetail);
-          }
-          Get.offAllNamed(AppRouter.paymentFailurePageRoute);
-        } else if (purchaseDetail.status == PurchaseStatus.purchased || purchaseDetail.status == PurchaseStatus.restored) {
-          _purchaseDetail = purchaseDetail;
-          BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
-              transactionId: _paymentOrder.id,
-              data: {Keys.paymentId: purchaseDetail.purchaseID, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));
-        }
-      }
-    }
   }
 }

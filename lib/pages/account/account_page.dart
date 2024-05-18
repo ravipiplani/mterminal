@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:get/get.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
 import '../../app_router.dart';
@@ -11,18 +14,23 @@ import '../../layout/device.dart';
 import '../../models/user.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../reactive/blocs/payment/payment_bloc.dart';
 import '../../reactive/blocs/user/user_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/user_service.dart';
+import '../../utilities/app_store.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/installers.dart';
 import '../../widgets/obscure_visibility_icon.dart';
+import '../../widgets/plan_upgrade_card.dart';
 import '../../widgets/title_card.dart';
 import 'change_email.dart';
 import 'change_password.dart';
 
 enum DeleteAccountState { started, confirmed, deleteInitiated }
+
+enum RestoreStatus { undefined, processing, failed, success, nothingToRestore }
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -35,6 +43,8 @@ class _AccountPageState extends State<AccountPage> {
   User? _user;
   late AppProvider _watchAppProvider;
   late Future<User> _futureUser;
+  late StreamSubscription<List<PurchaseDetails>> _subscription;
+  final _restoreStatus = ValueNotifier<RestoreStatus>(RestoreStatus.undefined);
 
   @override
   void initState() {
@@ -45,7 +55,16 @@ class _AccountPageState extends State<AccountPage> {
       _user = null;
     }
     _futureUser = UserService().me();
+    if (AppStore.isAppleDevice) {
+      _initializeInAppPurchase();
+    }
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 
   @override
@@ -96,6 +115,17 @@ class _AccountPageState extends State<AccountPage> {
         children: [
           Row(
             children: [
+              if (AppStore.isAppleDevice)
+                TextButton(
+                    onPressed: () async {
+                      print(DateTime.fromMillisecondsSinceEpoch(1715837484000));
+                      BlocProvider.of<PaymentBloc>(context).add(UninitializedPaymentEvent());
+                      _restoreStatus.value = RestoreStatus.processing;
+                      AppStore.inAppPurchase.restorePurchases(applicationUserName: GetMterminal.user().uuid);
+                      _restoreLicenseDialog();
+                    },
+                    child: const Text('Restore License')),
+              const Spacer(),
               BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
                 if (state is LoggedOutState) {
                   context.read<AppProvider>().selectedNavigationRailIndex = 0;
@@ -104,7 +134,7 @@ class _AccountPageState extends State<AccountPage> {
               }, builder: (context, state) {
                 return ButtonLoader(
                   isLoading: state is LoggingOutState,
-                  width: Device.column(context),
+                  width: Device.column(context) * 2,
                   child: Device.isDesktop(context)
                       ? FilledButton.tonal(onPressed: state is LoggingOutState ? null : _logOut, child: const Text('Log Out'))
                       : IconButton.filledTonal(onPressed: _logOut, icon: const Icon(Icons.logout)),
@@ -321,5 +351,79 @@ class _AccountPageState extends State<AccountPage> {
   void _onEmailChanged() async {
     GetMterminal.snackBar(context, content: 'Email changed successfully. Please login again.');
     BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
+  }
+
+  void _restoreLicenseDialog() {
+    showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          return ValueListenableBuilder<RestoreStatus>(
+              valueListenable: _restoreStatus,
+              builder: (_, restoreStatus, __) {
+                return BlocBuilder<PaymentBloc, PaymentState>(builder: (context, state) {
+                  final isLoading = state is RestoringPurchaseState || restoreStatus == RestoreStatus.processing;
+                  var title = 'Restoring license...';
+                  var body = '';
+                  if (state is PurchaseRestoredState) {
+                    title = 'License Restored';
+                    body = '';
+                  } else if (state is RestoringPurchaseErrorState) {
+                    title = 'Restore Failed';
+                    body = state.message;
+                  } else if (restoreStatus == RestoreStatus.nothingToRestore) {
+                    title = 'Nothing to restore';
+                    body = 'Click on upgrade button to buy a new license.';
+                  }
+                  return AlertDialog(
+                    icon: const Icon(Icons.restore),
+                    title: Text(title),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [if (isLoading) const CircularProgressIndicator() else Text(body)],
+                    ),
+                    actions: [
+                      if (restoreStatus == RestoreStatus.nothingToRestore)
+                        TextButton(
+                            onPressed: () {
+                              upgradePlan(context);
+                            },
+                            child: const Text('Upgrade')),
+                      if (!isLoading)
+                        TextButton(
+                            onPressed: () {
+                              Get.back();
+                            },
+                            child: const Text('Go Back'))
+                    ],
+                  );
+                });
+              });
+        });
+  }
+
+  void _initializeInAppPurchase() {
+    final Stream<List<PurchaseDetails>> purchaseStream = AppStore.inAppPurchase.purchaseStream;
+    _subscription = purchaseStream.listen((purchaseDetails) {
+      if (purchaseDetails.isEmpty) {
+        _restoreStatus.value = RestoreStatus.nothingToRestore;
+      }
+      AppStore.listenToPurchaseStream(
+          purchaseDetails: purchaseDetails,
+          onSuccess: (purchaseDetail) {
+            _restoreStatus.value = RestoreStatus.success;
+            BlocProvider.of<PaymentBloc>(context).add(RestorePurchaseEvent(
+                productId: purchaseDetail.productID,
+                purchaseId: purchaseDetail.purchaseID!,
+                signature: purchaseDetail.verificationData.serverVerificationData));
+          },
+          onFailure: () {
+            _restoreStatus.value = RestoreStatus.failed;
+          });
+    }, onDone: () {
+      _subscription.cancel();
+    }, onError: (error) {
+      _subscription.resume();
+    });
   }
 }

@@ -11,7 +11,7 @@ import 'api_client.dart';
 class TagService {
   final _database = DB.instance;
   final _table = 'tags';
-  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl, isTeamClient: true);
+  static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
   final _teamId = Preferences.getInt(Keys.selectedTeamId);
 
   Future<List<Tag>> get({bool includeDeleted = false, bool onRemote = false}) async {
