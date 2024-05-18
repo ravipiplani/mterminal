@@ -1,5 +1,8 @@
 # mTerminal
 
+### Flutter Version
+3.19.6
+
 ### Application Directory
 ~/Library/Containers/com.mayavi.mterminal/Data/Library/Application Support/com.mayavi.mterminal
 
