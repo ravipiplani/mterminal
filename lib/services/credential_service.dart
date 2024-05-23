@@ -43,4 +43,8 @@ class CredentialService {
         where: 'id = ?', whereArgs: [id]);
     await _database.update('hosts', {Keys.credentialId: null}, where: 'credential_id = ?', whereArgs: [id]);
   }
+
+  Future<void> deleteAll() async {
+    await _database.delete(_table, where: 'team_id = ?', whereArgs: [_teamId]);
+  }
 }

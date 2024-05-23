@@ -12,7 +12,6 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:lottie/lottie.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
-import 'package:path/path.dart' as path;
 
 import '../../config/constants.dart';
 import '../../config/keys.dart';
@@ -22,6 +21,7 @@ import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../models/secure_share.dart';
 import '../../models/user.dart';
+import '../../reactive/blocs/credential/credential_bloc.dart';
 import '../../reactive/blocs/secure_share/secure_share_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../services/credential_service.dart';
@@ -44,8 +44,7 @@ class CredentialPage extends StatefulWidget {
 }
 
 class _CredentialPageState extends State<CredentialPage> {
-  late Future<List<Credential>> _futureCredentials;
-  late List<Credential> _credentials = [];
+  List<Credential> _credentials = [];
   final _credentialService = CredentialService();
   final _enableSecureShareFormKey = GlobalKey<FormBuilderState>();
   final _accessSecureShareFormKey = GlobalKey<FormBuilderState>();
@@ -56,7 +55,7 @@ class _CredentialPageState extends State<CredentialPage> {
 
   @override
   void initState() {
-    _futureCredentials = _getCredentials();
+    _getCredentials();
     if (context.read<AppProvider>().isLoggedIn) {
       BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
     }
@@ -75,45 +74,45 @@ class _CredentialPageState extends State<CredentialPage> {
           children: [
             if (_watchAppProvider.isLoggedIn && !GetMterminal.isLightCustomer) _manageCredentials,
             SizedBox(height: Device.margin(context)),
-            FutureBuilder<List<Credential>>(
-                future: _futureCredentials,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.connectionState == ConnectionState.done && (!snapshot.hasData || snapshot.data!.isEmpty)) {
-                    return const Center(
-                      child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
-                    );
-                  }
-                  _credentials = snapshot.data!;
-                  return SingleChildScrollView(
-                    child: Wrap(
-                      children: _credentials
-                          .map((credential) => Container(
-                                width: 360,
-                                margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
-                                child: ActionTile(
-                                    title: credential.name,
-                                    subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
-                                    leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
-                                    trailingIcon: Icons.edit,
-                                    onTap: () {
-                                      showModalSideSheet(
-                                          context: context,
-                                          withCloseControll: false,
-                                          width: Device.isMobile(context) ? Device.width(context) : null,
-                                          barrierDismissible: true,
-                                          body: AddCredential(
-                                            credential: credential,
-                                            callback: _refresh,
-                                          ));
-                                    }),
-                              ))
-                          .toList(),
-                    ),
-                  );
-                }),
+            BlocBuilder<CredentialBloc, CredentialState>(builder: (context, state) {
+              if (state is RetrieveCredentialsState) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is CredentialsRetrievedState) {
+                _credentials = state.credentials;
+              }
+              if (_credentials.isEmpty) {
+                return const Center(
+                  child: InfoCard(svg: SVGS.secureFiles, description: 'Add your server access keys here.'),
+                );
+              }
+              return SingleChildScrollView(
+                child: Wrap(
+                  children: _credentials
+                      .map((credential) => Container(
+                            width: 360,
+                            margin: EdgeInsets.only(right: Device.margin(context), bottom: Device.margin(context)),
+                            child: ActionTile(
+                                title: credential.name,
+                                subTitle: credential.type == CredentialType.pemKey ? 'RSA' : 'USERNAME/PASSWORD',
+                                leading: CircleAvatar(child: Text(credential.name[0].toUpperCase())),
+                                trailingIcon: Icons.edit,
+                                onTap: () {
+                                  showModalSideSheet(
+                                      context: context,
+                                      withCloseControll: false,
+                                      width: Device.isMobile(context) ? Device.width(context) : null,
+                                      barrierDismissible: true,
+                                      body: AddCredential(
+                                        credential: credential,
+                                        callback: _getCredentials,
+                                      ));
+                                }),
+                          ))
+                      .toList(),
+                ),
+              );
+            }),
             Padding(padding: EdgeInsets.only(bottom: Device.margin(context) * 4))
           ],
         ),
@@ -126,7 +125,7 @@ class _CredentialPageState extends State<CredentialPage> {
               withCloseControll: false,
               width: Device.isMobile(context) ? Device.width(context) : null,
               barrierDismissible: true,
-              body: AddCredential(callback: _refresh));
+              body: AddCredential(callback: _getCredentials));
         },
         label: const Text('Add Credential'),
         icon: const Icon(Icons.add),
@@ -134,15 +133,8 @@ class _CredentialPageState extends State<CredentialPage> {
     );
   }
 
-  Future<List<Credential>> _getCredentials() async {
-    final credentials = await _credentialService.get();
-    return credentials;
-  }
-
-  void _refresh() {
-    setState(() {
-      _futureCredentials = _getCredentials();
-    });
+  void _getCredentials() {
+    BlocProvider.of<CredentialBloc>(context).add(GetCredentialsEvent());
   }
 
   Widget get _manageCredentials {
@@ -214,26 +206,24 @@ class _CredentialPageState extends State<CredentialPage> {
                               data.remove('id');
                               await _credentialService.insert(details: data);
                             }
-                            if(context.mounted) GetMterminal.snackBar(context, content: 'Imported successfully.');
+                            _getCredentials();
+                            if (context.mounted) GetMterminal.snackBar(context, content: 'Imported successfully.');
                           }
                         },
                         icon: const Icon(Icons.upload),
                         label: const Text('Import Credentials')),
                     const Spacer(),
                     FilledButton.tonal(
-                        onPressed: () async {
-                          final result = await FilePicker.platform.getDirectoryPath();
-                          if (result != null) {
-                            final credentials = await _credentialService.get();
-                            final exportFileName = path.join(result, 'credentials.${kAppName.toLowerCase()}');
-                            final file = await File(exportFileName).create(exclusive: false);
-                            var content = [];
-                            for (final credential in credentials) {
-                              content.add(jsonEncode(credential.toJson()));
+                        onPressed: () {
+                          GetMterminal.exportCredentials().then((value) {
+                            if (value) {
+                              GetMterminal.snackBar(context, content: 'Exported successfully.');
+                            } else {
+                              GetMterminal.snackBar(context, content: 'Exported failed.');
                             }
-                            file.writeAsString(jsonEncode(content), mode: FileMode.write);
-                            if(context.mounted) GetMterminal.snackBar(context, content: 'Exported successfully.');
-                          }
+                          }).catchError((err) {
+                            GetMterminal.snackBar(context, content: 'Exported failed. ${err.toString()}');
+                          });
                         },
                         child: const Text('Export')),
                   ],
@@ -460,11 +450,9 @@ class _CredentialPageState extends State<CredentialPage> {
                         if (secureShare.isSingleUse) {
                           await SecureShareService().delete(secureShareId: secureShare.id);
                         }
-                        if(context.mounted) GetMterminal.snackBar(context, content: 'Credentials imported successfully.');
-                        setState(() {
-                          _futureCredentials = _getCredentials();
-                        });
-                        if(context.mounted) BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+                        if (context.mounted) GetMterminal.snackBar(context, content: 'Credentials imported successfully.');
+                        _getCredentials();
+                        if (context.mounted) BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
                         Get.back();
                       } else if (_accessSecureShareFormKey.currentState!.saveAndValidate()) {
                         final formValue = _accessSecureShareFormKey.currentState!.value;

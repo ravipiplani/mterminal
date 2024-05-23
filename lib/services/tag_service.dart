@@ -80,6 +80,6 @@ class TagService {
   }
 
   Future<void> deleteAll() async {
-    await _database.delete(_table);
+    await _database.delete(_table, where: 'team_id = ?', whereArgs: [_teamId]);
   }
 }

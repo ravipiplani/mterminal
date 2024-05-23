@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../config/constants.dart';
 import '../models/host.dart';
 import '../reactive/providers/app_provider.dart';
+import '../services/credential_service.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
@@ -169,10 +170,13 @@ class Helper {
     return NumberFormat.currency(locale: 'en_IN', decimalDigits: decimalDigits, symbol: symbol).format(displayAmount);
   }
 
-  static Future<void> logOut() async {
-    await Preferences.clear();
+  static Future<void> logOut({bool removeCredentials = false}) async {
     await HostService().deleteAll();
     await TagService().deleteAll();
+    if (removeCredentials) {
+      await CredentialService().deleteAll();
+    }
+    await Preferences.clear();
   }
 
   static String? getHomeDirectoryPath() {

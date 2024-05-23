@@ -19,7 +19,13 @@ class LogInEvent extends AuthenticationEvent {
   List<Object> get props => [email];
 }
 
-class LogOutEvent extends AuthenticationEvent {}
+class LogOutEvent extends AuthenticationEvent {
+  LogOutEvent({this.removeCredentials = false});
+
+  final bool removeCredentials;
+
+  List<Object> get props => [removeCredentials];
+}
 
 class RefreshTokenEvent extends AuthenticationEvent {
   RefreshTokenEvent({required this.refresh});

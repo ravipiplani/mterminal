@@ -1,17 +1,22 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:path/path.dart' as path;
 
 import '../app_router.dart';
+import '../config/constants.dart';
 import '../config/keys.dart';
 import '../models/alert.dart';
 import '../models/license.dart';
 import '../models/release_info.dart';
 import '../models/team.dart';
 import '../models/user.dart';
+import '../services/credential_service.dart';
 import 'helper.dart';
 import 'preferences.dart';
 
@@ -78,5 +83,21 @@ class GetMterminal {
 
     final a = alerts.map((e) => Alert.fromJson(e)).toList();
     return a.where((element) => element.expiryAt == null || element.expiryAt!.isAfter(DateTime.now())).toList();
+  }
+
+  static Future<bool> exportCredentials() async {
+    final result = await FilePicker.platform.getDirectoryPath();
+    if (result != null) {
+      final credentials = await CredentialService().get();
+      final exportFileName = path.join(result, 'credentials.${kAppName.toLowerCase()}');
+      final file = await File(exportFileName).create(exclusive: false);
+      var content = [];
+      for (final credential in credentials) {
+        content.add(jsonEncode(credential.toJson()));
+      }
+      file.writeAsString(jsonEncode(content), mode: FileMode.write);
+      return true;
+    }
+    return false;
   }
 }

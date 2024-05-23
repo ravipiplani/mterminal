@@ -45,7 +45,7 @@ class AuthenticationBloc extends Bloc<AuthenticationEvent, AuthenticationState> 
   Future<void> _onLogOutEvent(LogOutEvent event, Emitter<AuthenticationState> emit) async {
     emit(LoggingOutState());
     try {
-      await _authService.logOut();
+      await _authService.logOut(removeCredentials: event.removeCredentials);
       emit(LoggedOutState());
     } on Exception {
       emit(LoggedOutState());

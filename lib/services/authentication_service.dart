@@ -55,14 +55,14 @@ class AuthenticationService {
     }
   }
 
-  Future<bool> logOut() async {
+  Future<bool> logOut({bool removeCredentials = false}) async {
     try {
       await MTerminalSync.start;
       await _client.post(Endpoint.authLogOut, data: {Keys.refresh: Preferences.getString(Keys.refreshToken)});
-      Helper.logOut();
+      Helper.logOut(removeCredentials: removeCredentials);
       return true;
     } on DioException {
-      Helper.logOut();
+      Helper.logOut(removeCredentials: removeCredentials);
       return true;
     }
   }
