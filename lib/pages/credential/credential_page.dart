@@ -214,7 +214,7 @@ class _CredentialPageState extends State<CredentialPage> {
                               data.remove('id');
                               await _credentialService.insert(details: data);
                             }
-                            GetMterminal.snackBar(context, content: 'Imported successfully.');
+                            if(context.mounted) GetMterminal.snackBar(context, content: 'Imported successfully.');
                           }
                         },
                         icon: const Icon(Icons.upload),
@@ -232,7 +232,7 @@ class _CredentialPageState extends State<CredentialPage> {
                               content.add(jsonEncode(credential.toJson()));
                             }
                             file.writeAsString(jsonEncode(content), mode: FileMode.write);
-                            GetMterminal.snackBar(context, content: 'Exported successfully.');
+                            if(context.mounted) GetMterminal.snackBar(context, content: 'Exported successfully.');
                           }
                         },
                         child: const Text('Export')),
@@ -460,11 +460,11 @@ class _CredentialPageState extends State<CredentialPage> {
                         if (secureShare.isSingleUse) {
                           await SecureShareService().delete(secureShareId: secureShare.id);
                         }
-                        GetMterminal.snackBar(context, content: 'Credentials imported successfully.');
+                        if(context.mounted) GetMterminal.snackBar(context, content: 'Credentials imported successfully.');
                         setState(() {
                           _futureCredentials = _getCredentials();
                         });
-                        BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+                        if(context.mounted) BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
                         Get.back();
                       } else if (_accessSecureShareFormKey.currentState!.saveAndValidate()) {
                         final formValue = _accessSecureShareFormKey.currentState!.value;
@@ -523,8 +523,10 @@ class _CredentialPageState extends State<CredentialPage> {
                 FilledButton(
                     onPressed: () async {
                       await SecureShareService().delete(secureShareId: secureShare.id);
-                      GetMterminal.snackBar(context, content: 'Secure share disabled successfully.');
-                      BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+                      if (context.mounted) {
+                        GetMterminal.snackBar(context, content: 'Secure share disabled successfully.');
+                        BlocProvider.of<SecureShareBloc>(context).add(GetSecureSharesEvent());
+                      }
                       Get.back();
                     },
                     child: const Text('Disable'))

@@ -35,7 +35,6 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
   late int _gateway;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
   late PaymentOrder _paymentOrder;
-  late PurchaseDetails _purchaseDetail;
 
   @override
   void initState() {
@@ -127,7 +126,6 @@ class _PaymentInitiatePageState extends State<PaymentInitiatePage> {
       AppStore.handlePurchases(
           purchaseDetails: purchaseDetails,
           onSuccess: (purchaseDetail) {
-            _purchaseDetail = purchaseDetail;
             BlocProvider.of<PaymentBloc>(context).add(CapturePaymentEvent(
                 transactionId: _paymentOrder.id,
                 data: {Keys.paymentId: purchaseDetail.purchaseID!, Keys.signature: purchaseDetail.verificationData.serverVerificationData}));

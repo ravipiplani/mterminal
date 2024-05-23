@@ -165,15 +165,13 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                     ),
               isThreeLine: !_user!.isEmailVerified,
-              trailing: SizedBox(
-                  width: Device.column(context),
-                  child: Device.isDesktop(context)
-                      ? FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))
-                      : IconButton.filledTonal(
-                          onPressed: _changeEmail,
-                          icon: const Icon(Icons.change_circle),
-                          tooltip: 'Change Email',
-                        )),
+              trailing: Device.isDesktop(context)
+                  ? FilledButton.tonal(onPressed: _changeEmail, child: const Text('Change'))
+                  : IconButton.filledTonal(
+                      onPressed: _changeEmail,
+                      icon: const Icon(Icons.change_circle),
+                      tooltip: 'Change Email',
+                    ),
             ),
             Row(
               children: [

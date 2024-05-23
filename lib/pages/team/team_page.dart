@@ -224,6 +224,7 @@ class _TeamPageState extends State<TeamPage> {
             title: 'Invited Users',
             child: ListView(
                 shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.all(Device.margin(context)),
                 children: teamInvites.map((teamInvite) {
                   return ListTile(
@@ -356,8 +357,8 @@ class _TeamPageState extends State<TeamPage> {
               bloc: createTeamBloc,
               listener: (context, state) async {
                 if (state is TeamCreatedState) {
+                  if (context.mounted) GetMterminal.snackBar(context, content: 'Team created successfully.');
                   await UserService().me();
-                  GetMterminal.snackBar(context, content: 'Team created successfully.');
                   Get.back();
                 } else if (state is CreatingTeamErrorState) {
                   GetMterminal.snackBar(context, content: state.message);

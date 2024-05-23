@@ -150,7 +150,11 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
     }
   }
 
-  Widget get _addCredentialsView => SingleChildScrollView(
+  Widget get _addCredentialsView {
+    return Center(
+      child: Text('Coming Soon', style: Theme.of(context).textTheme.titleLarge,),
+    );
+    return SingleChildScrollView(
         child: Container(
           padding: EdgeInsets.all(Device.margin(context)),
           child: Column(
@@ -171,6 +175,7 @@ class _AddCredentialState extends State<AddCredential> with SingleTickerProvider
           ),
         ),
       );
+  }
 
   Future<void> _deleteCredential() async {
     showDialog(

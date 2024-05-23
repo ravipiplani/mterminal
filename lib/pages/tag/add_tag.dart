@@ -68,7 +68,6 @@ class _AddTagState extends State<AddTag> {
                   }
                   MTerminalSync.start;
                   _goBack();
-                  GetMterminal.snackBar(context, content: 'Tag ${widget.tag != null ? 'updated' : 'added'} successfully.');
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(content: Text('Failed. The tag with the given name already exists')));
@@ -82,7 +81,7 @@ class _AddTagState extends State<AddTag> {
   }
 
   Widget get _body => SingleChildScrollView(
-    child: FormBuilder(
+        child: FormBuilder(
           key: _addTagFormKey,
           initialValue: _initialValue,
           child: Container(
@@ -92,6 +91,7 @@ class _AddTagState extends State<AddTag> {
               children: [
                 FormBuilderTextField(
                   name: Keys.name,
+                  autofocus: true,
                   decoration: const InputDecoration(label: Text('Name')),
                   validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
                 ),
@@ -99,7 +99,7 @@ class _AddTagState extends State<AddTag> {
             ),
           ),
         ),
-  );
+      );
 
   void _goBack() {
     Get.back();
@@ -126,9 +126,9 @@ class _AddTagState extends State<AddTag> {
                   onPressed: () async {
                     await _tagService.delete(id: widget.tag!.id);
                     MTerminalSync.start;
+                    if (context.mounted) GetMterminal.snackBar(context, content: 'Tag deleted successfully.');
                     Get.back();
                     _goBack();
-                    GetMterminal.snackBar(context, content: 'Tag deleted successfully.');
                   },
                   child: const Text('Delete'))
             ],

@@ -259,26 +259,23 @@ class _HostPageState extends State<HostPage> {
                 }),
             ..._readAppProvider.activeTerminals.map((sshTerminal) {
               final index = (sshTerminal.key as ValueKey<int>).value;
-              return Container(
-                // margin: EdgeInsets.only(right: Device.margin(context)),
-                child: InputChip(
-                  selected: context.watch<AppProvider>().selectedTerminal == index,
-                  label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
-                  onSelected: (bool value) {
-                    if (value) {
-                      _readAppProvider.selectedNavigationRailIndex = null;
-                      _readAppProvider.selectedTerminal = index;
-                    }
-                  },
-                  deleteButtonTooltipMessage: 'Disconnect',
-                  onDeleted: () {
-                    _readAppProvider.selectedTerminal = null;
-                    _readAppProvider.selectedNavigationRailIndex = 0;
-                    _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
-                  },
-                  shape: const RoundedRectangleBorder(side: BorderSide.none),
-                  side: BorderSide.none,
-                ),
+              return InputChip(
+                selected: context.watch<AppProvider>().selectedTerminal == index,
+                label: Text(sshTerminal.host?.name ?? sshTerminal.name ?? 'Local'),
+                onSelected: (bool value) {
+                  if (value) {
+                    _readAppProvider.selectedNavigationRailIndex = null;
+                    _readAppProvider.selectedTerminal = index;
+                  }
+                },
+                deleteButtonTooltipMessage: 'Disconnect',
+                onDeleted: () {
+                  _readAppProvider.selectedTerminal = null;
+                  _readAppProvider.selectedNavigationRailIndex = 0;
+                  _readAppProvider.activeTerminals.removeWhere((sshTerminal) => (sshTerminal.key as ValueKey<int>).value == index);
+                },
+                shape: const RoundedRectangleBorder(side: BorderSide.none),
+                side: BorderSide.none,
               );
             }).toList()
           ],

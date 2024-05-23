@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
@@ -10,9 +11,9 @@ import '../../layout/device.dart';
 import '../../models/credential.dart';
 import '../../models/host.dart';
 import '../../models/tag.dart';
-import '../../services/credential_service.dart';
+import '../../reactive/blocs/credential/credential_bloc.dart';
+import '../../reactive/blocs/tag/tag_bloc.dart';
 import '../../services/host_service.dart';
-import '../../services/tag_service.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../utilities/mterminal_sync.dart';
 import '../credential/add_credential.dart';
@@ -33,15 +34,13 @@ class _AddHostState extends State<AddHost> {
   final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
   final _hostService = HostService();
 
-  late Future<List<Credential>> _futureCredentials;
-  late Future<List<Tag>> _futureTags;
   late Map<String, dynamic> _initialValue;
   late Host _host;
 
   @override
   void initState() {
-    _futureCredentials = _getCredentials();
-    _futureTags = _getTags();
+    _getTags();
+    _getCredentials();
     _initialValue = widget.host != null ? widget.host!.toJson() : {};
     if (widget.host != null) {
       _initialValue.addAll({
@@ -81,8 +80,8 @@ class _AddHostState extends State<AddHost> {
                     _host = await _hostService.insert(details: data);
                   }
                   MTerminalSync.start;
+                  if (context.mounted) GetMterminal.snackBar(context, content: 'Host ${widget.host != null ? 'updated' : 'added'} successfully.');
                   _goBack();
-                  GetMterminal.snackBar(context, content: 'Host ${widget.host != null ? 'updated' : 'added'} successfully.');
                 } on DatabaseException catch (e) {
                   if (e.getResultCode() == 2067) {
                     _scaffoldMessengerKey.currentState!.showSnackBar(const SnackBar(
@@ -131,51 +130,47 @@ class _AddHostState extends State<AddHost> {
                   validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
                 ),
                 SizedBox(height: Device.margin(context)),
-                FutureBuilder<List<Credential>>(
-                    future: _futureCredentials,
-                    builder: (context, snapshot) {
-                      final credentials = <Credential>[];
-                      if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
-                        credentials.addAll(snapshot.data!);
-                      }
-                      return FormBuilderDropdown<int>(
-                          name: Keys.credentialId,
-                          enabled: snapshot.connectionState == ConnectionState.done,
-                          decoration: const InputDecoration(label: Text('Credential')),
-                          items: credentials.isNotEmpty
-                              ? credentials.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
-                              : []);
-                    }),
+                BlocBuilder<CredentialBloc, CredentialState>(builder: (context, state) {
+                  var credentials = <Credential>[];
+                  if (state is CredentialsRetrievedState) {
+                    credentials = state.credentials;
+                  }
+                  return FormBuilderDropdown<int>(
+                      name: credentials.isNotEmpty ? Keys.credentialId : 'temp1',
+                      enabled: credentials.isNotEmpty,
+                      decoration: const InputDecoration(label: Text('Credential')),
+                      items: credentials.isNotEmpty
+                          ? credentials.map((credential) => DropdownMenuItem<int>(value: credential.id, child: Text(credential.name))).toList()
+                          : []);
+                }),
                 TextButton(
                     onPressed: () {
                       showModalSideSheet(
                           context: context,
                           width: Device.isMobile(context) ? Device.width(context) : null,
                           withCloseControll: false,
-                          body: AddCredential(callback: _refresh));
+                          body: AddCredential(callback: _getCredentials));
                     },
                     child: const Text('Add Credential')),
                 SizedBox(height: Device.margin(context)),
-                FutureBuilder<List<Tag>>(
-                    future: _futureTags,
-                    builder: (context, snapshot) {
-                      final tags = <Tag>[];
-                      if (snapshot.connectionState == ConnectionState.done && snapshot.hasData) {
-                        tags.addAll(snapshot.data!);
-                      }
-                      return FormBuilderDropdown<int>(
-                          name: Keys.tagId,
-                          enabled: snapshot.connectionState == ConnectionState.done,
-                          decoration: const InputDecoration(label: Text('Tag')),
-                          items: tags.isNotEmpty ? tags.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList() : []);
-                    }),
+                BlocBuilder<TagBloc, TagState>(builder: (context, state) {
+                  var tags = <Tag>[];
+                  if (state is TagsRetrievedState) {
+                    tags = state.tags;
+                  }
+                  return FormBuilderDropdown<int>(
+                      name: tags.isNotEmpty ? Keys.tagId : 'temp2',
+                      enabled: tags.isNotEmpty,
+                      decoration: const InputDecoration(label: Text('Tag')),
+                      items: tags.isNotEmpty ? tags.map((tag) => DropdownMenuItem<int>(value: tag.id, child: Text(tag.name))).toList() : []);
+                }),
                 TextButton(
                     onPressed: () {
                       showModalSideSheet(
                           context: context,
                           width: Device.isMobile(context) ? Device.width(context) : null,
                           withCloseControll: false,
-                          body: AddTag(callback: _refresh));
+                          body: AddTag(callback: _getTags));
                     },
                     child: const Text('Add Tag')),
               ],
@@ -189,18 +184,6 @@ class _AddHostState extends State<AddHost> {
     if (widget.callback != null) {
       widget.callback!(_host);
     }
-  }
-
-  Future<List<Credential>> _getCredentials() async {
-    final credentialService = CredentialService();
-    final credentials = await credentialService.get();
-    return credentials;
-  }
-
-  Future<List<Tag>> _getTags() async {
-    final tagService = TagService();
-    final tags = await tagService.get();
-    return tags;
   }
 
   Future<void> _deleteHost() async {
@@ -221,9 +204,9 @@ class _AddHostState extends State<AddHost> {
                   onPressed: () async {
                     await _hostService.delete(id: widget.host!.id);
                     MTerminalSync.start;
-                    Get.back();
-                    _goBack();
-                    GetMterminal.snackBar(context, content: 'Host deleted successfully.');
+                    if (context.mounted) GetMterminal.snackBar(context, content: 'Host deleted successfully.');
+                    Get.back(); // to close confirmation popup
+                    _goBack(); // to close sidesheet
                   },
                   child: const Text('Delete'))
             ],
@@ -231,8 +214,11 @@ class _AddHostState extends State<AddHost> {
         });
   }
 
-  void _refresh() {
-    _futureCredentials = _getCredentials();
-    _futureTags = _getTags();
+  void _getCredentials() {
+    BlocProvider.of<CredentialBloc>(context).add(GetCredentialsEvent());
+  }
+
+  void _getTags() {
+    BlocProvider.of<TagBloc>(context).add(GetTagsEvent());
   }
 }
