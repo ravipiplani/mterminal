@@ -85,6 +85,13 @@ class GetMterminal {
     return a.where((element) => element.expiryAt == null || element.expiryAt!.isAfter(DateTime.now())).toList();
   }
 
+  static List comingSoon() {
+    final remoteConfig = FirebaseRemoteConfig.instance;
+    final comingSoon = jsonDecode(remoteConfig.getString(Keys.comingSoon)) as List;
+
+    return comingSoon;
+  }
+
   static Future<bool> exportCredentials() async {
     final result = await FilePicker.platform.getDirectoryPath();
     if (result != null) {

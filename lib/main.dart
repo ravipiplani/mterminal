@@ -111,7 +111,7 @@ Future<void> _setupFirebase() async {
   final remoteConfig = FirebaseRemoteConfig.instance;
   await remoteConfig.setConfigSettings(RemoteConfigSettings(
     fetchTimeout: const Duration(minutes: 1),
-    minimumFetchInterval: const Duration(seconds: 1),
+    minimumFetchInterval: const Duration(seconds: 60),
   ));
   await remoteConfig.fetchAndActivate();
   if (!kIsWeb) {

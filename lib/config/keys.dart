@@ -99,4 +99,7 @@ class Keys {
   static const purchaseId = 'purchase_id';
   static const productId = 'product_id';
   static const tab = 'tab';
+  static const comingSoon = 'coming_soon';
+  static const title = 'title';
+  static const description = 'description';
 }

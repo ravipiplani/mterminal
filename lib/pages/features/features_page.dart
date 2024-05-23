@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../config/keys.dart';
 import '../../layout/device.dart';
+import '../../utilities/get_mterminal.dart';
 
 class FeaturesPage extends StatefulWidget {
   const FeaturesPage({super.key});
@@ -10,25 +12,22 @@ class FeaturesPage extends StatefulWidget {
 }
 
 class _FeaturesPageState extends State<FeaturesPage> {
-  final _features = {
-    'SHORTCUTS': 'One-Click Script Execution on Remote Servers',
-    'DRONE': 'Offers real-time monitoring of server performance and resource utilisation.',
-    'THEME': 'Customise settings, themes, and configurations according to your preferences'
-  };
+  late List _features;
 
   @override
   Widget build(BuildContext context) {
+    _features = GetMterminal.comingSoon();
     return Scaffold(
         body: Container(
       margin: EdgeInsets.only(top: Device.dockMargin(context)),
       padding: Device.isDesktop(context) ? EdgeInsets.zero : EdgeInsets.all(Device.margin(context)),
       child: Device(
         child: ListView(
-            children: _features.entries
+            children: _features
                 .map((e) => Card(
                         child: ListTile(
-                      title: Text(e.key),
-                      subtitle: Text(e.value),
+                      title: Text(e[Keys.title]),
+                      subtitle: Text(e[Keys.description]),
                     )))
                 .toList()),
       ),

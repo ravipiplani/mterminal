@@ -6,6 +6,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/helper.dart';
 import '../../widgets/app_update_card.dart';
 import '../../widgets/login_card.dart';
 import '../../widgets/logo.dart';
@@ -82,6 +83,13 @@ class _HomeState extends State<Home> {
                     ),
                     title: Text(alert.title),
                     subtitle: Text(DateFormat(Keys.ddMMMMyHma).format(alert.createdAt)),
+                    trailing: alert.link != null
+                        ? IconButton(
+                            onPressed: () {
+                              Helper.openUrl(url: alert.link!);
+                            },
+                            icon: const Icon(Icons.open_in_new))
+                        : null,
                   ),
                 ))
             .toList(),
