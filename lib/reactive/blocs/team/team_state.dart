@@ -86,11 +86,12 @@ class CancellingInviteErrorState extends TeamState {
 class AcceptingTeamInviteState extends TeamState {}
 
 class TeamInviteAcceptedState extends TeamState {
-  TeamInviteAcceptedState({required this.isSignedUp});
+  TeamInviteAcceptedState({required this.isSignedUp, required this.email});
 
   final bool isSignedUp;
+  final String email;
 
-  List<Object> get props => [isSignedUp];
+  List<Object> get props => [isSignedUp, email];
 }
 
 class AcceptingTeamInviteErrorState extends TeamState {

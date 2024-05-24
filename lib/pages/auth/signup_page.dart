@@ -26,7 +26,9 @@ import '../../widgets/widget_helper.dart';
 enum SignUpStep { email, password }
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key});
+  const SignupPage({super.key, this.email});
+
+  final String? email;
 
   @override
   State<SignupPage> createState() => _SignupPageState();
@@ -66,7 +68,7 @@ class _SignupPageState extends State<SignupPage> {
           child: Center(
               heightFactor: 1.0,
               child: SizedBox(
-                width: Device.isMobile(context) ? Device.width(context): Device.width(context) / 3,
+                width: Device.isMobile(context) ? Device.width(context) : Device.width(context) / 3,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -104,6 +106,7 @@ class _SignupPageState extends State<SignupPage> {
     }, builder: (context, state) {
       return FormBuilder(
         key: _fbKeySignUp,
+        initialValue: {Keys.email: widget.email},
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,6 +140,7 @@ class _SignupPageState extends State<SignupPage> {
                 FormBuilderValidators.required(errorText: 'Email is required to create your account.'),
                 FormBuilderValidators.email(errorText: 'Please enter a valid email address.'),
               ]),
+              readOnly: widget.email != null,
               onSubmitted: (value) {
                 _validateEmailStage();
               },

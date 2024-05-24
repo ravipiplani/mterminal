@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import '../../../config/keys.dart';
 import '../../../models/team.dart';
 import '../../../services/team_service.dart';
 
@@ -65,8 +66,8 @@ class TeamBloc extends Bloc<TeamEvent, TeamState> {
   Future<void> _onAcceptInviteEvent(AcceptTeamInviteEvent event, Emitter<TeamState> emit) async {
     emit(AcceptingTeamInviteState());
     try {
-      final isSignedUp = await _teamService.acceptInvite(iid: event.iid, uid: event.uid, token: event.token);
-      emit(TeamInviteAcceptedState(isSignedUp: isSignedUp));
+      final response = await _teamService.acceptInvite(iid: event.iid, uid: event.uid, token: event.token);
+      emit(TeamInviteAcceptedState(isSignedUp: response[Keys.isSignedUp], email: response[Keys.email]));
     } on Exception catch (e) {
       emit(AcceptingTeamInviteErrorState(message: e.toString()));
     }

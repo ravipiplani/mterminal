@@ -88,7 +88,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       }
       return _getPageRoute(AutoLoginPage(refresh: refresh, redirectTo: redirectTo), settings);
     case AppRouter.authSignupPageRoute:
-      return _getPageRoute(const SignupPage(), settings);
+      final email = getQueryParam(Keys.email);
+      return _getPageRoute(SignupPage(email: email), settings);
     case AppRouter.authSignupSuccessPageRoute:
       return _getPageRoute(const SignupSuccessPage(), settings);
     case AppRouter.authEmailVerificationPageRoute:

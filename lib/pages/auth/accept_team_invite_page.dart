@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 
 import '../../app_router.dart';
+import '../../config/keys.dart';
 import '../../config/lottie_files.dart';
 import '../../reactive/blocs/team/team_bloc.dart';
 import '../../reactive/providers/app_provider.dart';
@@ -55,7 +56,9 @@ class _AcceptTeamInvitePageState extends State<AcceptTeamInvitePage> {
               } else if (state.isSignedUp) {
                 Get.offAllNamed(AppRouter.authLoginPageRoute);
               } else {
-                Get.offAllNamed(AppRouter.authSignupPageRoute);
+                Get.offAllNamed(AppRouter.authSignupPageRoute, parameters: {
+                  Keys.email: state.email
+                });
               }
             },
           );

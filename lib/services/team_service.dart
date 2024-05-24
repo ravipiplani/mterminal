@@ -71,7 +71,7 @@ class TeamService {
     }
   }
 
-  Future<bool> acceptInvite({required String iid, required String uid, required String token}) async {
+  Future<Map<String, dynamic>> acceptInvite({required String iid, required String uid, required String token}) async {
     try {
       final data = {
         Keys.iid: iid,
@@ -80,7 +80,7 @@ class TeamService {
       };
       final response = await _client.post(Endpoint.acceptInvite, data: data);
       final responseData = response.data as Map<String, dynamic>;
-      return responseData[Keys.isSignedUp];
+      return responseData;
     } on DioException catch (e) {
       throw ApiException(e.message);
     }
