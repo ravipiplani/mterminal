@@ -63,7 +63,9 @@ class _AccountPageState extends State<AccountPage> {
 
   @override
   void dispose() {
-    _subscription.cancel();
+    if (AppStore.isAppleDevice) {
+      _subscription.cancel();
+    }
     super.dispose();
   }
 
@@ -321,71 +323,75 @@ class _AccountPageState extends State<AccountPage> {
   }
 
   void _logOut() {
-    showDialog(
-        context: context,
-        builder: (context) {
-          var removeCredentials = false;
-          var isAcknowledged = false;
-          return StatefulBuilder(builder: (context, setLogOutDialogState) {
-            return AlertDialog(
-              icon: const Icon(Icons.logout),
-              title: const Text('Confirm logging out?'),
-              content: SizedBox(
-                width: Device.isDesktop(context) ? Device.column(context) * 6 : Device.width(context),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FormBuilderCheckbox(
-                      name: 'remove_credentials',
-                      title: const Text('Remove locally stored credentials'),
-                      subtitle: const Text("We do not store host access keys on mTerminal servers."),
-                      onChanged: (value) {
-                        setLogOutDialogState(() {
-                          removeCredentials = value ?? false;
-                        });
-                      },
-                    ),
-                    if (removeCredentials)
+    if (kIsWeb) {
+      BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
+    } else {
+      showDialog(
+          context: context,
+          builder: (context) {
+            var removeCredentials = false;
+            var isAcknowledged = false;
+            return StatefulBuilder(builder: (context, setLogOutDialogState) {
+              return AlertDialog(
+                icon: const Icon(Icons.logout),
+                title: const Text('Confirm logging out?'),
+                content: SizedBox(
+                  width: Device.isDesktop(context) ? Device.column(context) * 6 : Device.width(context),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       FormBuilderCheckbox(
-                        name: 'i_acknowledge',
-                        title: const Text('I acknowledge that I have taken the backup of the credentials.'),
-                        subtitle: const Text("You will lose access to the credentials if you have not exported them."),
+                        name: 'remove_credentials',
+                        title: const Text('Remove locally stored credentials'),
+                        subtitle: const Text("We do not store host access keys on mTerminal servers."),
                         onChanged: (value) {
                           setLogOutDialogState(() {
-                            isAcknowledged = value ?? false;
+                            removeCredentials = value ?? false;
                           });
                         },
                       ),
-                  ],
-                ),
-              ),
-              actionsAlignment: MainAxisAlignment.spaceBetween,
-              actions: [
-                FilledButton.tonal(
-                    onPressed: () {
-                      GetMterminal.exportCredentials().then((value) {
-                        if (value) {
-                          GetMterminal.snackBar(context, content: 'Exported successfully.');
-                        } else {
-                          GetMterminal.snackBar(context, content: 'Exported failed.');
-                        }
-                      }).catchError((err) {
-                        GetMterminal.snackBar(context, content: 'Exported failed. ${err.toString()}');
-                      });
-                    },
-                    child: const Text('Export Credentials')),
-                FilledButton(
-                    onPressed: removeCredentials && !isAcknowledged
-                        ? null
-                        : () {
-                            BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent(removeCredentials: removeCredentials));
-                            Get.back();
+                      if (removeCredentials)
+                        FormBuilderCheckbox(
+                          name: 'i_acknowledge',
+                          title: const Text('I acknowledge that I have taken the backup of the credentials.'),
+                          subtitle: const Text("You will lose access to the credentials if you have not exported them."),
+                          onChanged: (value) {
+                            setLogOutDialogState(() {
+                              isAcknowledged = value ?? false;
+                            });
                           },
-                    child: const Text('Log Out'))
-              ],
-            );
+                        ),
+                    ],
+                  ),
+                ),
+                actionsAlignment: MainAxisAlignment.spaceBetween,
+                actions: [
+                  FilledButton.tonal(
+                      onPressed: () {
+                        GetMterminal.exportCredentials().then((value) {
+                          if (value) {
+                            GetMterminal.snackBar(context, content: 'Exported successfully.');
+                          } else {
+                            GetMterminal.snackBar(context, content: 'Exported failed.');
+                          }
+                        }).catchError((err) {
+                          GetMterminal.snackBar(context, content: 'Exported failed. ${err.toString()}');
+                        });
+                      },
+                      child: const Text('Export Credentials')),
+                  FilledButton(
+                      onPressed: removeCredentials && !isAcknowledged
+                          ? null
+                          : () {
+                              BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent(removeCredentials: removeCredentials));
+                              Get.back();
+                            },
+                      child: const Text('Log Out'))
+                ],
+              );
+            });
           });
-        });
+    }
   }
 
   void _changePassword() {

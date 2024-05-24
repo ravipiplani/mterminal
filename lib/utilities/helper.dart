@@ -171,10 +171,12 @@ class Helper {
   }
 
   static Future<void> logOut({bool removeCredentials = false}) async {
-    await HostService().deleteAll();
-    await TagService().deleteAll();
-    if (removeCredentials) {
-      await CredentialService().deleteAll();
+    if (!kIsWeb) {
+      await HostService().deleteAll();
+      await TagService().deleteAll();
+      if (removeCredentials) {
+        await CredentialService().deleteAll();
+      }
     }
     await Preferences.clear();
   }
