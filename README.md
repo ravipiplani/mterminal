@@ -14,3 +14,8 @@
 2. lib/pages/host/host_page.dart -> _showConnectionLimitError
 3. lib/pages/team/team_page.dart -> _currentPlanView
 4. lib/pages/team/team_page.dart -> _teamMemberView
+
+#### TODO
+1. Team user permissions on hosts
+2. Search host by name
+3. shortcuts
