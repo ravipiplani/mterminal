@@ -102,4 +102,7 @@ class Keys {
   static const comingSoon = 'coming_soon';
   static const title = 'title';
   static const description = 'description';
+  static const home = 'home';
+  static const hosts = 'hosts';
+  static const settings = 'settings';
 }

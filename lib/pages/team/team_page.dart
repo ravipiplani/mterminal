@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_side_sheet/modal_side_sheet.dart';
 
+import '../../app_router.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/app_device.dart';
@@ -24,6 +25,7 @@ import '../../widgets/plan_upgrade_card.dart';
 import '../../widgets/pricing_card.dart';
 import '../../widgets/title_card.dart';
 import 'invite_user.dart';
+import 'update_team.dart';
 
 class TeamPage extends StatefulWidget {
   const TeamPage({super.key});
@@ -59,7 +61,8 @@ class _TeamPageState extends State<TeamPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (GetMterminal.user().teams.length > 1) ...[_teamHeaderView, SizedBox(height: Device.margin(context))],
+              _teamHeaderView,
+              SizedBox(height: Device.margin(context)),
               _currentPlanView,
               SizedBox(height: Device.margin(context)),
               _teamMemberView,
@@ -78,16 +81,38 @@ class _TeamPageState extends State<TeamPage> {
   Widget get _teamHeaderView => Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Chip(
-            label: Text(_selectedTeam.name),
-          ),
-          IconButton(
+          ActionChip(
+            label: Row(
+              children: [
+                const Icon(
+                  Icons.edit,
+                  size: 12,
+                ),
+                SizedBox(width: Device.margin(context)),
+                Text(_selectedTeam.name)
+              ],
+            ),
             onPressed: () {
-              showTeamChangeDialog(context);
+              showModalSideSheet(
+                  context: context,
+                  width: Device.isMobile(context) ? Device.width(context) : null,
+                  barrierDismissible: true,
+                  withCloseControll: false,
+                  body: UpdateTeam(team: _selectedTeam, onSuccess: () {
+                    Get.offAllNamed(AppRouter.homePageRoute, parameters: {
+                      Keys.tab: Keys.settings
+                    });
+                  },));
             },
-            icon: const Icon(Icons.change_circle_outlined),
-            tooltip: 'Change Team',
           ),
+          if (GetMterminal.user().teams.length > 1)
+            IconButton(
+              onPressed: () {
+                showTeamChangeDialog(context);
+              },
+              icon: const Icon(Icons.change_circle_outlined),
+              tooltip: 'Change Team',
+            ),
           // const Spacer(),
           // TextButton.icon(
           //     onPressed: () {
@@ -205,7 +230,7 @@ class _TeamPageState extends State<TeamPage> {
                         contentPadding: EdgeInsets.zero,
                         title: Text("${teamUser.user.fullName.capitalize ?? 'Name'} (${teamUser.roleLabel})"),
                         subtitle: Text(teamUser.user.email),
-                        trailing: _canDeleteAdminUser ? IconButton(icon: const Icon(Icons.delete), onPressed: () {}) : null,
+                        // trailing: _canDeleteAdminUser ? IconButton(icon: const Icon(Icons.delete), onPressed: () {}) : null,
                       );
                     }).toList()),
               ],

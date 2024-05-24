@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/providers/app_provider.dart';
 import '../../widgets/gradient_container.dart';
@@ -34,11 +35,11 @@ class _HomePageState extends State<HomePage> {
   late AppProvider _watchAppProvider;
   late AppProvider _readAppProvider;
   final _toolsNavigationItems = <ToolNavigationItem>[
-    ToolNavigationItem(key: 'home', icon: const Icon(Icons.home), label: 'HOME'),
-    ToolNavigationItem(key: 'hosts', icon: const Icon(Icons.computer), label: 'HOSTS'),
-    ToolNavigationItem(key: 'settings', icon: const Icon(Icons.settings), label: 'SETTINGS'),
+    ToolNavigationItem(key: Keys.home, icon: const Icon(Icons.home), label: 'HOME'),
+    ToolNavigationItem(key: Keys.hosts, icon: const Icon(Icons.computer), label: 'HOSTS'),
+    ToolNavigationItem(key: Keys.settings, icon: const Icon(Icons.settings), label: 'SETTINGS'),
     ToolNavigationItem(
-        key: 'coming_soon',
+        key: Keys.comingSoon,
         icon: const Icon(
           Icons.timer,
           color: Colors.green,
