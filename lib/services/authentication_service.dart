@@ -9,6 +9,7 @@ import '../models/exceptions/api_exception.dart';
 import '../utilities/helper.dart';
 import '../utilities/mterminal_sync.dart';
 import '../utilities/preferences.dart';
+import '../utilities/user_device.dart';
 import 'api_client.dart';
 import 'app_device_service.dart';
 import 'user_service.dart';
@@ -37,12 +38,8 @@ class AuthenticationService {
       // get user
       await UserService().me();
 
-      // update device info
-      if (!kIsWeb) {
-        final deviceData = await Helper.deviceInfo();
-        deviceData.addAll({Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: data[Keys.refresh]});
-        await AppDeviceService().update(data: deviceData);
-      }
+      // update device info - TODO: throw exception if new device login is not allowed
+      await UserDevice.update();
 
       // sync user data
       await MTerminalSync.start;

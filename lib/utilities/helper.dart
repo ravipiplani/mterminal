@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:math';
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:path/path.dart';
@@ -15,7 +14,7 @@ import '../services/credential_service.dart';
 import '../services/host_service.dart';
 import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
-import 'app_identifier.dart';
+import 'analytics.dart';
 import 'get_mterminal.dart';
 import 'preferences.dart';
 
@@ -43,77 +42,6 @@ class Helper {
 
   static dynamic stringToEnum(String enumeration, String string) {
     return null;
-  }
-
-  static Future<Map<String, dynamic>> deviceInfo() async {
-    final deviceInfo = DeviceInfoPlugin();
-    Map<String, dynamic> device = {};
-    if (kIsWeb) {
-      final webBrowserInfo = await deviceInfo.webBrowserInfo;
-      device = {
-        'browserName': webBrowserInfo.browserName.name,
-        'appCodeName': webBrowserInfo.appCodeName,
-        'appName': webBrowserInfo.appName,
-        'appVersion': webBrowserInfo.appVersion,
-        'deviceMemory': webBrowserInfo.deviceMemory,
-        'language': webBrowserInfo.language,
-        'languages': webBrowserInfo.languages,
-        'platform': webBrowserInfo.platform,
-        'product': webBrowserInfo.product,
-        'productSub': webBrowserInfo.productSub,
-        'userAgent': webBrowserInfo.userAgent,
-        'vendor': webBrowserInfo.vendor,
-        'vendorSub': webBrowserInfo.vendorSub,
-        'hardwareConcurrency': webBrowserInfo.hardwareConcurrency,
-        'maxTouchPoints': webBrowserInfo.maxTouchPoints,
-        'identifier': AppIdentifier.id,
-        'data': webBrowserInfo.data,
-      };
-    } else if (Platform.isAndroid) {
-      final androidInfo = await deviceInfo.androidInfo;
-      device = {'name': androidInfo.device, 'model': androidInfo.model, 'identifier': AppIdentifier.id, 'data': androidInfo.data};
-    } else if (Platform.isIOS) {
-      final iosInfo = await deviceInfo.iosInfo;
-      device = {
-        'model': iosInfo.model,
-        'isPhysicalDevice': iosInfo.isPhysicalDevice,
-        'systemVersion': iosInfo.systemVersion,
-        'systemName': iosInfo.systemName,
-        'identifierForVendor': iosInfo.identifierForVendor,
-        'name': iosInfo.name,
-        'localizedModel': iosInfo.localizedModel,
-        'version': iosInfo.utsname.version,
-        'release': iosInfo.utsname.release,
-        'nodename': iosInfo.utsname.nodename,
-        'machine': iosInfo.utsname.machine,
-        'sysname': iosInfo.utsname.sysname,
-        'identifier': AppIdentifier.id,
-        'data': iosInfo.data
-      };
-    } else if (Platform.isMacOS) {
-      final macOsInfo = await deviceInfo.macOsInfo;
-      device = {
-        'name': macOsInfo.computerName,
-        'model': macOsInfo.model,
-        'identifier': AppIdentifier.id,
-        'data': macOsInfo.data,
-      };
-    } else if (Platform.isWindows) {
-      final windowsInfo = await deviceInfo.windowsInfo;
-      device = {
-        'name': windowsInfo.computerName,
-        'identifier': AppIdentifier.id,
-        'data': windowsInfo.data,
-      };
-    } else if (Platform.isLinux) {
-      final linuxInfo = await deviceInfo.linuxInfo;
-      device = {
-        'name': linuxInfo.name,
-        'identifier': AppIdentifier.id,
-        'data': linuxInfo.data,
-      };
-    }
-    return device;
   }
 
   static String getInitials(String? userName) =>
@@ -177,6 +105,7 @@ class Helper {
       if (removeCredentials) {
         await CredentialService().deleteAll();
       }
+      await Analytics.reset();
     }
     await Preferences.clear();
   }

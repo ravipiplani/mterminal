@@ -29,6 +29,10 @@ mixin Analytics {
     await instance.logLogin(loginMethod: 'email');
   }
 
+  static Future<void> reset() async {
+    await instance.resetAnalyticsData();
+  }
+
   static Future<void> setUser({required User user}) async {
     await instance.setUserId(id: user.id.toString());
     await instance.setUserProperty(name: Keys.name, value: '${user.firstName} ${user.lastName}');

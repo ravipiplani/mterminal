@@ -15,6 +15,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'app_router.dart';
 import 'config/constants.dart';
+import 'config/keys.dart';
 import 'config/theme.dart';
 import 'firebase_options.dart';
 import 'reactive/blocs/app_device/app_device_bloc.dart';
@@ -34,6 +35,7 @@ import 'utilities/app_identifier.dart';
 import 'utilities/app_store.dart';
 import 'utilities/db.dart';
 import 'utilities/preferences.dart';
+import 'utilities/user_device.dart';
 import 'widgets/platform_impl/url_strategy/url_strategy.dart';
 
 void main() async {
@@ -43,12 +45,15 @@ void main() async {
     await AppIdentifier.initialize;
   }
 
-  Preferences.instance;
+  await Preferences.instance;
 
   await _setupFirebase();
 
   if (!kIsWeb) {
     await DB.initialize;
+    if (Preferences.containsKey(Keys.accessToken) && Preferences.getString(Keys.accessToken).isNotEmpty) {
+      await UserDevice.update();
+    }
   }
 
   if (!kIsWeb && (Platform.isMacOS || Platform.isIOS)) {
