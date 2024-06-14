@@ -36,6 +36,7 @@ class AppInterceptor extends QueuedInterceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
+    print(err.response!.data);
     if (err.response != null) {
       if (err.response!.statusCode == 403) {
         try {

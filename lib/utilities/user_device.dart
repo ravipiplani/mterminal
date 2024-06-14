@@ -4,6 +4,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/keys.dart';
+import '../models/app_device.dart';
 import '../services/app_device_service.dart';
 import 'app_identifier.dart';
 import 'preferences.dart';
@@ -11,13 +12,20 @@ import 'preferences.dart';
 class UserDevice {
   UserDevice._();
 
-  static Future<void> update() async {
+  static Future<AppDevice> update() async {
+    final deviceData = await data();
+    final appDevice = await AppDeviceService().update(data: deviceData);
+    return appDevice;
+  }
+
+  static Future<Map<String, dynamic>> data() async {
+    var deviceData = <String, dynamic>{};
     if (!kIsWeb) {
-      final deviceData = await _info();
+      deviceData = await _info();
       final refresh = Preferences.getString(Keys.refreshToken);
       deviceData.addAll({Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: refresh});
-      await AppDeviceService().update(data: deviceData);
     }
+    return deviceData;
   }
 
   static Future<Map<String, dynamic>> _info() async {

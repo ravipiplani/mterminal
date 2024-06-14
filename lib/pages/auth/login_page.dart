@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import '../../app_router.dart';
 import '../../config/keys.dart';
 import '../../layout/device.dart';
+import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
@@ -91,82 +92,96 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _loginForm() {
-    return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
-      if (state is LoggedInState) {
-        Analytics.logLogin();
-        Analytics.setUser(user: GetMterminal.user());
+    return BlocConsumer<AppDeviceBloc, AppDeviceState>(listener: (context, appDeviceState) {
+      if (appDeviceState is AppDeviceUpdatedState) {
         Get.offAllNamed(AppRouter.homePageRoute);
       }
-      if (state is LoggingInErrorState) {
-        GetMterminal.snackBar(context, content: 'Please check if you are entering the correct email and password.');
+      else if (appDeviceState is UpdatingAppDeviceErrorState) {
+
       }
-    }, builder: (context, state) {
-      return FormBuilder(
-        key: _fbKeyLogIn,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            FormBuilderTextField(
-              name: Keys.email,
-              decoration: const InputDecoration(label: Text('EMAIL')),
-              validator: FormBuilderValidators.compose([
-                FormBuilderValidators.required(),
-                FormBuilderValidators.email(),
-              ]),
-              onSubmitted: (value) {
-                _validateEmail();
-              },
-            ),
-            if (_currentStep == LoginStep.password)
-              FadeIn(
-                animate: true,
-                child: Padding(
-                  padding: EdgeInsets.only(top: Device.margin(context)),
-                  child: FormBuilderTextField(
-                    name: Keys.password,
-                    obscureText: _obscurePassword,
-                    obscuringCharacter: '*',
-                    decoration: InputDecoration(
-                        label: const Text('PASSWORD'),
-                        suffixIcon: ObscureVisibilityIcon(
-                          isObscure: _obscurePassword,
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
-                        )),
-                    focusNode: _passwordFocusNode,
-                    validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
-                    ]),
-                    onSubmitted: (value) {
-                      _tryLogin();
-                    },
+    }, builder: (context, appDeviceState) {
+      return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+        if (state is LoggedInState) {
+          Analytics.logLogin();
+          Analytics.setUser(user: GetMterminal.user());
+          if (kIsWeb) {
+            Get.offAllNamed(AppRouter.homePageRoute);
+          }
+          else {
+            BlocProvider.of<AppDeviceBloc>(context).add(UpdateAppDeviceEvent());
+          }
+        }
+        if (state is LoggingInErrorState) {
+          GetMterminal.snackBar(context, content: 'Please check if you are entering the correct email and password.');
+        }
+      }, builder: (context, state) {
+        return FormBuilder(
+          key: _fbKeyLogIn,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FormBuilderTextField(
+                name: Keys.email,
+                decoration: const InputDecoration(label: Text('EMAIL')),
+                validator: FormBuilderValidators.compose([
+                  FormBuilderValidators.required(),
+                  FormBuilderValidators.email(),
+                ]),
+                onSubmitted: (value) {
+                  _validateEmail();
+                },
+              ),
+              if (_currentStep == LoginStep.password)
+                FadeIn(
+                  animate: true,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: Device.margin(context)),
+                    child: FormBuilderTextField(
+                      name: Keys.password,
+                      obscureText: _obscurePassword,
+                      obscuringCharacter: '*',
+                      decoration: InputDecoration(
+                          label: const Text('PASSWORD'),
+                          suffixIcon: ObscureVisibilityIcon(
+                            isObscure: _obscurePassword,
+                            onPressed: () {
+                              setState(() {
+                                _obscurePassword = !_obscurePassword;
+                              });
+                            },
+                          )),
+                      focusNode: _passwordFocusNode,
+                      validator: FormBuilderValidators.compose([
+                        FormBuilderValidators.required(),
+                      ]),
+                      onSubmitted: (value) {
+                        _tryLogin();
+                      },
+                    ),
                   ),
                 ),
+              SizedBox(height: Device.margin(context) * 2),
+              ButtonLoader(
+                isLoading: state is LoggingInState,
+                width: double.infinity,
+                child: FilledButton(
+                    style: state is LoggingInState || appDeviceState is UpdatingAppDeviceState ? WidgetHelper.buttonStyleWhenLoading : null,
+                    onPressed: state is LoggingInState || appDeviceState is UpdatingAppDeviceState
+                        ? null
+                        : () {
+                            if (_currentStep == LoginStep.email) {
+                              _validateEmail();
+                            } else if (_currentStep == LoginStep.password) {
+                              _tryLogin();
+                            }
+                          },
+                    child: const Text('CONTINUE')),
               ),
-            SizedBox(height: Device.margin(context) * 2),
-            ButtonLoader(
-              isLoading: state is LoggingInState,
-              width: double.infinity,
-              child: FilledButton(
-                  style: state is LoggingInState ? WidgetHelper.buttonStyleWhenLoading : null,
-                  onPressed: state is LoggingInState
-                      ? null
-                      : () {
-                          if (_currentStep == LoginStep.email) {
-                            _validateEmail();
-                          } else if (_currentStep == LoginStep.password) {
-                            _tryLogin();
-                          }
-                        },
-                  child: const Text('CONTINUE')),
-            ),
-          ],
-        ),
-      );
+            ],
+          ),
+        );
+      });
     });
   }
 

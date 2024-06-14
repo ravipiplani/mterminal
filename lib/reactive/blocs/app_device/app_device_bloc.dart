@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import '../../../config/keys.dart';
 import '../../../models/app_device.dart';
 import '../../../services/app_device_service.dart';
+import '../../../utilities/preferences.dart';
+import '../../../utilities/user_device.dart';
 
 part 'app_device_event.dart';
 part 'app_device_state.dart';
@@ -31,7 +34,8 @@ class AppDeviceBloc extends Bloc<AppDeviceEvent, AppDeviceState> {
   Future<void> _onUpdateAppDeviceEvent(UpdateAppDeviceEvent event, Emitter<AppDeviceState> emit) async {
     emit(UpdatingAppDeviceState());
     try {
-      final appDevice = await _appDeviceService.update(data: event.data);
+      final deviceData = await UserDevice.data();
+      final appDevice = await _appDeviceService.update(data: deviceData);
       emit(AppDeviceUpdatedState(appDevice: appDevice));
     } on Exception catch (e) {
       emit(UpdatingAppDeviceErrorState(message: e.toString()));

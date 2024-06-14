@@ -27,6 +27,7 @@ class AppDeviceService {
       final deviceData = response.data as Map<String, dynamic>;
       return AppDevice.fromJson(deviceData);
     } on DioException catch (e) {
+      print(e.message);
       throw ApiException(e.message);
     }
   }

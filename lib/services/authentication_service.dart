@@ -38,9 +38,6 @@ class AuthenticationService {
       // get user
       await UserService().me();
 
-      // update device info - TODO: throw exception if new device login is not allowed
-      await UserDevice.update();
-
       // sync user data
       await MTerminalSync.start;
       return true;
