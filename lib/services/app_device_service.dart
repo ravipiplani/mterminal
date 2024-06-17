@@ -4,8 +4,9 @@ import 'package:dio/dio.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
-import '../models/exceptions/api_exception.dart';
 import '../models/app_device.dart';
+import '../models/exceptions/api_exception.dart';
+import '../models/exceptions/cannot_add_device_exception.dart';
 import 'api_client.dart';
 
 class AppDeviceService {
@@ -27,8 +28,11 @@ class AppDeviceService {
       final deviceData = response.data as Map<String, dynamic>;
       return AppDevice.fromJson(deviceData);
     } on DioException catch (e) {
-      print(e.message);
-      throw ApiException(e.message);
+      if (e.message == Keys.cannotAddMoreDevices) {
+        throw CannotAddDeviceException();
+      } else {
+        throw ApiException(e.message);
+      }
     }
   }
 }

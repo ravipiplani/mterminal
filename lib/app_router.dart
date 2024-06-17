@@ -11,6 +11,7 @@ import 'pages/auth/reset_password_link_page.dart';
 import 'pages/auth/reset_password_page.dart';
 import 'pages/auth/signup_page.dart';
 import 'pages/auth/signup_success_page.dart';
+import 'pages/device/device_page.dart';
 import 'pages/home/home_page.dart';
 import 'pages/pricing/payment_failure_page.dart';
 import 'pages/pricing/payment_initiate_page.dart';
@@ -22,6 +23,7 @@ class AppRouter {
   AppRouter._();
 
   static const homePageRoute = '/';
+  static const devicePageRoute = '/devices';
   static const pricingPageRoute = '/pricing';
   static const paymentInitiatePageRoute = '/payment/initiate';
   static const paymentSuccessPageRoute = '/payment/success';
@@ -43,7 +45,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 
   // Redirect to home for unprotected routes
   if (AppRouter.unprotectedRoutes.contains(uriData.path) && _isLoggedIn) {
-    return _redirectToHome();
+    return _redirectToHomePage();
+  }
+
+  if (_isLoggedIn && _isDeviceLimitReached) {
+    return _redirectToDevicePage();
   }
 
   final queryParams = uriData.queryParameters;
@@ -64,7 +70,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final invoiceId = getQueryParam(Keys.invoiceId);
       final appleLineItemID = getQueryParam(Keys.appleLineItemID);
       if (subscriptionPlanId == null || noOfSeats == null) {
-        return _redirectToHome();
+        return _redirectToHomePage();
       }
       return _getPageRoute(
           PaymentInitiatePage(
@@ -84,7 +90,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final refresh = getQueryParam(Keys.refresh);
       final redirectTo = getQueryParam(Keys.redirectTo);
       if (refresh == null || redirectTo == null) {
-        return _redirectToHome();
+        return _redirectToHomePage();
       }
       return _getPageRoute(AutoLoginPage(refresh: refresh, redirectTo: redirectTo), settings);
     case AppRouter.authSignupPageRoute:
@@ -96,7 +102,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final uid = getQueryParam(Keys.uid);
       final token = getQueryParam(Keys.token);
       if (uid == null || token == null) {
-        return _redirectToHome();
+        return _redirectToHomePage();
       }
       return _getPageRoute(EmailVerificationPage(uid: uid, token: token), settings);
     case AppRouter.authResetPasswordLinkPageRoute:
@@ -105,7 +111,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final uid = getQueryParam(Keys.uid);
       final token = getQueryParam(Keys.token);
       if (uid == null || token == null) {
-        return _redirectToHome();
+        return _redirectToHomePage();
       }
       return _getPageRoute(ResetPasswordPage(uid: uid, token: token), settings);
     case AppRouter.authTeamInvitePageRoute:
@@ -113,19 +119,27 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final uid = getQueryParam(Keys.uid);
       final token = getQueryParam(Keys.token);
       if (iid == null || uid == null || token == null) {
-        return _redirectToHome();
+        return _redirectToHomePage();
       }
       return _getPageRoute(AcceptTeamInvitePage(iid: iid, uid: uid, token: token), settings);
+    case AppRouter.devicePageRoute:
+      return _getPageRoute(const DevicePage(), settings);
     default:
-      return _redirectToHome();
+      return _redirectToHomePage();
   }
 }
 
-Route<dynamic> _redirectToHome() {
+Route<dynamic> _redirectToHomePage() {
   return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
 }
 
+Route<dynamic> _redirectToDevicePage() {
+  return generateRoute(const RouteSettings(name: AppRouter.devicePageRoute));
+}
+
 bool get _isLoggedIn => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isLoggedIn;
+
+bool get _isDeviceLimitReached => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isDeviceLimitReached;
 
 PageRoute _getPageRoute(Widget child, RouteSettings settings) {
   return MaterialPageRoute(builder: (_) => child, settings: RouteSettings(name: settings.name));

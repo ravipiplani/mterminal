@@ -98,11 +98,12 @@ class _TeamPageState extends State<TeamPage> {
                   width: Device.isMobile(context) ? Device.width(context) : null,
                   barrierDismissible: true,
                   withCloseControll: false,
-                  body: UpdateTeam(team: _selectedTeam, onSuccess: () {
-                    Get.offAllNamed(AppRouter.homePageRoute, parameters: {
-                      Keys.tab: Keys.settings
-                    });
-                  },));
+                  body: UpdateTeam(
+                    team: _selectedTeam,
+                    onSuccess: () {
+                      Get.offAllNamed(AppRouter.homePageRoute, parameters: {Keys.tab: Keys.settings});
+                    },
+                  ));
             },
           ),
           if (GetMterminal.user().teams.length > 1)
@@ -341,6 +342,10 @@ class _TeamPageState extends State<TeamPage> {
                         contentPadding: EdgeInsets.zero,
                         title: Text(device.name),
                         subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                        trailing: TextButton(
+                          onPressed: () {},
+                          child: const Text('Log Out'),
+                        ),
                       ))
                   .toList());
         }));

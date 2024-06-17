@@ -2,10 +2,9 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
-import '../../../config/keys.dart';
 import '../../../models/app_device.dart';
+import '../../../models/exceptions/cannot_add_device_exception.dart';
 import '../../../services/app_device_service.dart';
-import '../../../utilities/preferences.dart';
 import '../../../utilities/user_device.dart';
 
 part 'app_device_event.dart';
@@ -37,6 +36,8 @@ class AppDeviceBloc extends Bloc<AppDeviceEvent, AppDeviceState> {
       final deviceData = await UserDevice.data();
       final appDevice = await _appDeviceService.update(data: deviceData);
       emit(AppDeviceUpdatedState(appDevice: appDevice));
+    } on CannotAddDeviceException catch (e) {
+      emit(UpdatingAppDeviceErrorState(message: e.toString(), cannotAddMoreDevices: true));
     } on Exception catch (e) {
       emit(UpdatingAppDeviceErrorState(message: e.toString()));
     }

@@ -105,4 +105,5 @@ class Keys {
   static const home = 'home';
   static const hosts = 'hosts';
   static const settings = 'settings';
+  static const cannotAddMoreDevices = 'cannot_add_more_devices';
 }

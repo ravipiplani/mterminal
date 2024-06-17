@@ -5,13 +5,13 @@ import '../../utilities/preferences.dart';
 import '../../widgets/ssh_terminal.dart';
 
 class AppProvider extends ChangeNotifier {
-
   int? _selectedNavigationRailIndex = 0;
   List<SSHTerminal> _activeTerminals = [];
   int? _selectedTerminal;
   String _selectedTool = 'home';
   bool _isDockCollapsed = true;
   bool _isDockHidden = false;
+  bool _isDeviceLimitReached = false;
 
   int? get selectedNavigationRailIndex => _selectedNavigationRailIndex;
 
@@ -30,6 +30,8 @@ class AppProvider extends ChangeNotifier {
   bool get isLoggedIn => Preferences.containsKey(Keys.accessToken) && Preferences.getString(Keys.accessToken).isNotEmpty;
 
   DateTime get planEndDate => DateTime.now().add(const Duration(days: 14));
+
+  bool get isDeviceLimitReached => _isDeviceLimitReached;
 
   set selectedNavigationRailIndex(int? value) {
     _selectedNavigationRailIndex = value;
@@ -63,6 +65,11 @@ class AppProvider extends ChangeNotifier {
 
   set isDockPinned(bool value) {
     Preferences.setBool(Keys.isDockPinned, value);
+    notifyListeners();
+  }
+
+  set isDeviceLimitReached(bool value) {
+    _isDeviceLimitReached = value;
     notifyListeners();
   }
 }

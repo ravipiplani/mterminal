@@ -29,4 +29,12 @@ mixin AppIdentifier {
       _id = uniqueID;
     }
   }
+
+  static Future<void> get remove async {
+    final file = await _getFile();
+    final fileExists = await file.exists();
+    if (fileExists) {
+      await file.delete();
+    }
+  }
 }

@@ -37,9 +37,10 @@ class AppDeviceUpdatedState extends AppDeviceState {
 }
 
 class UpdatingAppDeviceErrorState extends AppDeviceState {
-  UpdatingAppDeviceErrorState({required this.message});
+  UpdatingAppDeviceErrorState({required this.message, this.cannotAddMoreDevices = false});
 
   final String message;
+  final bool cannotAddMoreDevices;
 
-  List<Object> get props => [message];
+  List<Object> get props => [message, cannotAddMoreDevices];
 }

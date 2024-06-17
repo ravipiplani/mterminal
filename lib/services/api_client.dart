@@ -23,6 +23,8 @@ class TeamInterceptor extends QueuedInterceptor {
 }
 
 class AppInterceptor extends QueuedInterceptor {
+  final _customExceptionHandlingFields = ['cannot_add_more_devices'];
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     try {
@@ -36,7 +38,6 @@ class AppInterceptor extends QueuedInterceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    print(err.response!.data);
     if (err.response != null) {
       if (err.response!.statusCode == 403) {
         try {
@@ -55,10 +56,15 @@ class AppInterceptor extends QueuedInterceptor {
             message = data['detail'];
           } else {
             final messageList = [];
-            data.forEach((key, value) {
-              messageList.add(value is List ? value[0] : value);
-            });
-            message = messageList.join(', ');
+            if ((data as Map<String, dynamic>).keys.any((key) => _customExceptionHandlingFields.contains(key))) {
+              _customExceptionHandler(data, err, handler);
+              return;
+            } else {
+              data.forEach((key, value) {
+                messageList.add(value is List ? value[0] : value);
+              });
+              message = messageList.join(', ');
+            }
           }
         }
         handler.next(DioException(requestOptions: err.requestOptions, message: message));
@@ -66,5 +72,14 @@ class AppInterceptor extends QueuedInterceptor {
       }
     }
     handler.next(err);
+  }
+
+  void _customExceptionHandler(Map<String, dynamic> data, DioException err, ErrorInterceptorHandler handler) {
+    for (final key in data.keys) {
+      if (_customExceptionHandlingFields.contains(key)) {
+        handler.next(DioException(requestOptions: err.requestOptions, message: key));
+        break;
+      }
+    }
   }
 }

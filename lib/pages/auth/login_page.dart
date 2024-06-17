@@ -11,6 +11,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
+import '../../reactive/providers/app_provider.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
 import '../../widgets/button_loader.dart';
@@ -95,9 +96,13 @@ class _LoginPageState extends State<LoginPage> {
     return BlocConsumer<AppDeviceBloc, AppDeviceState>(listener: (context, appDeviceState) {
       if (appDeviceState is AppDeviceUpdatedState) {
         Get.offAllNamed(AppRouter.homePageRoute);
-      }
-      else if (appDeviceState is UpdatingAppDeviceErrorState) {
-
+      } else if (appDeviceState is UpdatingAppDeviceErrorState) {
+        if (appDeviceState.cannotAddMoreDevices) {
+          context.read<AppProvider>().isDeviceLimitReached = true;
+          Get.offAllNamed(AppRouter.devicePageRoute);
+        } else {
+          GetMterminal.snackBar(context, content: appDeviceState.message);
+        }
       }
     }, builder: (context, appDeviceState) {
       return BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
@@ -106,8 +111,7 @@ class _LoginPageState extends State<LoginPage> {
           Analytics.setUser(user: GetMterminal.user());
           if (kIsWeb) {
             Get.offAllNamed(AppRouter.homePageRoute);
-          }
-          else {
+          } else {
             BlocProvider.of<AppDeviceBloc>(context).add(UpdateAppDeviceEvent());
           }
         }

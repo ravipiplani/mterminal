@@ -4,7 +4,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 
 import '../config/keys.dart';
-import '../models/app_device.dart';
+import '../models/exceptions/cannot_add_device_exception.dart';
 import '../services/app_device_service.dart';
 import 'app_identifier.dart';
 import 'preferences.dart';
@@ -12,10 +12,13 @@ import 'preferences.dart';
 class UserDevice {
   UserDevice._();
 
-  static Future<AppDevice> update() async {
+  static Future<void> update() async {
     final deviceData = await data();
-    final appDevice = await AppDeviceService().update(data: deviceData);
-    return appDevice;
+    try {
+      await AppDeviceService().update(data: deviceData);
+    } on CannotAddDeviceException {
+      // do nothing
+    }
   }
 
   static Future<Map<String, dynamic>> data() async {

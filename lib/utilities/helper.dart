@@ -15,6 +15,7 @@ import '../services/host_service.dart';
 import '../services/tag_service.dart';
 import '../widgets/ssh_terminal.dart';
 import 'analytics.dart';
+import 'app_identifier.dart';
 import 'get_mterminal.dart';
 import 'preferences.dart';
 
@@ -105,6 +106,7 @@ class Helper {
       if (removeCredentials) {
         await CredentialService().deleteAll();
       }
+      await AppIdentifier.remove;
       await Analytics.reset();
     }
     await Preferences.clear();
