@@ -18,6 +18,7 @@ import 'pages/pricing/payment_initiate_page.dart';
 import 'pages/pricing/payment_success_page.dart';
 import 'pages/pricing/pricing_page.dart';
 import 'reactive/providers/app_provider.dart';
+import 'utilities/preferences.dart';
 
 class AppRouter {
   AppRouter._();
@@ -42,14 +43,17 @@ class AppRouter {
 
 Route<dynamic> generateRoute(RouteSettings settings) {
   final uriData = Uri.parse(settings.name ?? '');
+  var path = uriData.path;
 
   // Redirect to home for unprotected routes
   if (AppRouter.unprotectedRoutes.contains(uriData.path) && _isLoggedIn) {
-    return _redirectToHomePage();
+    path = AppRouter.homePageRoute;
   }
 
-  if (_isLoggedIn && _isDeviceLimitReached) {
-    return _redirectToDevicePage();
+  print('$_isLoggedIn, $_isDeviceLimitReached, $_deviceTypeExists');
+
+  if (_isLoggedIn && (_isDeviceLimitReached || _deviceTypeExists)) {
+    path = AppRouter.devicePageRoute;
   }
 
   final queryParams = uriData.queryParameters;
@@ -58,7 +62,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     return queryParams.containsKey(key) ? queryParams[key] : null;
   }
 
-  switch (uriData.path) {
+  switch (path) {
     case AppRouter.homePageRoute:
       final tab = getQueryParam(Keys.tab);
       return _getPageRoute(HomePage(tab: tab ?? 'home'), settings);
@@ -133,13 +137,11 @@ Route<dynamic> _redirectToHomePage() {
   return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
 }
 
-Route<dynamic> _redirectToDevicePage() {
-  return generateRoute(const RouteSettings(name: AppRouter.devicePageRoute));
-}
-
 bool get _isLoggedIn => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isLoggedIn;
 
-bool get _isDeviceLimitReached => Get.context != null && Provider.of<AppProvider>(Get.context!, listen: false).isDeviceLimitReached;
+bool get _isDeviceLimitReached => Preferences.getBool(Keys.cannotAddMoreDevices) ?? false;
+
+bool get _deviceTypeExists => Preferences.getBool(Keys.deviceTypeExists) ?? false;
 
 PageRoute _getPageRoute(Widget child, RouteSettings settings) {
   return MaterialPageRoute(builder: (_) => child, settings: RouteSettings(name: settings.name));

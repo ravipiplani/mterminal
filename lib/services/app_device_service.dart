@@ -7,6 +7,7 @@ import '../config/keys.dart';
 import '../models/app_device.dart';
 import '../models/exceptions/api_exception.dart';
 import '../models/exceptions/cannot_add_device_exception.dart';
+import '../models/exceptions/device_type_exists_exception.dart';
 import 'api_client.dart';
 
 class AppDeviceService {
@@ -30,6 +31,8 @@ class AppDeviceService {
     } on DioException catch (e) {
       if (e.message == Keys.cannotAddMoreDevices) {
         throw CannotAddDeviceException();
+      } else if (e.message == Keys.deviceTypeExists) {
+        throw DeviceTypeExistsException();
       } else {
         throw ApiException(e.message);
       }

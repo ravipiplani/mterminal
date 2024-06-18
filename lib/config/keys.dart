@@ -106,4 +106,5 @@ class Keys {
   static const hosts = 'hosts';
   static const settings = 'settings';
   static const cannotAddMoreDevices = 'cannot_add_more_devices';
+  static const deviceTypeExists = 'device_type_exists';
 }

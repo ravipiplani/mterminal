@@ -36,11 +36,13 @@ class AppDeviceUpdatedState extends AppDeviceState {
   List<Object> get props => [appDevice];
 }
 
+enum AppDeviceError { cannotAddMoreDevices, deviceTypeExists }
+
 class UpdatingAppDeviceErrorState extends AppDeviceState {
-  UpdatingAppDeviceErrorState({required this.message, this.cannotAddMoreDevices = false});
+  UpdatingAppDeviceErrorState({required this.message, this.error});
 
   final String message;
-  final bool cannotAddMoreDevices;
+  final AppDeviceError? error;
 
-  List<Object> get props => [message, cannotAddMoreDevices];
+  List<Object> get props => [message];
 }

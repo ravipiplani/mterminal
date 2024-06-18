@@ -23,7 +23,7 @@ class TeamInterceptor extends QueuedInterceptor {
 }
 
 class AppInterceptor extends QueuedInterceptor {
-  final _customExceptionHandlingFields = ['cannot_add_more_devices'];
+  final _customExceptionHandlingFields = [Keys.cannotAddMoreDevices, Keys.deviceTypeExists];
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

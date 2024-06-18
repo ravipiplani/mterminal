@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 
 import '../../../models/app_device.dart';
 import '../../../models/exceptions/cannot_add_device_exception.dart';
+import '../../../models/exceptions/device_type_exists_exception.dart';
 import '../../../services/app_device_service.dart';
 import '../../../utilities/user_device.dart';
 
@@ -37,7 +38,9 @@ class AppDeviceBloc extends Bloc<AppDeviceEvent, AppDeviceState> {
       final appDevice = await _appDeviceService.update(data: deviceData);
       emit(AppDeviceUpdatedState(appDevice: appDevice));
     } on CannotAddDeviceException catch (e) {
-      emit(UpdatingAppDeviceErrorState(message: e.toString(), cannotAddMoreDevices: true));
+      emit(UpdatingAppDeviceErrorState(message: e.toString(), error: AppDeviceError.cannotAddMoreDevices));
+    } on DeviceTypeExistsException catch (e) {
+      emit(UpdatingAppDeviceErrorState(message: e.toString(), error: AppDeviceError.deviceTypeExists));
     } on Exception catch (e) {
       emit(UpdatingAppDeviceErrorState(message: e.toString()));
     }

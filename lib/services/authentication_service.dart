@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
@@ -9,9 +8,7 @@ import '../models/exceptions/api_exception.dart';
 import '../utilities/helper.dart';
 import '../utilities/mterminal_sync.dart';
 import '../utilities/preferences.dart';
-import '../utilities/user_device.dart';
 import 'api_client.dart';
-import 'app_device_service.dart';
 import 'user_service.dart';
 
 class AuthenticationService {
@@ -49,15 +46,13 @@ class AuthenticationService {
     }
   }
 
-  Future<bool> logOut({bool removeCredentials = false}) async {
+  Future<bool> logOut({String? token}) async {
     try {
       await MTerminalSync.start;
-      await _client.post(Endpoint.authLogOut, data: {Keys.refresh: Preferences.getString(Keys.refreshToken)});
-      Helper.logOut(removeCredentials: removeCredentials);
+      await _client.post(Endpoint.authLogOut, data: {Keys.refresh: token ?? Preferences.getString(Keys.refreshToken)});
       return true;
     } on DioException {
-      Helper.logOut(removeCredentials: removeCredentials);
-      return true;
+      return false;
     }
   }
 

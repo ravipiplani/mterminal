@@ -13,7 +13,14 @@ enum DeviceType {
 
 @JsonSerializable()
 class AppDevice {
-  AppDevice({required this.model, required this.identifier, required this.id, required this.name, required this.lastActiveAt, required this.type});
+  AppDevice(
+      {required this.model,
+      required this.identifier,
+      required this.id,
+      required this.name,
+      required this.lastActiveAt,
+      required this.type,
+      required this.token});
 
   factory AppDevice.fromJson(Map<String, dynamic> json) => _$AppDeviceFromJson(json);
 
@@ -24,11 +31,12 @@ class AppDevice {
   final String identifier;
   @JsonKey(name: Keys.lastActiveAt)
   final DateTime lastActiveAt;
+  final String token;
 
   Map<String, dynamic> toJson() => _$AppDeviceToJson(this);
 
   @override
   String toString() {
-    return 'AppDevice{id: $id, name: $name, type: $type, model: $model, identifier: $identifier, lastActiveAt: $lastActiveAt}';
+    return 'AppDevice{id: $id, name: $name, type: $type, model: $model, identifier: $identifier, lastActiveAt: $lastActiveAt, token: $token}';
   }
 }

@@ -20,6 +20,7 @@ import '../../reactive/providers/app_provider.dart';
 import '../../services/user_service.dart';
 import '../../utilities/app_store.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/helper.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/installers.dart';
 import '../../widgets/obscure_visibility_icon.dart';
@@ -45,6 +46,7 @@ class _AccountPageState extends State<AccountPage> {
   late Future<User> _futureUser;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
   final _restoreStatus = ValueNotifier<RestoreStatus>(RestoreStatus.undefined);
+  bool _removeCredentials = false;
 
   @override
   void initState() {
@@ -127,9 +129,10 @@ class _AccountPageState extends State<AccountPage> {
                     },
                     child: const Text('Restore License')),
               const Spacer(),
-              BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
+              BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) async {
                 if (state is LoggedOutState) {
-                  context.read<AppProvider>().selectedNavigationRailIndex = 0;
+                  await Helper.logOut(removeCredentials: _removeCredentials);
+                  if (context.mounted) context.read<AppProvider>().selectedNavigationRailIndex = 0;
                   Get.offAllNamed(AppRouter.homePageRoute);
                 }
               }, builder: (context, state) {
@@ -329,7 +332,6 @@ class _AccountPageState extends State<AccountPage> {
       showDialog(
           context: context,
           builder: (context) {
-            var removeCredentials = false;
             var isAcknowledged = false;
             return StatefulBuilder(builder: (context, setLogOutDialogState) {
               return AlertDialog(
@@ -346,11 +348,11 @@ class _AccountPageState extends State<AccountPage> {
                         subtitle: const Text("We do not store host access keys on mTerminal servers."),
                         onChanged: (value) {
                           setLogOutDialogState(() {
-                            removeCredentials = value ?? false;
+                            _removeCredentials = value ?? false;
                           });
                         },
                       ),
-                      if (removeCredentials)
+                      if (_removeCredentials)
                         FormBuilderCheckbox(
                           name: 'i_acknowledge',
                           title: const Text('I acknowledge that I have taken the backup of the credentials.'),
@@ -380,10 +382,10 @@ class _AccountPageState extends State<AccountPage> {
                       },
                       child: const Text('Export Credentials')),
                   FilledButton(
-                      onPressed: removeCredentials && !isAcknowledged
+                      onPressed: _removeCredentials && !isAcknowledged
                           ? null
                           : () {
-                              BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent(removeCredentials: removeCredentials));
+                              BlocProvider.of<AuthenticationBloc>(context).add(LogOutEvent());
                               Get.back();
                             },
                       child: const Text('Log Out'))

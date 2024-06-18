@@ -339,14 +339,9 @@ class _TeamPageState extends State<TeamPage> {
               physics: const NeverScrollableScrollPhysics(),
               children: devices
                   .map((device) => ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(device.name),
-                        subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
-                        trailing: TextButton(
-                          onPressed: () {},
-                          child: const Text('Log Out'),
-                        ),
-                      ))
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(device.name),
+                      subtitle: Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}')))
                   .toList());
         }));
   }

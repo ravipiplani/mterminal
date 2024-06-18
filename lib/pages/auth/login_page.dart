@@ -11,9 +11,9 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../reactive/blocs/app_device/app_device_bloc.dart';
 import '../../reactive/blocs/authentication/authentication_bloc.dart';
-import '../../reactive/providers/app_provider.dart';
 import '../../utilities/analytics.dart';
 import '../../utilities/get_mterminal.dart';
+import '../../utilities/preferences.dart';
 import '../../widgets/button_loader.dart';
 import '../../widgets/logo.dart';
 import '../../widgets/mterminal_bottom_app_bar.dart';
@@ -95,10 +95,13 @@ class _LoginPageState extends State<LoginPage> {
   Widget _loginForm() {
     return BlocConsumer<AppDeviceBloc, AppDeviceState>(listener: (context, appDeviceState) {
       if (appDeviceState is AppDeviceUpdatedState) {
+        Preferences.setBool(Keys.cannotAddMoreDevices, false);
+        Preferences.setBool(Keys.deviceTypeExists, false);
         Get.offAllNamed(AppRouter.homePageRoute);
       } else if (appDeviceState is UpdatingAppDeviceErrorState) {
-        if (appDeviceState.cannotAddMoreDevices) {
-          context.read<AppProvider>().isDeviceLimitReached = true;
+        if (appDeviceState.error != null) {
+          Preferences.setBool(Keys.cannotAddMoreDevices, appDeviceState.error == AppDeviceError.cannotAddMoreDevices);
+          Preferences.setBool(Keys.deviceTypeExists, appDeviceState.error == AppDeviceError.deviceTypeExists);
           Get.offAllNamed(AppRouter.devicePageRoute);
         } else {
           GetMterminal.snackBar(context, content: appDeviceState.message);

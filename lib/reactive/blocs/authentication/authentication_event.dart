@@ -20,11 +20,9 @@ class LogInEvent extends AuthenticationEvent {
 }
 
 class LogOutEvent extends AuthenticationEvent {
-  LogOutEvent({this.removeCredentials = false});
+  LogOutEvent({this.token});
 
-  final bool removeCredentials;
-
-  List<Object> get props => [removeCredentials];
+  final String? token;
 }
 
 class RefreshTokenEvent extends AuthenticationEvent {

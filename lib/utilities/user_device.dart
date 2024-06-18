@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../config/keys.dart';
 import '../models/exceptions/cannot_add_device_exception.dart';
+import '../models/exceptions/device_type_exists_exception.dart';
 import '../services/app_device_service.dart';
 import 'app_identifier.dart';
 import 'preferences.dart';
@@ -16,18 +17,21 @@ class UserDevice {
     final deviceData = await data();
     try {
       await AppDeviceService().update(data: deviceData);
+      Preferences.setBool(Keys.cannotAddMoreDevices, false);
+      Preferences.setBool(Keys.deviceTypeExists, false);
     } on CannotAddDeviceException {
-      // do nothing
+      Preferences.setBool(Keys.cannotAddMoreDevices, true);
+    } on DeviceTypeExistsException {
+      Preferences.setBool(Keys.deviceTypeExists, true);
     }
   }
 
   static Future<Map<String, dynamic>> data() async {
     var deviceData = <String, dynamic>{};
-    if (!kIsWeb) {
-      deviceData = await _info();
-      final refresh = Preferences.getString(Keys.refreshToken);
-      deviceData.addAll({Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: refresh});
-    }
+    deviceData = await _info();
+    final refresh = Preferences.getString(Keys.refreshToken);
+    deviceData.addAll(
+        {Keys.lastActiveAt: DateTime.now().toLocal().toIso8601String(), Keys.refresh: refresh, Keys.type: Platform.isIOS || Platform.isAndroid ? 2 : 1});
     return deviceData;
   }
 

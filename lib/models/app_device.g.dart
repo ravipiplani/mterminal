@@ -13,6 +13,7 @@ AppDevice _$AppDeviceFromJson(Map<String, dynamic> json) => AppDevice(
       name: json['name'] as String,
       lastActiveAt: DateTime.parse(json['last_active_at'] as String),
       type: $enumDecode(_$DeviceTypeEnumMap, json['type']),
+      token: json['token'] as String,
     );
 
 Map<String, dynamic> _$AppDeviceToJson(AppDevice instance) => <String, dynamic>{
@@ -22,6 +23,7 @@ Map<String, dynamic> _$AppDeviceToJson(AppDevice instance) => <String, dynamic>{
       'model': instance.model,
       'identifier': instance.identifier,
       'last_active_at': instance.lastActiveAt.toIso8601String(),
+      'token': instance.token,
     };
 
 const _$DeviceTypeEnumMap = {
