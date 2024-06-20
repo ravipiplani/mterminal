@@ -46,23 +46,23 @@ class _DevicePageState extends State<DevicePage> {
         padding: EdgeInsets.all(Device.margin(context)),
         child: Column(
           children: [
-            BlocConsumer<AuthenticationBloc, AuthenticationState>(listener: (context, state) {
-              if (state is LoggedOutState) {
-                BlocProvider.of<AppDeviceBloc>(context).add(UpdateAppDeviceEvent());
-              }
-            }, builder: (context, state) {
-              return Card(
-                child: ListTile(
-                  title: Text(
-                    deviceTypeExists ? 'Already logged in on similar device' : 'Device limit reached',
-                    style: const TextStyle(color: Colors.red),
+            BlocListener<AuthenticationBloc, AuthenticationState>(
+                listener: (context, state) {
+                  if (state is LoggedOutState) {
+                    BlocProvider.of<AppDeviceBloc>(context).add(UpdateAppDeviceEvent());
+                  }
+                },
+                child: Card(
+                  child: ListTile(
+                    title: Text(
+                      deviceTypeExists ? 'Already logged in on similar device' : 'Device limit reached',
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                    subtitle: Text(deviceTypeExists
+                        ? 'Log out from similar device type (${currentDeviceType.name}) to login to current device.'
+                        : 'Log out from other devices to login to current device.'),
                   ),
-                  subtitle: Text(deviceTypeExists
-                      ? 'Log out from similar device type (${currentDeviceType.name}) to login to current device.'
-                      : 'Log out from other devices to login to current device.'),
-                ),
-              );
-            }),
+                )),
             SizedBox(height: Device.margin(context)),
             BlocConsumer<AppDeviceBloc, AppDeviceState>(listener: (context, state) {
               if (state is AppDeviceUpdatedState) {
@@ -95,7 +95,10 @@ class _DevicePageState extends State<DevicePage> {
                     title: Text(device.name),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'), Text('Device Type: ${device.type.name.capitalizeFirst!}')],
+                      children: [
+                        Text('Last used on ${DateFormat(Keys.ddMMMMyHma).format(device.lastActiveAt.toLocal())}'),
+                        Text('Device Type: ${device.type.name.capitalizeFirst!}')
+                      ],
                     ),
                     trailing: FilledButton.tonal(
                       onPressed: () {
@@ -133,7 +136,7 @@ class _DevicePageState extends State<DevicePage> {
                     device.name,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  const Text('Please note if you have not synced your data from this device, you may lose access to it.', style: TextStyle(color: Colors.red)),
+                  const Text('Please note if you have not synced your data from the above device, you may lose access to it.', style: TextStyle(color: Colors.red)),
                 ],
               ),
               actions: [
