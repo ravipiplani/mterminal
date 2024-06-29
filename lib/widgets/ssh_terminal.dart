@@ -25,7 +25,7 @@ enum SSHConnectionState { connecting, connected, disconnected, noKeyAvailable, f
 
 class LoggingShortcutManager extends ShortcutManager {
   @override
-  KeyEventResult handleKeypress(BuildContext context, KeyEvent event) {
+  KeyEventResult handleKeypress(BuildContext context, RawKeyEvent event) {
     final KeyEventResult result = super.handleKeypress(context, event);
     if (result == KeyEventResult.handled) {
       debugPrint('Handled shortcut $event in $context');

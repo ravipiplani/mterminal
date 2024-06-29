@@ -50,8 +50,6 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     path = AppRouter.homePageRoute;
   }
 
-  print('$_isLoggedIn, $_isDeviceLimitReached, $_deviceTypeExists');
-
   if (_isLoggedIn && (_isDeviceLimitReached || _deviceTypeExists)) {
     path = AppRouter.devicePageRoute;
   }
